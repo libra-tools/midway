@@ -31,3 +31,24 @@ jobs:
     steps:
       - id: checkout
         uses: actions/checkout@v4
+      - id: toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - id: install_nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.143
+      - id: verify_nextest
+        run: |
+          set -euo pipefail
+          NEXTEST_VER_OUT="$(cargo nextest --version)" || exit $?
+          NEXTEST_REL="$(awk '$1=="release:" {if (NF!=2) exit 2; print $2}' <<<"$NEXTEST_VER_OUT")"
+          test "$(wc -l <<<"$NEXTEST_REL")" -eq 1
+          test "$NEXTEST_REL" = 0.9.143
+      - id: parity
+        run: |
+          cp .env.test.example .env.test
+          source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync
+      - id: build
+        run: 'cargo build --locked --release -p midway --target "$TARGET"'

@@ -97,6 +97,16 @@ source .env.test
 
 每个矩阵项的 `target` 值通过作业级 `env.TARGET`（`${{ matrix.target }}`）暴露为 `TARGET` 环境变量，供后续发布步骤选择对应目标；`ext` 值用于区分各平台产物的扩展名。
 
+## Release 工具链、Nextest 校验与构建
+
+`toolchain` 步骤使用 `dtolnay/rust-toolchain@stable` 安装 stable Rust 工具链，并通过 `targets: ${{ matrix.target }}` 为当前矩阵项安装对应的编译目标。
+
+`install_nextest` 步骤使用 `taiki-e/install-action@v2` 安装固定版本 **`cargo-nextest@0.9.143`**。随后的 `verify_nextest` 步骤启用 `set -euo pipefail`，严格检查 `cargo nextest --version` 的 `release:` 字段：输出必须且只能包含一个发布版本号，且必须精确等于 `0.9.143`，否则版本门禁失败。
+
+`parity` 步骤从 `.env.test.example` 复制隔离测试环境并运行 `cargo nextest run --no-tests fail -p midway --test version_surface_sync`，将版本表面一致性测试作为发布构建前的 parity 门禁。
+
+最后的 `build` 步骤执行 `cargo build --locked --release -p midway --target "$TARGET"`，使用锁定的依赖解析结果，为矩阵提供的 `TARGET` 构建 `midway` 的 release 版本。
+
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。
