@@ -1,0 +1,9 @@
+[test-groups.mw-ci]
+max-threads = 1
+
+[profile.ci]
+retries = 2
+
+[[profile.ci.overrides]]
+filter = 'all()'
+test-group = 'mw-ci'

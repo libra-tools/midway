@@ -1,0 +1,50 @@
+# Midway CI 与 Release 流水线
+
+Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织为同一条质量保障链路：代码变更先进入 CI，测试通过 `cargo-nextest` 以统一配置执行，发布前再复用这些检查确认待发布版本的质量基线。
+
+## CI 架构与触发条件
+
+当前 `.github/workflows/ci.yml` 定义了 `CI` 工作流，仅在以下事件触发：
+
+- 向 `main` 分支推送代码（`push`）；
+- 以 `main` 为目标分支创建或更新 Pull Request（`pull_request`）。
+
+工作流目前包含 `fmt-clippy` 作业，运行环境为 `ubuntu-latest`，并通过 `actions/checkout@v4` 获取代码。该作业是后续格式化、静态检查、测试及发布质量门禁的接入点。
+
+## 固定 cargo-nextest 版本
+
+测试运行器固定为 **`cargo-nextest 0.9.143`**（ER-14）。开发环境与 CI 应使用这一版本，避免运行器升级导致测试分组、重试行为或输出格式发生非预期变化。固定版本也是发布前验证可复现的基础。
+
+## Nextest 配置
+
+仓库通过 `.config/nextest.toml` 统一 CI 测试策略：
+
+- `mw-ci` 测试组设置 `max-threads = 1`，组内测试单线程执行，避免共享资源造成并发干扰；
+- `ci` profile 设置 `retries = 2`，失败测试最多重试两次，用于降低瞬时环境波动的影响；
+- `profile.ci.overrides` 使用 `filter = 'all()'`，将全部测试纳入 `mw-ci` 测试组。
+
+执行 CI 测试时应选择 `ci` profile，例如：
+
+```bash
+cargo nextest run --profile ci
+```
+
+## 测试环境隔离
+
+测试环境配置从 `.env.test.example` 复制为 `.env.test`（GC-13）：
+
+```bash
+cp .env.test.example .env.test
+```
+
+`.env.test.example` 是可纳入版本控制的模板，`.env.test` 则承载当前测试环境所需的实际配置。运行测试前加载该文件：
+
+```bash
+source .env.test
+```
+
+这样可以将测试配置与开发、生产环境分离，并为 CI 和发布前测试提供一致、隔离的环境入口。不要在 `.env.test` 中写入生产凭据，也不要将本地实际配置提交到仓库。
+
+## Release 质量基线
+
+Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。

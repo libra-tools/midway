@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-11 15:05:18 UTC`
+> **最后快照：** `2026-12-11 15:22:39 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 36 张任务卡（`FB-01..FB-36`），执行中 3 张（`FB-01`、`FB-09` 已本地签名 `locally-accepted`，`FB-02` `in-progress / locally-accepted`），待开工 33 张，已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 已登记 36 张任务卡（`FB-01..FB-36`），执行中 4 张（`FB-01`、`FB-09`、`FB-02` 已本地签名 `locally-accepted`，`FB-03` `in-progress / locally-accepted`），待开工 32 张，已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01`、`FB-09` 已本地提交（`locally-accepted`），`FB-02` 为 `in-progress / locally-accepted`，其余 33 张卡为 `pending`，已完成 0/36。OpenCode 与 Hermes 的 R7 双审均已通过，`REL-01` 首发 `v0.1.0`，后续独立发布至 `v0.1.15`，末三张卡不发版。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01`、`FB-09`、`FB-02` 已本地提交（`locally-accepted`），`FB-03` 为 `in-progress / locally-accepted`，其余 32 张卡为 `pending`，已完成 0/36。OpenCode 与 Hermes 的 R7 双审均已通过，`REL-01` 首发 `v0.1.0`，后续独立发布至 `v0.1.15`，末三张卡不发版。 |
 
 当前日期计划 1 份（实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01`、`FB-09` 已本地提交（`locally-accepted`），`FB-02` 为 `in-progress / locally-accepted`，其余 33 张卡为 `pending / -`。计划沿用 `ADR-FB-01`（工作区）、`ADR-FB-02`（版本来源与冷启动）、`ADR-FB-03`（IPC 与隔离）、`ADR-FB-04`（CLI 契约与文档）、`ADR-FB-05`（三平台流水线）。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01`、`FB-09`、`FB-02` 已本地提交（`locally-accepted`），`FB-03` 为 `in-progress / locally-accepted`，其余 32 张卡为 `pending / -`。计划沿用 `ADR-FB-01`（工作区）、`ADR-FB-02`（版本来源与冷启动）、`ADR-FB-03`（IPC 与隔离）、`ADR-FB-04`（CLI 契约与文档）、`ADR-FB-05`（三平台流水线）。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份，执行中任务卡 3 张（`FB-01` `SHA01=e6ffbc13...`、`FB-09` `SHA09=58e76a71...`、`FB-02` `in-progress / locally-accepted`），已完成任务卡 0 张。FB-02 已完成本地验收，ER-05 双审及本地提交待完成。
+当前实施中计划 1 份，执行中任务卡 4 张（`FB-01` `SHA01=e6ffbc13...`、`FB-09` `SHA09=58e76a71...`、`FB-02` `SHA02=2b36c0c1...`、`FB-03` `in-progress / locally-accepted`），已完成任务卡 0 张。FB-03 已通过 R2 双审（0 P0 / 0 P1），正在本地签名提交 `SHA03`。
 
 ## 四、当前执行指针（next action）
 
@@ -49,8 +49,8 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 |---|---|---|---|---|---|---|
 | `FB-01` | `in-progress` | `implementation` | — | `v0.1.0` | Workspace 骨架与 Core 错误/Lint 基座 | 拆出 `FB-09`；`locally-accepted`（`SHA01=e6ffbc13...`） |
 | `FB-09` | `in-progress` | `implementation` | `FB-01` | `v0.1.0` | 错误目录、脱敏类型与 Tracing 基座 | 自 `FB-01` 拆出；`locally-accepted`（`SHA09=58e76a71...`） |
-| `FB-02` | `in-progress` | `implementation` | `FB-09` | `v0.1.0` | CLI 骨架与 JSON 信封基础设施 | `locally-accepted` |
-| `FB-03` | `pending` | `implementation` | `FB-02` | `v0.1.0` | Nextest 配置与 CI 触发条件 | 拆出 `FB-33`、`FB-18`、`FB-10` |
+| `FB-02` | `in-progress` | `implementation` | `FB-09` | `v0.1.0` | CLI 骨架与 JSON 信封基础设施 | `locally-accepted`（`SHA02=2b36c0c1...`） |
+| `FB-03` | `in-progress` | `implementation` | `FB-02` | `v0.1.0` | Nextest 配置与 CI 触发条件 | 拆出 `FB-33`、`FB-18`、`FB-10`；`locally-accepted` |
 | `FB-33` | `pending` | `implementation` | `FB-03` | `v0.1.0` | CI Format 与 Clippy 步骤 | 自 `FB-03` 拆出 |
 | `FB-18` | `pending` | `implementation` | `FB-33` | `v0.1.0` | CI 三端矩阵与 Bash 环境 | 自 `FB-03` 拆出、拆出 `FB-21` |
 | `FB-21` | `pending` | `implementation` | `FB-18` | `v0.1.0` | CI Nextest 安装与版本校验 | 自 `FB-18` 拆出、拆出 `FB-34` |
@@ -113,7 +113,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | DEP-ID | 方向 | 所属计划 / 类型 | 对象与判据 | 现状 |
 |---|---|---|---|---|
 | `DEP-FB-01` | `incoming` | 工程基座 / 治理 | `FB-01` 使用维护者 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的[模板 v1.0](plan-template.md)。 | 模板基线已满足，R7 计划级双审已通过。 |
-| `DEP-FB-02` | `incoming` | 工程基座 / CI 与发布 | 15 张消费卡依次为 `FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10`、`FB-35`、`FB-28`、`FB-22`、`FB-29`、`FB-19`、`FB-30`、`FB-23`、`FB-31`、`FB-04`。各卡开工前须核验 `libra-tools/midway` 的三端 runner 可用性、仓库权限、标签规则及工作流写权限，并记录证据；核验范围按卡的实际用途确定。仅同一身份、仓库、权限策略及可用 runner 的当次证据可以继承；沿用上游核验证据时须注明来源，并在当前开工前确认仍然有效，任何条件变化均须重新核验，不能以一次旧核验覆盖后续全部卡。 | 待核验。按 `ER-10` 限次限时重试（最多 5 次、30 分钟），仍未满足则阻塞受影响卡并交维护者处理。 |
+| `DEP-FB-02` | `incoming` | 工程基座 / CI 与发布 | 15 张消费卡依次为 `FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10`、`FB-35`、`FB-28`、`FB-22`、`FB-29`、`FB-19`、`FB-30`、`FB-23`、`FB-31`、`FB-04`。各卡开工前须核验 `libra-tools/midway` 的三端 runner 可用性、仓库权限、标签规则及工作流写权限，并记录证据；核验范围按卡的实际用途确定。仅同一身份、仓库、权限策略及可用 runner 的当次证据可以继承；沿用上游核验证据时须注明来源，并在当前开工前确认仍然有效，任何条件变化均须重新核验，不能以一次旧核验覆盖后续全部卡。 | 已核验（`2026-12-11 15:07:21 UTC` & `15:16:49 UTC`：`gh auth` `genedna` 具备 `gist,read:org,repo,workflow` 具 tag/Release/workflow 权限；`libra-tools/midway` `admin:true,push:true,visibility:public`；`rulesets?includes_parents=true:[]`、`branches/main/protection` 404、`tags:[]`、`releases:[]`；`actions enabled:true,allowed_actions:all`、`default_workflow_permissions:read`（允许 job 显式声明 `contents:write`，FB-03 仅需 `contents:read`）；`actions/runners total_count:0`，公有仓使用标准 GitHub 托管三端 runner，API `/rate_limit` `4982/5000`；注：org 级 `orgs/libra-tools/actions/permissions` 返回 403/`billing/actions` 返回 410，因无 `admin:org` scope）。后续同会话继承并在 `FB-04` 前及实际 D 表复核。 |
 | `DEP-FB-03` | `incoming` | 工程基座 / 上游参考 | 已于 `2026-12-10` 核对 [rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926](https://github.com/rk8s-dev/rk8s/commit/c862eea340b63aef22435614793cc668aa77b926)。 | `reference-only` 上游基线参照，`MW-01` 不引入 `rk8s` 代码依赖，不阻塞卡内流转。 |
 | `DEP-FB-04` | `outgoing` | 工程基座 / 下游交接 | M2 后向 `MW-02`、`MW-03`、`DC-01`、`UI-01`、`SB-01..03` 移交冻结的 workspace、错误码、IPC v1、daemon、CLI JSON 与 `.env.test.example` 隔离契约。接收方负责认领。 | 移交项不阻塞 `FB-01` 入口启动。待全部卡落地后交付并记录移交闭环。若下游尚未建计划或尚未接手，保留交付证据，在[路线图](plan-long.md)及本表登记待认领，由后续计划接续。 |
 

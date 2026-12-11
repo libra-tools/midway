@@ -927,7 +927,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** crates/midway-cli/Cargo.toml 声明 package.name="midway"，二进制同名。core 定义共享信封，CLI 只渲染。version_surface_sync 在本卡最终树首绿，tag 环境校验 GITHUB_REF_NAME。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 15:00:12 UTC（本地复验）及 2026-12-11 15:05:18 UTC（ER-05 双审 PASS）：`baseline.sh absent Cargo.toml` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings`（macOS 原生及 `x86_64-unknown-linux-gnu`、`x86_64-pc-windows-msvc`）均 exit 0；`python3 <CHECKDIR>/panic_guard.py crates` exit 0；`version_surface_sync`（含 `MIDWAY_BOOTSTRAP_EXPECT=0.1.0`）4/4 PASS（`bootstrap_pin`、`inherits`、`human`、`json`）且 `cli_version` 3/3 PASS（`schema`、`arg_exit`、`arg_code`，各精确过滤器 1 passed）；全量工作区 20/20 PASS；`docs/commands/version.md`（zh-CN 链接与示例一致）及 `tests/INDEX.md` 校验 PASS；`crates/midway-cli/src/cmd/mod.rs` 不存在；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`Cargo.lock` 留待 FB-04。交由 Claude Code 本地签名提交（不推送）。
+**Current evidence:** 2026-12-11 15:00:12 UTC（本地复验）及 2026-12-11 15:06:47 UTC（ER-05 双审 PASS & 本地签名提交）：`SHA02=2b36c0c11ae93f072efbed6d236a2f7228ceb983efcaa960777981e38d55483d`（父提交 `SHA09=58e76a71...`，`family.sh child` PASS，未推送）；`baseline.sh absent Cargo.toml` exit 0；`fmt` / 三端 `clippy` / `panic_guard` exit 0；`version_surface_sync` 4/4 & `cli_version` 3/3 & 全量 20/20 PASS；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`Cargo.lock` 留待 FB-04。
 **Dependencies:** FB-09　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -963,27 +963,27 @@ else:raise ValueError(mode)
 
 ### Task FB-03 Nextest 配置与 CI 触发条件
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** Nextest 配置与 CI 触发条件。拆出 FB-33、FB-18、FB-10。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .config/nextest.toml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 15:07:21 UTC & 15:16:49 UTC（DEP-FB-02 核验，涵盖身份/仓库/权限/标签规则/runner/工作流）：`gh auth status` 为 `genedna`（scopes `gist,read:org,repo,workflow`，具 tag/Release/workflow 写权限）；`gh api repos/libra-tools/midway` 返回 `visibility: "public"`、`permissions: {admin: true, maintain: true, pull: true, push: true, triage: true}`；`rulesets?includes_parents=true` 为 `[]`、`branches/main/protection` 为 HTTP 404、`tags` 为 `[]`、`releases` 为 `[]`（无标签/分支规则阻断）；`actions/permissions` 为 `enabled: true, allowed_actions: all, sha_pinning_required: false`、`actions/permissions/workflow` 为 `default_workflow_permissions: read`（支持按 job 显式声明 `permissions: contents: write`，且 FB-03 本卡仅涉 `ci.yml`）；`actions/runners` 返回 `total_count: 0`（公有仓库使用 GitHub 托管标准三端 runner `ubuntu-latest`/`macos-latest`/`windows-latest`，无自建 runner 需求且公有仓无分钟配额限制；`/rate_limit` `remaining: 4982/5000`；注：`orgs/libra-tools/actions/permissions` 因 token 无 `admin:org` scope 返回 HTTP 403，`orgs/.../billing/actions` 返回 HTTP 410，真实三端 runner 与 `contents: write` 实跑按 DEP-FB-02 约定在 FB-04 推送后按 D 表复核）。2026-12-11 15:12:11 UTC（本地复验）：`baseline.sh absent .config/nextest.toml` exit 0；`cargo nextest show-config test-groups --profile ci --groups mw-ci` 输出 `group: mw-ci (max threads = 1)` 与 `override for ci profile` 匹配 20 测试；`nextest_retry.sh` exit 0（`config_rc=0 live_rc=0 attempts=3`）；`ci_guard.py events` exit 0（AC-4..8 PASS）；`actionlint .github/workflows/ci.yml` exit 0；`workflow_common.py .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS；`fmt`/`clippy` exit 0；`docs/development/ci-and-release.md`（zh-CN）校验 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:22:39 UTC：OpenCode & Hermes R2 双审均 PASS（0 P0 / 0 P1 / 0 P2，R1 P1 已关闭），交由 Claude Code 本地签名提交 `SHA03`（不推送）。
 **Dependencies:** FB-02,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 测试组 mw-ci 的 max-threads 等于 1。
-- [ ] AC-2 ci profile 的有效重试次数等于 2。
-- [ ] AC-3 ci profile 的 all() 覆盖规则将测试分配至 mw-ci。
-- [ ] AC-4 ci.yml 的事件键集合恰为 push 与 pull_request。
-- [ ] AC-5 push 的 branches 为 [main]。
-- [ ] AC-6 pull_request 的 branches 为 [main]。
-- [ ] AC-7 fmt-clippy 使用 ubuntu-latest runner。
-- [ ] AC-8 fmt-clippy 的 checkout 步骤使用 actions/checkout@*。
+- [x] AC-1 测试组 mw-ci 的 max-threads 等于 1。
+- [x] AC-2 ci profile 的有效重试次数等于 2。
+- [x] AC-3 ci profile 的 all() 覆盖规则将测试分配至 mw-ci。
+- [x] AC-4 ci.yml 的事件键集合恰为 push 与 pull_request。
+- [x] AC-5 push 的 branches 为 [main]。
+- [x] AC-6 pull_request 的 branches 为 [main]。
+- [x] AC-7 fmt-clippy 使用 ubuntu-latest runner。
+- [x] AC-8 fmt-clippy 的 checkout 步骤使用 actions/checkout@*。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `cargo nextest show-config test-groups --profile ci --groups mw-ci`（AC-1、AC-3，核对线程上限和 all() 的匹配结果）
-- [ ] VER-2 [local:macos] `bash "$checkdir/nextest_retry.sh"`（AC-2）
-- [ ] VER-3 [local:macos] `python3 "$checkdir/ci_guard.py" events`（AC-4..8）
+- [x] VER-1 [local:macos] `cargo nextest show-config test-groups --profile ci --groups mw-ci`（AC-1、AC-3，核对线程上限和 all() 的匹配结果）
+- [x] VER-2 [local:macos] `bash "$checkdir/nextest_retry.sh"`（AC-2）
+- [x] VER-3 [local:macos] `python3 "$checkdir/ci_guard.py" events`（AC-4..8）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2333,6 +2333,10 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-09 R1 | Hermes | FB-09 实施树（基于 FB-01 SHA01 e6ffbc13...） | PASS | 0 / 0 | 0 | review-fb09-hermes-r1.md（6/6 error_catalog 实测），记账于 2026-12-11 14:52:11 UTC |
 | FB-02 R1 | OpenCode | FB-02 实施树（基于 FB-09 SHA09 58e76a71...） | PASS | 0 / 0 | 0 | review-fb02-opencode-r1.md（7/7 CLI/version_surface_sync 实测），记账于 2026-12-11 15:05:18 UTC |
 | FB-02 R1 | Hermes | FB-02 实施树（基于 FB-09 SHA09 58e76a71...） | PASS | 0 / 0 | 0 | review-fb02-hermes-r1.md（7/7 CLI/version_surface_sync 实测），记账于 2026-12-11 15:05:18 UTC |
+| FB-03 R1 | OpenCode | FB-03 实施树（基于 FB-02 SHA02 2b36c0c1...） | FAIL | 0 / 1（DEP-FB-02 缺 runner 配额/状态、tag/Release 与 contents:write 明细） | 0 | review-fb03-opencode-r1.md；已补齐 DEP-FB-02 完整 API 核验与边界说明并送 R2 |
+| FB-03 R1 | Hermes | FB-03 实施树（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-hermes-r1.md；因 R1 修改计划 DEP-FB-02 证据，按 ER-05 重送 R2 |
+| FB-03 R2 | OpenCode | FB-03 实施树 + DEP-FB-02 补证（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-opencode-r2.md（R1 P1 已关闭），记账于 2026-12-11 15:22:39 UTC |
+| FB-03 R2 | Hermes | FB-03 实施树 + DEP-FB-02 补证（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-hermes-r2.md（R1 P1 已关闭），记账于 2026-12-11 15:22:39 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2351,6 +2355,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）已本地签名提交；FB-02 `in-progress / locally-accepted`（2026-12-11 15:05:18 UTC；ER-05 双审 PASS 0 P0/0 P1/0 P2，`version_surface_sync` 4/4 首绿 + `cli_version` 3/3 + 全量 20/20 + fmt/三端 clippy/panic_guard PASS，待本地签名提交） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）已本地签名提交；FB-03 `in-progress / locally-accepted`（2026-12-11 15:22:39 UTC；R2 双审 0/0/0 PASS，即将本地签名提交 `SHA03`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
