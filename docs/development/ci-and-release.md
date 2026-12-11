@@ -136,9 +136,13 @@ source .env.test
 
 ## Verify-release 只读验证作业
 
-`verify-release` 作业通过 `needs: release` 依赖 `release` 作业，仅在发布作业完成后运行。该作业在 `ubuntu-latest` 环境执行，并显式设置 `permissions.contents: read`，将仓库内容权限限制为只读。作业级 `GH_TOKEN` 环境变量使用 `${{ github.token }}`，为后续只读验证提供 GitHub 身份验证，同时不授予内容写入权限。
+`verify-release` 作业通过 `needs: release` 依赖 `release` 作业，仅在发布作业完成后运行。该作业显式设置 `permissions.contents: read`，将仓库内容权限限制为只读。作业级 `GH_TOKEN` 环境变量使用 `${{ github.token }}`，为后续只读验证提供 GitHub 身份验证，同时不授予内容写入权限。
 
-作业矩阵设置 `fail-fast: false`，避免某个矩阵项失败后提前取消其他验证项；`defaults.run.shell` 统一设置为 `bash`，确保所有 `run` 步骤使用 Bash 执行。当前 `verify_context` 占位步骤仅执行 `true`，用于建立后续发布验证的作业上下文。
+作业通过 `strategy.matrix.include` 配置与发布作业对应的三端验证矩阵：`ubuntu-latest` 使用 `x86_64-unknown-linux-gnu` 和 `tar.gz`，`macos-latest` 使用 `aarch64-apple-darwin` 和 `tar.gz`，`windows-latest` 使用 `x86_64-pc-windows-msvc` 和 `zip`。矩阵设置 `fail-fast: false`，避免某个平台失败后提前取消其他平台的验证；`defaults.run.shell` 统一设置为 `bash`，确保所有 `run` 步骤使用 Bash 执行。
+
+每个矩阵项通过作业级 `env.TARGET` 暴露当前目标，并通过 `env.ARCHIVE` 生成 `midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}` 归档文件名。`download` 步骤运行 `gh release download`，从 `GITHUB_REPOSITORY` 中与 `GITHUB_REF_NAME` 对应的 Release 精确下载 `$ARCHIVE` 和 `$ARCHIVE.sha256` 两个资产。
+
+`integrity` 步骤使用 Python 执行严格的路径与摘要核验。归档名必须完整匹配正则 `[A-Za-z0-9][A-Za-z0-9._-]*`，且不得包含 `..`，从而拒绝不符合命名约束的路径。随后使用 `hashlib.file_digest` 对下载的归档计算 SHA-256，并将结果与摘要文件的原始字节进行精确比较；摘要文件必须严格等于小写十六进制摘要、两个空格、归档名和单个换行组成的 ASCII 内容，任何格式或内容偏差都会使验证失败。
 
 ## Release 质量基线
 

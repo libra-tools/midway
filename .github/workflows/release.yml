@@ -77,14 +77,35 @@ jobs:
       contents: read
     env:
       GH_TOKEN: ${{ github.token }}
+      TARGET: ${{ matrix.target }}
+      ARCHIVE: midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            ext: tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: zip
     defaults:
       run:
         shell: bash
     steps:
-      - id: verify_context
-        run: 'true'
+      - id: download
+        run: 'gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -p "$ARCHIVE" -p "$ARCHIVE.sha256"'
+      - id: integrity
+        run: |
+          python3 - <<'PYHASH'
+          import hashlib, os, pathlib, re
+          name=os.environ['ARCHIVE']
+          assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name) and '..' not in name
+          p=pathlib.Path(name)
+          record=pathlib.Path(name+'.sha256').read_bytes()
+          with p.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+          assert record==(digest+'  '+name+'\n').encode('ascii')
+          PYHASH
