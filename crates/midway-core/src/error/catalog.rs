@@ -1,0 +1,61 @@
+//! Registered error codes and their process-level behavior.
+
+use serde::Serialize;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum ErrorCategory {
+    Core,
+    Config,
+    Cli,
+    Ipc,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ErrorCatalogEntry {
+    pub code: &'static str,
+    pub category: ErrorCategory,
+    pub exit_code: u8,
+    pub retryable: bool,
+    pub description: &'static str,
+}
+
+// Generate the discriminants and their rows together so typed lookups are total.
+macro_rules! error_catalog {
+    ($( $name:ident, $code:literal, $category:ident, $exit:literal, $retry:literal, $description:literal; )+) => {
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub enum ErrorCode { $( $name, )+ }
+
+        pub static ERROR_CATALOG: &[ErrorCatalogEntry] = &[
+            $( ErrorCatalogEntry {
+                code: $code,
+                category: ErrorCategory::$category,
+                exit_code: $exit,
+                retryable: $retry,
+                description: $description,
+            }, )+
+        ];
+
+        impl ErrorCode {
+            pub fn entry(self) -> &'static ErrorCatalogEntry {
+                &ERROR_CATALOG[self as usize]
+            }
+        }
+    };
+}
+
+error_catalog! {
+    Internal, "MW-CORE-001", Core, 1, false, "Internal failure";
+    InvalidConfig, "MW-CFG-001", Config, 10, false, "Invalid configuration or schema";
+    UnsafeConfigPath, "MW-CFG-002", Config, 10, false, "Unsafe configuration or invalid path length";
+    InvalidArguments, "MW-CLI-001", Cli, 2, false, "Invalid CLI arguments or usage";
+    UnsupportedProtocol, "MW-IPC-001", Ipc, 20, false, "Unsupported IPC protocol version";
+    DaemonUnreachable, "MW-IPC-002", Ipc, 20, true, "Daemon unreachable or offline";
+    FrameTooLarge, "MW-IPC-003", Ipc, 20, false, "IPC frame exceeds 1 MiB";
+    MalformedFrame, "MW-IPC-004", Ipc, 20, false, "Invalid IPC frame, UTF-8, JSON, or schema";
+    PeerDeniedOrConflict, "MW-IPC-005", Ipc, 20, false, "IPC peer authentication or permission denied, or instance conflict";
+    NestingTooDeep, "MW-IPC-006", Ipc, 20, false, "IPC JSON nesting depth exceeds limit";
+}
+
+pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {
+    ERROR_CATALOG.iter().find(|entry| entry.code == code)
+}

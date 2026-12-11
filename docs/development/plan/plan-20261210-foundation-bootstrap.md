@@ -851,7 +851,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** 虚拟 workspace 使用 resolver 3、edition 2024。定义 core Result 边界及隔离变量，ERR 目录属 FB-09。两份 ignore 仅随附登记测试环境；先复制 .env.test.example。 拆出 FB-09。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 14:37:41 UTC（R1 修复后复验）及 2026-12-11 14:41:00 UTC（ER-05 R2 双审 PASS）：`baseline.sh absent Cargo.toml` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings` exit 0（含 `x86_64-pc-windows-msvc` 与 `x86_64-unknown-linux-gnu` 交叉 clippy 均 0 warning）；`python3 <CHECKDIR>/panic_guard.py crates` exit 0；`source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation` 7/7 PASS（`root`、`lint`、`missing_home`、`missing_config`、`missing_socket`、`outside`、`disabled`）；各精确 `-E 'test(=...)'` 过滤器均 1 passed、6 skipped、exit 0；OpenCode R2 与 Hermes R2 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）。FB-01 实际写集与登记一致；未跟踪的 Cargo 生成 `Cargo.lock` 保留给 FB-04。交由 Claude Code 本地签名提交（不推送）。
+**Current evidence:** 2026-12-11 14:37:41 UTC（R1 修复后复验）及 2026-12-11 14:41:50 UTC（ER-05 R2 双审 PASS & 本地签名提交）：`SHA01=e6ffbc13e4877f09548a1cbed7c9699a8c9d3fec7f3c187a4a678d51ba1b12a1`（父提交 `START_SHA=33bc6aca...`，`family.sh child` PASS，未推送）；`baseline.sh absent Cargo.toml` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings` exit 0（含 Linux/Windows 交叉 clippy 均 0 warning）；`panic_guard.py crates` exit 0；`paths_isolation` 7/7 PASS。OpenCode R2 与 Hermes R2 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）。未跟踪 `Cargo.lock` 保留给 FB-04。
 **Dependencies:** DEP-FB-01　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -887,28 +887,28 @@ else:raise ValueError(mode)
 
 ### Task FB-09 错误目录、脱敏类型与 Tracing 基座
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** MW-CORE-001、MW-CFG-001..002、MW-CLI-001、MW-IPC-001..006 为唯一码表；RedactedString 输出 [REDACTED]。 自 FB-01 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-core/src/error/mod.rs`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 14:46:38 UTC（本地复验）及 2026-12-11 14:52:11 UTC（ER-05 双审 PASS）：`baseline.sh absent crates/midway-core/src/error/mod.rs` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings`（macOS 原生及 `x86_64-unknown-linux-gnu`、`x86_64-pc-windows-msvc`）均 exit 0；`python3 <CHECKDIR>/panic_guard.py crates` exit 0；`source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog` 6/6 PASS（`unique`、`exact`、`display`、`debug`、`serialize`、`trace`，各精确 `-E 'test(=...)'` 均 1 passed/5 skipped）；回归 `paths_isolation` 7/7 PASS；`docs/error-codes.md` 与 `tests/INDEX.md` 表格校验 PASS；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`libra status` 严格为 FB-09 写集（`Cargo.lock` 留待 FB-04）。交由 Claude Code 本地签名提交（不推送）。
 **Dependencies:** FB-01　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 错误码无重复。
-- [ ] AC-2 错误码集合与登记表一致。
-- [ ] AC-3 Display 输出脱敏标记。
-- [ ] AC-4 Debug 输出脱敏标记。
-- [ ] AC-5 Serialize 输出脱敏标记。
-- [ ] AC-6 tracing 字段不含测试密钥。
+- [x] AC-1 错误码无重复。
+- [x] AC-2 错误码集合与登记表一致。
+- [x] AC-3 Display 输出脱敏标记。
+- [x] AC-4 Debug 输出脱敏标记。
+- [x] AC-5 Serialize 输出脱敏标记。
+- [x] AC-6 tracing 字段不含测试密钥。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=unique)'` (new)
-- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=exact)'` (new)
-- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=display)'` (new)
-- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=debug)'` (new)
-- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=serialize)'` (new)
-- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=trace)'` (new)
+- [x] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=unique)'` (new)
+- [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=exact)'` (new)
+- [x] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=display)'` (new)
+- [x] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=debug)'` (new)
+- [x] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=serialize)'` (new)
+- [x] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=trace)'` (new)
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2329,6 +2329,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-01 R1 | Hermes | FB-01 实施树（基于 HEAD 33bc6aca...） | PASS | 0 / 0 | 1（P2-01 根自身可通过） | review-fb01-hermes-r1.md；已在 R2 一并修复并重新送审 |
 | FB-01 R2 | OpenCode | FB-01 修复树（基于 HEAD 33bc6aca...） | PASS | 0 / 0 | 0 | review-fb01-opencode-r2.md（R1 P1/P2 已关闭，7/7 实测），记账于 2026-12-11 14:41:00 UTC |
 | FB-01 R2 | Hermes | FB-01 修复树（基于 HEAD 33bc6aca...） | PASS | 0 / 0 | 0 | review-fb01-hermes-r2.md（R1 P1/P2 已关闭，7/7 实测），记账于 2026-12-11 14:41:00 UTC |
+| FB-09 R1 | OpenCode | FB-09 实施树（基于 FB-01 SHA01 e6ffbc13...） | PASS | 0 / 0 | 0 | review-fb09-opencode-r1.md（6/6 error_catalog 实测），记账于 2026-12-11 14:52:11 UTC |
+| FB-09 R1 | Hermes | FB-09 实施树（基于 FB-01 SHA01 e6ffbc13...） | PASS | 0 / 0 | 0 | review-fb09-hermes-r1.md（6/6 error_catalog 实测），记账于 2026-12-11 14:52:11 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2347,6 +2349,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01 `in-progress / locally-accepted`（2026-12-11 14:41:00 UTC；R2 双审 PASS 0 P0/0 P1/0 P2，7/7 `paths_isolation`，fmt/clippy/panic_guard PASS）；待本地签名提交 |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01 已本地签名提交（`SHA01=e6ffbc13e4877f09548a1cbed7c9699a8c9d3fec7f3c187a4a678d51ba1b12a1`，`locally-accepted`）；FB-09 `in-progress / locally-accepted`（2026-12-11 14:52:11 UTC；ER-05 双审 PASS 0 P0/0 P1/0 P2，6/6 `error_catalog`，fmt/三端 clippy/panic_guard PASS，待本地签名提交） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
