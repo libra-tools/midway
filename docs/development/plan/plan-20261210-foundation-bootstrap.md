@@ -1067,7 +1067,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** CI Nextest 安装与版本校验。自 FB-18 拆出。拆出 FB-34。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 15:46:12 UTC（基于 `SHA18=cf1e322a16b34c53c08f46a8ea165d729d9b95607fb06b29de16a2b0671e72b5`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` `contents: read` 权限与三端标准 runner 策略不变）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.test` 增设 `permissions: contents: read`、`install_nextest`（`taiki-e/install-action@v2` `cargo-nextest@0.9.143`）与 `verify_nextest`（严格匹配 `nextest.sh`）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py version`（AC-1..4 PASS）、`matrix/shell/style/events` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`bash nextest.sh` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:48:46 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA21`（不推送）。
+**Current evidence:** 2026-12-11 15:46:12 UTC（基于 `SHA18=cf1e322a16b34c53c08f46a8ea165d729d9b95607fb06b29de16a2b0671e72b5`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` `contents: read` 权限与三端标准 runner 策略不变）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.test` 增设 `permissions: contents: read`、`install_nextest`（`taiki-e/install-action@v2` `cargo-nextest@0.9.143`）与 `verify_nextest`（严格匹配 `nextest.sh`）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py version`（AC-1..4 PASS）、`matrix/shell/style/events` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`bash nextest.sh` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:49:15 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA21=0c50e7137251db258d413c094c61a015e207b627cfc598a82ea3cb5be76a721c`（parent=`SHA18`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-18,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -1094,24 +1094,24 @@ else:raise ValueError(mode)
 
 ### Task FB-34 CI Nextest 执行与本地复演
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** CI Nextest 执行与本地复演。自 FB-21 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 15:59:09 UTC（基于 `SHA21=0c50e7137251db258d413c094c61a015e207b627cfc598a82ea3cb5be76a721c`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` `contents: read` 权限与三端标准 runner 策略不变）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.test` 追加 `run_tests` 精确步骤并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py tests/version/matrix/shell/style/events` 全部 PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`bash nextest.sh` exit 0（`0.9.143`），本地 macOS CI 全工作区命令 `cp .env.test.example .env.test && (source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2)` exit 0（`20 tests run: 20 passed, 0 skipped`）；`Cargo.lock` 留待 FB-04。2026-12-11 16:01:12 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA34`（不推送）。
 **Dependencies:** FB-21,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 `run_tests` copies `.env.test.example` to `.env.test`。
-- [ ] AC-2 `run_tests` executes `source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`。
-- [ ] AC-3 test job 精确步骤序列等于 `['checkout', 'toolchain', 'install_nextest', 'verify_nextest', 'run_tests']`。
-- [ ] AC-4 Local macOS `bash "$checkdir/nextest.sh"` exits `0`。
-- [ ] AC-5 Local macOS CI command (`cp .env.test.example .env.test && source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`) exits `0`。
+- [x] AC-1 `run_tests` copies `.env.test.example` to `.env.test`。
+- [x] AC-2 `run_tests` executes `source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`。
+- [x] AC-3 test job 精确步骤序列等于 `['checkout', 'toolchain', 'install_nextest', 'verify_nextest', 'run_tests']`。
+- [x] AC-4 Local macOS `bash "$checkdir/nextest.sh"` exits `0`。
+- [x] AC-5 Local macOS CI command (`cp .env.test.example .env.test && source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`) exits `0`。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" tests`（AC-1..3）
-- [ ] VER-2 [local:macos] `bash "$checkdir/nextest.sh"`（AC-4）
-- [ ] VER-3 [local:macos] `cp .env.test.example .env.test && source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`（AC-5）
+- [x] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" tests`（AC-1..3）
+- [x] VER-2 [local:macos] `bash "$checkdir/nextest.sh"`（AC-4）
+- [x] VER-3 [local:macos] `cp .env.test.example .env.test && source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`（AC-5）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2343,6 +2343,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-18 R1 | Hermes | FB-18 实施树（基于 FB-33 SHA33 1272db39...） | PASS | 0 / 0 | 0 | review-fb18-hermes-r1.md（matrix/shell/style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:42:39 UTC |
 | FB-21 R1 | OpenCode | FB-21 实施树（基于 FB-18 SHA18 cf1e322a...） | PASS | 0 / 0 | 0 | review-fb21-opencode-r1.md（version/matrix/shell/style/events/nextest.sh 实测），记账于 2026-12-11 15:48:46 UTC |
 | FB-21 R1 | Hermes | FB-21 实施树（基于 FB-18 SHA18 cf1e322a...） | PASS | 0 / 0 | 0 | review-fb21-hermes-r1.md（version/matrix/shell/style/events/nextest.sh 实测），记账于 2026-12-11 15:48:46 UTC |
+| FB-34 R1 | OpenCode | FB-34 实施树（基于 FB-21 SHA21 0c50e713...） | PASS | 0 / 0 | 0 | review-fb34-opencode-r1.md（tests..events/nextest.sh/20 实测全绿），记账于 2026-12-11 16:01:12 UTC |
+| FB-34 R1 | Hermes | FB-34 实施树（基于 FB-21 SHA21 0c50e713...） | PASS | 0 / 0 | 0 | review-fb34-hermes-r1.md（tests..events/nextest.sh/20 实测全绿），记账于 2026-12-11 16:01:12 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2361,6 +2363,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）已本地签名提交；FB-21 `in-progress / locally-accepted`（2026-12-11 15:48:46 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA21`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）已本地签名提交；FB-34 `in-progress / locally-accepted`（2026-12-11 16:01:12 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA34`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |

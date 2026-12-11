@@ -38,6 +38,19 @@ Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织�
 
 随后的 `verify_nextest` 步骤启用 `set -euo pipefail`，运行 `cargo nextest --version` 并严格解析其 `release:` 字段：输出必须且只能包含一个发布版本号，且该版本号必须精确等于 `0.9.143`。命令失败、版本输出格式不符合预期或版本不匹配都会使步骤失败，从而防止未经固定版本校验的测试继续执行。
 
+## 测试执行门禁与本地复演
+
+`test` 作业的最后一个步骤是 `run_tests`。该步骤先执行 `cp .env.test.example .env.test`，从模板复制隔离的测试环境配置，再加载 `.env.test` 并运行整个工作区的测试：
+
+```bash
+cp .env.test.example .env.test
+source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2
+```
+
+`--profile ci` 使用仓库统一的单线程测试组和重试配置，`--no-tests fail` 将未发现测试视为失败，`--no-fail-fast` 确保继续执行其余测试以收集完整结果，`--retries 2` 将失败测试最多重试两次。经过重试后仍存在失败，或没有可执行测试时，该步骤失败并阻断 CI 质量门禁。
+
+开发者可在仓库根目录执行上述相同命令复演 CI 的测试行为；复制操作会以模板刷新本地 `.env.test`，执行前应确认其中无需保留的本地修改。
+
 ## 固定 cargo-nextest 版本
 
 测试运行器固定为 **`cargo-nextest 0.9.143`**（ER-14）。开发环境与 CI 应使用这一版本，避免运行器升级导致测试分组、重试行为或输出格式发生非预期变化。固定版本也是发布前验证可复现的基础。

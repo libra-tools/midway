@@ -55,3 +55,7 @@ jobs:
           NEXTEST_REL="$(awk '$1=="release:" {if (NF!=2) exit 2; print $2}' <<<"$NEXTEST_VER_OUT")"
           test "$(wc -l <<<"$NEXTEST_REL")" -eq 1
           test "$NEXTEST_REL" = 0.9.143
+      - id: run_tests
+        run: |
+          cp .env.test.example .env.test
+          source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2
