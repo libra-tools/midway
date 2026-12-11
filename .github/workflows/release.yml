@@ -12,6 +12,7 @@ jobs:
       contents: write
     env:
       TARGET: ${{ matrix.target }}
+      ARCHIVE: midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}
     strategy:
       fail-fast: false
       matrix:
@@ -52,3 +53,15 @@ jobs:
           source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync
       - id: build
         run: 'cargo build --locked --release -p midway --target "$TARGET"'
+      - id: package
+        run: |
+          set -euo pipefail
+          export COPYFILE_DISABLE=1
+          case "$TARGET" in
+           x86_64-unknown-linux-gnu) tar -czf "$ARCHIVE" -C target/x86_64-unknown-linux-gnu/release midway ;;
+           aarch64-apple-darwin) tar -czf "$ARCHIVE" -C target/aarch64-apple-darwin/release midway ;;
+           x86_64-pc-windows-msvc) dest="$PWD/$ARCHIVE"; cd target/x86_64-pc-windows-msvc/release; test -f midway.exe; 7z a "$dest" midway.exe ;;
+           *) exit 1 ;;
+          esac
+      - id: checksum
+        run: 'shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"'

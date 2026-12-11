@@ -105,7 +105,17 @@ source .env.test
 
 `parity` 步骤从 `.env.test.example` 复制隔离测试环境并运行 `cargo nextest run --no-tests fail -p midway --test version_surface_sync`，将版本表面一致性测试作为发布构建前的 parity 门禁。
 
-最后的 `build` 步骤执行 `cargo build --locked --release -p midway --target "$TARGET"`，使用锁定的依赖解析结果，为矩阵提供的 `TARGET` 构建 `midway` 的 release 版本。
+`build` 步骤执行 `cargo build --locked --release -p midway --target "$TARGET"`，使用锁定的依赖解析结果，为矩阵提供的 `TARGET` 构建 `midway` 的 release 版本。
+
+## Release 精确路径打包与摘要
+
+作业级 `ARCHIVE` 环境变量按 `midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}` 生成归档文件名。`package` 步骤启用 `set -euo pipefail` 并设置 `COPYFILE_DISABLE=1`，避免 macOS 归档包含额外的 AppleDouble 元数据文件，然后根据 `TARGET` 从精确的构建输出路径打包：
+
+- Linux 从 `target/x86_64-unknown-linux-gnu/release` 将 `midway` 打入 `tar.gz`；
+- macOS 从 `target/aarch64-apple-darwin/release` 将 `midway` 打入 `tar.gz`；
+- Windows 进入 `target/x86_64-pc-windows-msvc/release`，确认 `midway.exe` 存在后使用 `7z` 生成 `zip`。
+
+未识别的 `TARGET` 会立即失败。打包完成后，`checksum` 步骤执行 `shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"`，为每个归档生成对应的 SHA-256 摘要文件。
 
 ## Release 质量基线
 
