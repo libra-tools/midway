@@ -117,6 +117,23 @@ source .env.test
 
 未识别的 `TARGET` 会立即失败。打包完成后，`checksum` 步骤执行 `shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"`，为每个归档生成对应的 SHA-256 摘要文件。
 
+## Release 等待与资产上传
+
+作业级 `GH_TOKEN` 环境变量使用 `${{ github.token }}`，为 GitHub CLI 的发布查询和资产上传提供身份验证。`wait_release` 步骤最多执行 60 次 `gh release view` 检查，每次失败后等待 5 秒；发现与 `GITHUB_REF_NAME` 对应的 Release 后立即成功，超时仍未发现则失败。随后的 `upload` 步骤使用 `gh release upload` 将 `$ARCHIVE` 和 `$ARCHIVE.sha256` 上传到 `GITHUB_REPOSITORY` 中对应的 Release。
+
+`release` 作业严格按以下十步顺序执行：
+
+1. `checkout`：获取仓库代码；
+2. `toolchain`：安装 stable Rust 工具链和矩阵目标；
+3. `install_nextest`：安装固定版本的 `cargo-nextest`；
+4. `verify_nextest`：校验 Nextest 发布版本；
+5. `parity`：运行版本表面一致性门禁；
+6. `build`：构建锁定依赖的 release 目标；
+7. `package`：从精确路径打包平台产物；
+8. `checksum`：生成归档的 SHA-256 摘要；
+9. `wait_release`：等待目标 Release 可供查询；
+10. `upload`：上传归档及其摘要文件。
+
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。

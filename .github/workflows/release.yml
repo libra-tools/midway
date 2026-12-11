@@ -11,6 +11,7 @@ jobs:
     permissions:
       contents: write
     env:
+      GH_TOKEN: ${{ github.token }}
       TARGET: ${{ matrix.target }}
       ARCHIVE: midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}
     strategy:
@@ -65,3 +66,7 @@ jobs:
           esac
       - id: checksum
         run: 'shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"'
+      - id: wait_release
+        run: 'for _ in {1..60}; do gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null && exit 0; sleep 5; done; exit 1'
+      - id: upload
+        run: 'gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" --repo "$GITHUB_REPOSITORY"'
