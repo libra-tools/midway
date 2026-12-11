@@ -11,6 +11,17 @@ on:
 jobs:
   fmt-clippy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - id: checkout
         uses: actions/checkout@v4
+      - id: toolchain
+        run: |
+          rustup toolchain install stable --component clippy
+          rustup toolchain install nightly --component rustfmt
+          rustup default stable
+      - id: fmt
+        run: cargo +nightly fmt --all --check
+      - id: clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings

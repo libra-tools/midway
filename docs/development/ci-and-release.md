@@ -9,7 +9,14 @@ Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织�
 - 向 `main` 分支推送代码（`push`）；
 - 以 `main` 为目标分支创建或更新 Pull Request（`pull_request`）。
 
-工作流目前包含 `fmt-clippy` 作业，运行环境为 `ubuntu-latest`，并通过 `actions/checkout@v4` 获取代码。该作业是后续格式化、静态检查、测试及发布质量门禁的接入点。
+工作流目前包含 `fmt-clippy` 作业，运行环境为 `ubuntu-latest`。作业权限显式限制为 `contents: read`，只允许读取仓库内容，遵循最小权限原则。该作业是格式化、静态检查、测试及发布质量门禁的接入点，步骤如下：
+
+1. `checkout`：通过 `actions/checkout@v4` 获取代码。
+2. `toolchain`：安装带 `clippy` 组件的 stable 工具链和带 `rustfmt` 组件的 nightly 工具链，并将 stable 设为默认工具链。
+3. `fmt`：运行 `cargo +nightly fmt --all --check`，检查整个工作区的 Rust 代码格式，不自动修改文件。
+4. `clippy`：运行 `cargo clippy --all-targets --all-features -- -D warnings`，检查所有目标和功能组合，并将全部警告视为错误。
+
+这些步骤均不使用条件跳过或忽略失败；任一步骤失败都会使 `fmt-clippy` 作业失败，从而阻止不符合质量要求的变更通过 CI。
 
 ## 固定 cargo-nextest 版本
 

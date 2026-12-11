@@ -966,7 +966,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** Nextest 配置与 CI 触发条件。拆出 FB-33、FB-18、FB-10。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 15:07:21 UTC & 15:16:49 UTC（DEP-FB-02 核验，涵盖身份/仓库/权限/标签规则/runner/工作流）：`gh auth status` 为 `genedna`（scopes `gist,read:org,repo,workflow`，具 tag/Release/workflow 写权限）；`gh api repos/libra-tools/midway` 返回 `visibility: "public"`、`permissions: {admin: true, maintain: true, pull: true, push: true, triage: true}`；`rulesets?includes_parents=true` 为 `[]`、`branches/main/protection` 为 HTTP 404、`tags` 为 `[]`、`releases` 为 `[]`（无标签/分支规则阻断）；`actions/permissions` 为 `enabled: true, allowed_actions: all, sha_pinning_required: false`、`actions/permissions/workflow` 为 `default_workflow_permissions: read`（支持按 job 显式声明 `permissions: contents: write`，且 FB-03 本卡仅涉 `ci.yml`）；`actions/runners` 返回 `total_count: 0`（公有仓库使用 GitHub 托管标准三端 runner `ubuntu-latest`/`macos-latest`/`windows-latest`，无自建 runner 需求且公有仓无分钟配额限制；`/rate_limit` `remaining: 4982/5000`；注：`orgs/libra-tools/actions/permissions` 因 token 无 `admin:org` scope 返回 HTTP 403，`orgs/.../billing/actions` 返回 HTTP 410，真实三端 runner 与 `contents: write` 实跑按 DEP-FB-02 约定在 FB-04 推送后按 D 表复核）。2026-12-11 15:12:11 UTC（本地复验）：`baseline.sh absent .config/nextest.toml` exit 0；`cargo nextest show-config test-groups --profile ci --groups mw-ci` 输出 `group: mw-ci (max threads = 1)` 与 `override for ci profile` 匹配 20 测试；`nextest_retry.sh` exit 0（`config_rc=0 live_rc=0 attempts=3`）；`ci_guard.py events` exit 0（AC-4..8 PASS）；`actionlint .github/workflows/ci.yml` exit 0；`workflow_common.py .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS；`fmt`/`clippy` exit 0；`docs/development/ci-and-release.md`（zh-CN）校验 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:22:39 UTC：OpenCode & Hermes R2 双审均 PASS（0 P0 / 0 P1 / 0 P2，R1 P1 已关闭），交由 Claude Code 本地签名提交 `SHA03`（不推送）。
+**Current evidence:** 2026-12-11 15:07:21 UTC & 15:16:49 UTC（DEP-FB-02 核验，涵盖身份/仓库/权限/标签规则/runner/工作流）：`gh auth status` 为 `genedna`（scopes `gist,read:org,repo,workflow`，具 tag/Release/workflow 写权限）；`gh api repos/libra-tools/midway` 返回 `visibility: "public"`、`permissions: {admin: true, maintain: true, pull: true, push: true, triage: true}`；`rulesets?includes_parents=true` 为 `[]`、`branches/main/protection` 为 HTTP 404、`tags` 为 `[]`、`releases` 为 `[]`（无标签/分支规则阻断）；`actions/permissions` 为 `enabled: true, allowed_actions: all, sha_pinning_required: false`、`actions/permissions/workflow` 为 `default_workflow_permissions: read`（支持按 job 显式声明 `permissions: contents: write`，且 FB-03 本卡仅涉 `ci.yml`）；`actions/runners` 返回 `total_count: 0`（公有仓库使用 GitHub 托管标准三端 runner `ubuntu-latest`/`macos-latest`/`windows-latest`，无自建 runner 需求且公有仓无分钟配额限制；`/rate_limit` `remaining: 4982/5000`；注：`orgs/libra-tools/actions/permissions` 因 token 无 `admin:org` scope 返回 HTTP 403，`orgs/.../billing/actions` 返回 HTTP 410，真实三端 runner 与 `contents: write` 实跑按 DEP-FB-02 约定在 FB-04 推送后按 D 表复核）。2026-12-11 15:12:11 UTC（本地复验）：`baseline.sh absent .config/nextest.toml` exit 0；`cargo nextest show-config test-groups --profile ci --groups mw-ci` 输出 `group: mw-ci (max threads = 1)` 与 `override for ci profile` 匹配 20 测试；`nextest_retry.sh` exit 0（`config_rc=0 live_rc=0 attempts=3`）；`ci_guard.py events` exit 0（AC-4..8 PASS）；`actionlint .github/workflows/ci.yml` exit 0；`workflow_common.py .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS；`fmt`/`clippy` exit 0；`docs/development/ci-and-release.md`（zh-CN）校验 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:23:39 UTC：OpenCode & Hermes R2 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA03=37efb8349331d817808f379b5673e5ef410a32d209de047a5a0744e9341a325b`（parent=`SHA02`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-02,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -999,21 +999,21 @@ else:raise ValueError(mode)
 
 ### Task FB-33 CI Format 与 Clippy 步骤
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** CI Format 与 Clippy 步骤。自 FB-03 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .config/nextest.toml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 15:28:17 UTC（基于 `SHA03=37efb834...`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` 权限/runner/workflow 无变更，本卡仅增 `contents: read` 的 `ubuntu-latest` 格式与 Clippy 步骤）；`baseline.sh absent .config/nextest.toml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 实施 `.github/workflows/ci.yml`（`fmt-clippy` 精确四步 `checkout`、`toolchain`、`fmt`、`clippy` 与只读权限）与 `docs/development/ci-and-release.md`（zh-CN），`midway-verifier` 独立复验 `ci_guard.py style`（AC-1..4 PASS）、`ci_guard.py events`（PASS）、`actionlint`（exit 0）、`workflow_common.py`（exit 0）、`cargo +nightly fmt --all --check`（exit 0）、`cargo clippy --all-targets --all-features -- -D warnings`（exit 0）、`version_surface_sync`（4/4 PASS）；`Cargo.lock` 留待 FB-04。2026-12-11 15:34:26 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA33`（不推送）。
 **Dependencies:** FB-03,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 `fmt-clippy.permissions == {'contents': 'read'}`。
-- [ ] AC-2 `fmt` step runs `cargo +nightly fmt --all --check`。
-- [ ] AC-3 `clippy` step runs `cargo clippy --all-targets --all-features -- -D warnings`。
-- [ ] AC-4 `fmt-clippy` step list strictly equals `['checkout', 'toolchain', 'fmt', 'clippy']`。
+- [x] AC-1 `fmt-clippy.permissions == {'contents': 'read'}`。
+- [x] AC-2 `fmt` step runs `cargo +nightly fmt --all --check`。
+- [x] AC-3 `clippy` step runs `cargo clippy --all-targets --all-features -- -D warnings`。
+- [x] AC-4 `fmt-clippy` step list strictly equals `['checkout', 'toolchain', 'fmt', 'clippy']`。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" style`（AC-1..4）
+- [x] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" style`（AC-1..4）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2337,6 +2337,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-03 R1 | Hermes | FB-03 实施树（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-hermes-r1.md；因 R1 修改计划 DEP-FB-02 证据，按 ER-05 重送 R2 |
 | FB-03 R2 | OpenCode | FB-03 实施树 + DEP-FB-02 补证（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-opencode-r2.md（R1 P1 已关闭），记账于 2026-12-11 15:22:39 UTC |
 | FB-03 R2 | Hermes | FB-03 实施树 + DEP-FB-02 补证（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-hermes-r2.md（R1 P1 已关闭），记账于 2026-12-11 15:22:39 UTC |
+| FB-33 R1 | OpenCode | FB-33 实施树（基于 FB-03 SHA03 37efb834...） | PASS | 0 / 0 | 0 | review-fb33-opencode-r1.md（style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:34:26 UTC |
+| FB-33 R1 | Hermes | FB-33 实施树（基于 FB-03 SHA03 37efb834...） | PASS | 0 / 0 | 0 | review-fb33-hermes-r1.md（style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:34:26 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2355,6 +2357,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）已本地签名提交；FB-03 `in-progress / locally-accepted`（2026-12-11 15:22:39 UTC；R2 双审 0/0/0 PASS，即将本地签名提交 `SHA03`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）已本地签名提交；FB-33 `in-progress / locally-accepted`（2026-12-11 15:34:26 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA33`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
