@@ -144,7 +144,7 @@ flowchart LR
 
 ### MW-01 工程基座、Workspace、控制面契约、错误码与 CI
 
-已排期，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 36 张卡（`FB-01..FB-36`）承接，计划发布 `v0.1.0..v0.1.15`，随后三张 no-release 卡交付文档及审计。OpenCode 与 Hermes R7 双审均 PASS（已达开工条件，待启动 FB-01）。
+已进入实施，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 37 张卡（`FB-01..FB-36` 与前滚修复 `FIX-01`）承接，计划发布 `v0.1.0..v0.1.16`（其中 `v0.1.1` 为 `FIX-01` 前滚修复），随后三张 no-release 卡交付文档及审计。OpenCode 与 Hermes R7 双审 PASS 后启动实施，Phase 0 已推送 `v0.1.0`，正执行 `FIX-01`（`v0.1.1`）。
 
 - **开发者问题**　脚本和 GUI 如何识别同一次失败？
 - **目标能力**　建立 Rust workspace、版本化 IPC、结构化事件和 CLI JSON，维护 docs/error-codes.md 与 CI。
@@ -322,6 +322,6 @@ flowchart LR
 
 | 日期与 Issue 计划 | 主要归属 | 当前状态 | 说明 |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 实施中 | REL-01 的 FB-01、09、02、03、33、18、21、34、10、35、28、22、29、19、30、23、31、04 首发 v0.1.0（17 笔家族子卡已本地签名，正进入 FB-04 `v0.1.0` 发布验证）；FB-05、11、06、16、24、36、12、32、17、14、07、20、13、15、25 依次发布 v0.1.1..v0.1.15。FB-08、26、27 no-release。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 实施中 | REL-01 的 FB-01..31、FB-04（`v0.1.0` 已推送并因 `actions/checkout@v4` SHA-256 检出失败 `blocked`），正执行前滚修复卡 `FIX-01`（`v0.1.1`，`actions/checkout@v6` + semver 测试）；FB-05..25 顺延发布 `v0.1.2..v0.1.16`，FB-08、26、27 `no-release`。 |
 
 日期计划或 Issue 计划启动、切片合入或版本发布时，同步核对本表、能力总览和执行台账。跨多个编号的计划应列出各自覆盖的判据。已引用的编号永久保留，替代或封存时登记去向与依据。上游换版或平台架构变化时重新核对固定版本、接口缺口和受影响的验收样例。[计划状态台账](plan-status.md)

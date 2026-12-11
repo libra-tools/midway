@@ -216,9 +216,28 @@ fn root() {
     );
 
     let package_lines = toml_section_lines(&root_toml, "[workspace.package]");
+    let package_version = package_lines
+        .iter()
+        .find_map(|line| {
+            let (key, value) = line.split_once('=')?;
+            if key.trim() != "version" {
+                return None;
+            }
+            value.trim().strip_prefix('"')?.strip_suffix('"')
+        })
+        .expect("[workspace.package].version must be a quoted string");
+    let version_segments = package_version.split('.').collect::<Vec<_>>();
     assert!(
-        section_contains_kv(&package_lines, "version", "\"0.1.0\""),
-        "[workspace.package].version must be \"0.1.0\""
+        version_segments.len() == 3
+            && version_segments.iter().all(|segment| {
+                !segment.is_empty() && segment.bytes().all(|byte| byte.is_ascii_digit())
+            }),
+        "[workspace.package].version must be strict X.Y.Z semver, got {package_version:?}"
+    );
+    assert_eq!(
+        package_version,
+        env!("CARGO_PKG_VERSION"),
+        "[workspace.package].version must match CARGO_PKG_VERSION"
     );
     assert!(
         section_contains_kv(&package_lines, "edition", "\"2024\""),

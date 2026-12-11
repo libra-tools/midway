@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-11 17:19:00 UTC`
+> **最后快照：** `2026-12-11 17:45:47 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 36 张任务卡（`FB-01..FB-36`），执行中 18 张（`FB-01..FB-31` 全 17 张家族子卡已本地签名 `locally-accepted`，`FB-04` `in-progress / remote-pending` 等待 R1 双审后发布 `v0.1.0`），待开工 18 张（Phase 1），已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 已登记 37 张任务卡（`FB-01..FB-36` + `FIX-01`）：17 张家族子卡（`FB-01..FB-31`）已推送 `origin/main`（随 `FB-04` `f3126947...`）；`FB-04`（`v0.1.0`）因远端 `actions/checkout@v4` 检出 SHA-256 仓库失败置 `blocked / remote-pending`，保留 `v0.1.0` 不可变并由前滚修复卡 `FIX-01`（`v0.1.1`，`in-progress / remote-pending`）承接解除；Phase 1 待开工 18 张（`FB-05..FB-25` 顺延至 `v0.1.2..v0.1.16`，末三张 `no-release`），已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`（17 张家族子卡）已本地提交（`locally-accepted`），`FB-04` 为 `in-progress / remote-pending`，Phase 1 其余 18 张卡为 `pending`，已完成 0/36。OpenCode 与 Hermes 的 R7 双审均已通过，`REL-01` 首发 `v0.1.0`，后续独立发布至 `v0.1.15`，末三张卡不发版。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31` 已随 `FB-04`（`f3126947...` / `v0.1.0`）推送；`FB-04` 因 `actions/checkout@v4` 检出 SHA-256 仓库远端失败置 `blocked / remote-pending`；前滚修复 `FIX-01`（`v0.1.1`）处于 `in-progress / remote-pending`；Phase 1 `FB-05..FB-25` 顺延至 `v0.1.2..v0.1.16`，末三张 `no-release`，总计 37 卡（已完成 0/37）。 |
 
 当前日期计划 1 份（实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31` 已本地提交（`locally-accepted`），`FB-04` 为 `in-progress / remote-pending`，其余 18 张卡为 `pending / -`。计划沿用 `ADR-FB-01`（工作区）、`ADR-FB-02`（版本来源与冷启动）、`ADR-FB-03`（IPC 与隔离）、`ADR-FB-04`（CLI 契约与文档）、`ADR-FB-05`（三平台流水线）。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31` 与 `FB-04`（`f3126947...`，`v0.1.0`）已推送 `origin/main`，因远端 `actions/checkout@v4` 与 SHA-256 仓库不兼容导致 `CI 48835031762` 及 `Release 48835192530` 失败，`FB-04` 置 `blocked / remote-pending`。前滚修复卡 `FIX-01`（`v0.1.1`）正处于 `in-progress / remote-pending`；Phase 1 其余 18 张卡为 `pending / -`（发版版本顺延为 `v0.1.2..v0.1.16`）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份，执行中任务卡 18 张（`FB-01..FB-31` 共 17 张家族子卡已本地签名：`SHA01`..`SHA31=fbd85a46...`；`FB-04` `in-progress / remote-pending`），已完成任务卡 0 张。`FB-04` 已通过 C①–⑥ 门禁与 R1 双审（0 P0 / 0 P1 / 0 P2），正在执行签名提交、推送 `origin/main`、C⑧ 核验及 C⑨ 创建 `v0.1.0` Release。
+当前实施中计划 1 份，执行中 18 张卡（`FB-01..FB-31` 已随 `FB-04` `f3126947...` 推送，等 `FIX-01` D 组闭环后收口）+ 阻塞 1 张（`FB-04` `blocked / remote-pending`，等待 `FIX-01`），新增前滚修复卡 `FIX-01`（`in-progress / remote-pending`，`v0.1.1`），已完成 0 张。`FIX-01` 已通过 R2 双审（0 P0 / 0 P1 / 0 P2），正交由 Claude Code 签名提交推送并创建 `v0.1.1` Release。
 
 ## 四、当前执行指针（next action）
 
@@ -43,7 +43,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 
 **Phase 0（18 张卡）** 中，`REL-01` 的十七张本地子卡各自完成本地 A/B、fmt、clippy 和 `ER-05` 独立评审，完成签名及 DCO 本地提交并登记 SHA 后解锁后继卡。子卡的 C/D 由唯一发布点 `FB-04` 汇总，集中推送并首发 `v0.1.0`。
 
-**Phase 1（18 张卡）** 待 `FB-04` 的 C/D 通过后启动。十五张实现卡各自完成 C/D，逐卡发布 `v0.1.1` 至 `v0.1.15`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
+**Phase 1（18 张卡 + 前滚修复 `FIX-01`）** 待 `FIX-01`（`v0.1.1`）C/D 全绿并解除 `FB-04` 阻塞后启动。十五张实现卡各自完成 C/D，逐卡顺延发布 `v0.1.2` 至 `v0.1.16`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
 
 | 任务卡 | 状态 | 类型 | 直接前置卡 | 发布版本 | 交付内容 | 拆分与收口 |
 |---|---|---|---|---|---|---|
@@ -64,22 +64,23 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `FB-30` | `in-progress` | `implementation` | `FB-19` | `v0.1.0` | `verify-release` 三端矩阵、下载与严格摘要核验 | 自 `FB-19` 拆出；`locally-accepted`（`SHA30=12794f90...`） |
 | `FB-23` | `in-progress` | `implementation` | `FB-30` | `v0.1.0` | `verify-release` 归档成员核查、提取与原生架构检查 | 自 `FB-19` 拆出、拆出 `FB-31`；`locally-accepted`（`SHA23=ae7eef9a...`） |
 | `FB-31` | `in-progress` | `implementation` | `FB-23` | `v0.1.0` | `verify-release` 版本/帮助校验、七步顺序与原生复演 | 自 `FB-23` 拆出；`locally-accepted`（`SHA31=fbd85a46...`） |
-| `FB-04` | `in-progress` | `release` | `FB-31` | `v0.1.0` | v0.1.0 基线发布验证 | `REL-01` 唯一发布点；`remote-pending` |
-| `FB-05` | `pending` | `implementation` | `FB-04` | `v0.1.1` | 状态/配置 Schema 与核心加载逻辑 | 拆出 `FB-11` |
-| `FB-11` | `pending` | `implementation` | `FB-05` | `v0.1.2` | 跨平台目录解析、安全权限与 TOML 解析 | 自 `FB-05` 拆出 |
-| `FB-06` | `pending` | `implementation` | `FB-11` | `v0.1.3` | Unix UDS 本地 IPC 传输层 | 拆出 `FB-16`、`FB-12` |
-| `FB-16` | `pending` | `implementation` | `FB-06` | `v0.1.4` | Windows Named Pipe 传输与 DACL 校验 | 自 `FB-06` 拆出 |
-| `FB-24` | `pending` | `implementation` | `FB-16` | `v0.1.5` | IPC 信封编解码与边界 | 自 `FB-12` 拆出、拆出 `FB-36` |
-| `FB-36` | `pending` | `implementation` | `FB-24` | `v0.1.6` | IPC 畸形输入拒绝 | 自 `FB-24` 拆出 |
-| `FB-12` | `pending` | `implementation` | `FB-36` | `v0.1.7` | Daemon 请求分派与版本协商 | 自 `FB-06` 拆出、拆出 `FB-24`、`FB-32`、`FB-17` |
-| `FB-32` | `pending` | `implementation` | `FB-12` | `v0.1.8` | Daemon 事件广播与滞后通知（事件环上限 256 项） | 自 `FB-12` 拆出 |
-| `FB-17` | `pending` | `implementation` | `FB-32` | `v0.1.9` | Daemon PID/Socket 生命周期与陈旧恢复 | 自 `FB-12` 拆出 |
-| `FB-14` | `pending` | `implementation` | `FB-17` | `v0.1.10` | `midway daemon serve` 子命令与接线 | 自 `FB-07` 拆出 |
-| `FB-07` | `pending` | `implementation` | `FB-14` | `v0.1.11` | `midway daemon status` 主路径 | 拆出 `FB-14`、`FB-20`、`FB-13` |
-| `FB-20` | `pending` | `implementation` | `FB-07` | `v0.1.12` | CLI 统一错误格式化与退出码映射（20/10/1） | 自 `FB-07` 拆出 |
-| `FB-13` | `pending` | `implementation` | `FB-20` | `v0.1.13` | `midway daemon events` 事件流入口 | 自 `FB-07` 拆出、拆出 `FB-15` |
-| `FB-15` | `pending` | `implementation` | `FB-13` | `v0.1.14` | 三端 60s 空闲 CPU/RSS 基准门 | 自 `FB-13` 拆出、拆出 `FB-25` |
-| `FB-25` | `pending` | `implementation` | `FB-15` | `v0.1.15` | 三端 Daemon 启动延迟基准与汇总门 | 自 `FB-15` 拆出 |
+| `FB-04` | `blocked` | `release` | `FB-31, FIX-01` | `v0.1.0` | v0.1.0 基线发布验证 | `REL-01` 唯一发布点；`remote-pending`（`f3126947...` 检出失败，由 `FIX-01` 前滚解除） |
+| `FIX-01` | `in-progress` | `implementation` | `FB-04` | `v0.1.1` | 升级 `actions/checkout@v6` 兼容 SHA-256 仓库与 semver 测试 | `ER-10`/`ER-02` 前滚修复卡；`remote-pending` |
+| `FB-05` | `pending` | `implementation` | `FIX-01` | `v0.1.2` | 状态/配置 Schema 与核心加载逻辑 | 拆出 `FB-11` |
+| `FB-11` | `pending` | `implementation` | `FB-05` | `v0.1.3` | 跨平台目录解析、安全权限与 TOML 解析 | 自 `FB-05` 拆出 |
+| `FB-06` | `pending` | `implementation` | `FB-11` | `v0.1.4` | Unix UDS 本地 IPC 传输层 | 拆出 `FB-16`、`FB-12` |
+| `FB-16` | `pending` | `implementation` | `FB-06` | `v0.1.5` | Windows Named Pipe 传输与 DACL 校验 | 自 `FB-06` 拆出 |
+| `FB-24` | `pending` | `implementation` | `FB-16` | `v0.1.6` | IPC 信封编解码与边界 | 自 `FB-12` 拆出、拆出 `FB-36` |
+| `FB-36` | `pending` | `implementation` | `FB-24` | `v0.1.7` | IPC 畸形输入拒绝 | 自 `FB-24` 拆出 |
+| `FB-12` | `pending` | `implementation` | `FB-36` | `v0.1.8` | Daemon 请求分派与版本协商 | 自 `FB-06` 拆出、拆出 `FB-24`、`FB-32`、`FB-17` |
+| `FB-32` | `pending` | `implementation` | `FB-12` | `v0.1.9` | Daemon 事件广播与滞后通知（事件环上限 256 项） | 自 `FB-12` 拆出 |
+| `FB-17` | `pending` | `implementation` | `FB-32` | `v0.1.10` | Daemon PID/Socket 生命周期与陈旧恢复 | 自 `FB-12` 拆出 |
+| `FB-14` | `pending` | `implementation` | `FB-17` | `v0.1.11` | `midway daemon serve` 子命令与接线 | 自 `FB-07` 拆出 |
+| `FB-07` | `pending` | `implementation` | `FB-14` | `v0.1.12` | `midway daemon status` 主路径 | 拆出 `FB-14`、`FB-20`、`FB-13` |
+| `FB-20` | `pending` | `implementation` | `FB-07` | `v0.1.13` | CLI 统一错误格式化与退出码映射（20/10/1） | 自 `FB-07` 拆出 |
+| `FB-13` | `pending` | `implementation` | `FB-20` | `v0.1.14` | `midway daemon events` 事件流入口 | 自 `FB-07` 拆出、拆出 `FB-15` |
+| `FB-15` | `pending` | `implementation` | `FB-13` | `v0.1.15` | 三端 60s 空闲 CPU/RSS 基准门 | 自 `FB-13` 拆出、拆出 `FB-25` |
+| `FB-25` | `pending` | `implementation` | `FB-15` | `v0.1.16` | 三端 Daemon 启动延迟基准与汇总门 | 自 `FB-15` 拆出 |
 | `FB-08` | `pending` | `docs` | `FB-25` | `no-release` | 用户与架构文档交付（README、架构图、兼容性矩阵） | 拆出 `FB-26`、`FB-27` |
 | `FB-26` | `pending` | `docs` | `FB-08` | `no-release` | Agent 治理文档交付（AGENTS.md 与 CLAUDE.md） | 自 `FB-08` 拆出 |
 | `FB-27` | `pending` | `audit` | `FB-26` | `no-release` | 生产 Rust 静态安全审计门（panic_guard） | 自 `FB-08` 拆出 |

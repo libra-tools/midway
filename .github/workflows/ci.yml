@@ -15,7 +15,7 @@ jobs:
       contents: read
     steps:
       - id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - id: toolchain
         run: |
           rustup toolchain install stable --component clippy
@@ -41,7 +41,7 @@ jobs:
         shell: bash
     steps:
       - id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - id: toolchain
         uses: dtolnay/rust-toolchain@stable
       - id: install_nextest

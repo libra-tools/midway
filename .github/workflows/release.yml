@@ -32,7 +32,7 @@ jobs:
         shell: bash
     steps:
       - id: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - id: toolchain
         uses: dtolnay/rust-toolchain@stable
         with:

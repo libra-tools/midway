@@ -11,10 +11,12 @@ Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织�
 
 工作流目前包含 `fmt-clippy` 作业，运行环境为 `ubuntu-latest`。作业权限显式限制为 `contents: read`，只允许读取仓库内容，遵循最小权限原则。该作业是格式化、静态检查、测试及发布质量门禁的接入点，步骤如下：
 
-1. `checkout`：通过 `actions/checkout@v4` 获取代码。
+1. `checkout`：通过 `actions/checkout@v6` 获取代码。
 2. `toolchain`：安装带 `clippy` 组件的 stable 工具链和带 `rustfmt` 组件的 nightly 工具链，并将 stable 设为默认工具链。
 3. `fmt`：运行 `cargo +nightly fmt --all --check`，检查整个工作区的 Rust 代码格式，不自动修改文件。
 4. `clippy`：运行 `cargo clippy --all-targets --all-features -- -D warnings`，检查所有目标和功能组合，并将全部警告视为错误。
+
+`libra-tools/midway` 使用 SHA-256 对象格式，因此 CI 与 Release 工作流必须使用 `actions/checkout@v6`（`>= v6.0.3`，PR #2439）；旧版 `v4` 会初始化 SHA-1 的 `.git/`，导致无法拉取远端 64 个十六进制字符的引用。
 
 这些步骤均不使用条件跳过或忽略失败；任一步骤失败都会使 `fmt-clippy` 作业失败，从而阻止不符合质量要求的变更通过 CI。
 
@@ -26,7 +28,7 @@ Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织�
 - `macos-latest`：macOS 环境；
 - `windows-latest`：Windows 环境。
 
-矩阵设置 `fail-fast: false`，因此某个平台失败后，其余平台仍会继续运行，便于一次性收集完整的三端结果，而不会因首个失败提前取消其他平台。`test` 作业通过 `actions/checkout@v4` 获取代码，并使用 `dtolnay/rust-toolchain@stable` 配置 stable Rust 工具链。
+矩阵设置 `fail-fast: false`，因此某个平台失败后，其余平台仍会继续运行，便于一次性收集完整的三端结果，而不会因首个失败提前取消其他平台。`test` 作业通过 `actions/checkout@v6` 获取代码，并使用 `dtolnay/rust-toolchain@stable` 配置 stable Rust 工具链。
 
 作业的 `defaults.run.shell` 统一设置为 `bash`，使后续所有 `run` 步骤在 Linux、macOS 和 Windows 上使用一致的 Bash 环境，降低跨平台脚本行为差异。
 
@@ -166,7 +168,7 @@ source .env.test
 
 ```bash
 cargo build --locked --release -p midway --target aarch64-apple-darwin
-GITHUB_REF_NAME=v0.1.0 python3 /tmp/midway-mw01-checkdir/rel_guard.py native
+GITHUB_REF_NAME="v$(cargo metadata --no-deps --format-version 1 | jq -er '.packages[] | select(.name=="midway") | .version')" python3 /tmp/midway-mw01-checkdir/rel_guard.py native
 ```
 
 `native` 检查使用临时目录执行打包及后续验证，并确认包含额外成员的归档会被 `inspect_archive` 拒绝，不会修改发布资产。
@@ -175,4 +177,4 @@ GITHUB_REF_NAME=v0.1.0 python3 /tmp/midway-mw01-checkdir/rel_guard.py native
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。
 
-`v0.1.0`（`FB-04` / `REL-01` 发布点）已完成本地全门禁基线核验：提交 `Cargo.lock` 后确认根包版本为 `0.1.0`、`version_surface_sync`（4/4）与全工作区 `cargo nextest`（20/20）通过、`cargo build --locked --release -p midway` 与临时根目录 `cargo install --locked --path crates/midway-cli` 离线版本输出一致，并随后推送 `main`、核验 C⑧ 树一致与创建 `v0.1.0` Tag/Release。
+`v0.1.0`（`FB-04` / `REL-01` 发布点）已完成本地全门禁基线核验：提交 `Cargo.lock` 后确认根包版本为 `0.1.0`、`version_surface_sync`（4/4）与全工作区 `cargo nextest`（20/20）通过、`cargo build --locked --release -p midway` 与临时根目录 `cargo install --locked --path crates/midway-cli` 离线版本输出一致，并随后推送 `main`、核验 C⑧ 树一致与创建 `v0.1.0` Tag/Release。随后 `v0.1.0` 远端 CI/Release 在 `actions/checkout@v4` 检出 SHA-256 仓库时失败；按不可变发布约束保留 `v0.1.0` tag/Release，并以前滚修复版本 `v0.1.1`（`FIX-01`）升级至 `actions/checkout@v6` 且将 `paths_isolation::root` 根版本检查泛化为严格 semver。
