@@ -174,3 +174,5 @@ GITHUB_REF_NAME=v0.1.0 python3 /tmp/midway-mw01-checkdir/rel_guard.py native
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。
+
+`v0.1.0`（`FB-04` / `REL-01` 发布点）已完成本地全门禁基线核验：提交 `Cargo.lock` 后确认根包版本为 `0.1.0`、`version_surface_sync`（4/4）与全工作区 `cargo nextest`（20/20）通过、`cargo build --locked --release -p midway` 与临时根目录 `cargo install --locked --path crates/midway-cli` 离线版本输出一致，并随后推送 `main`、核验 C⑧ 树一致与创建 `v0.1.0` Tag/Release。

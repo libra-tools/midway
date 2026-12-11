@@ -1403,7 +1403,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** verify-release 版本/帮助校验、七步顺序与原生复演。自 FB-23 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 17:07:32 UTC（基于 `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `verify_version` 与 `verify_help` 完成精确 7 步链，重编 `aarch64-apple-darwin` release 并实测 `rel_guard.py version/help/verify/native` 全 PASS，同步更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py version/help/verify/native`（含单文件 Mach-O 通过及 `extra.c`/`extra.txt` 拒绝）、17 项回归模式全 exit 0、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS 及 `ci-and-release.md` 语义格式 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 17:09:54 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA31`（不推送）。
+**Current evidence:** 2026-12-11 17:07:32 UTC（基于 `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `verify_version` 与 `verify_help` 完成精确 7 步链，重编 `aarch64-apple-darwin` release 并实测 `rel_guard.py version/help/verify/native` 全 PASS，同步更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py version/help/verify/native`（含单文件 Mach-O 通过及 `extra.c`/`extra.txt` 拒绝）、17 项回归模式全 exit 0、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS 及 `ci-and-release.md` 语义格式 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 17:10:38 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA31=fbd85a46557240192c0272fa1e787a2aa731f97a98aaace1175453511a3a9b22`（parent=`SHA23`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-23,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -1435,23 +1435,27 @@ else:raise ValueError(mode)
 
 ### Task FB-04 v0.1.0 基线发布验证
 
-**Task type:** release　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** release　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
 **Description:** 聚合 REL-01，DEP-FB-03 仅作上游参照。发布前准备 notes 草稿，发布点校验引导定值。PGP、DCO、临时安装、Release 状态与原生制品证据均归公共门。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 核对十七个家族子提交（FB-01、FB-09、FB-02、FB-03、FB-33、FB-18、FB-21、FB-34、FB-10、FB-35、FB-28、FB-22、FB-29、FB-19、FB-30、FB-23、FB-31）及 START_SHA。 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.lock`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 17:13:24 UTC（基于 `HEAD=SHA31`）：
+- **17 笔家族子卡全长 64 位 SHA 链（`family.sh signatures` PASS、`family.sh chain` PASS、`baseline.sh absent Cargo.lock` PASS）：**
+  `START_SHA=33bc6acaa980f3b0a23cc99741bd712c920639388e01f9665e4b16489e565abe` -> `SHA01=e6ffbc13e4877f09548a1cbed7c9699a8c9d3fec7f3c187a4a678d51ba1b12a1` -> `SHA09=58e76a71109518b2cf01c7a45eebdc0acfe1ae2b8716f85277cbc4df33615595` -> `SHA02=2b36c0c11ae93f072efbed6d236a2f7228ceb983efcaa960777981e38d55483d` -> `SHA03=37efb8349331d817808f379b5673e5ef410a32d209de047a5a0744e9341a325b` -> `SHA33=1272db39bea680a5484bc18df5d91a801c0a6214d8d5208c1b13b10ae67dbdad` -> `SHA18=cf1e322a16b34c53c08f46a8ea165d729d9b95607fb06b29de16a2b0671e72b5` -> `SHA21=0c50e7137251db258d413c094c61a015e207b627cfc598a82ea3cb5be76a721c` -> `SHA34=b515891e8d106abbb00004e67081b1f77f0f8ff4d7111c1d97cf641f05bea1d6` -> `SHA10=73533389fa5b716cf9bf66b6452e455da147309d8db5b92441026d32efcc03b4` -> `SHA35=0ba6a8532b1471f692a899c4b332309732be5acad95b77fc1a08396c6e04f6c2` -> `SHA28=f6b3e98228c744bdcc0116e8a0beef1e05a88fc9ff956fc91c7bd1acec346af6` -> `SHA22=08baaf8cf2920e5dbcd32ba8cd70876967e0bfeaa01979bcf8479ebcabd09dfd` -> `SHA29=fb243a32e9b987a2c7333612bd8e3fb4b8a7dcfc4070527bc05c0d04e8fbb3d0` -> `SHA19=342ddc94ad22fa5f586a6734a8ec8e98b38394bec235f6a6385def5a22a1e63b` -> `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38` -> `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873` -> `SHA31=fbd85a46557240192c0272fa1e787a2aa731f97a98aaace1175453511a3a9b22`。
+- **DEP-FB-02 实时复核：** `gh api repos/libra-tools/midway` 返回 `default_branch=main`、`visibility=public`、`admin/push/maintain=true`；Actions `enabled=true`、`allowed_actions=all`、`default_workflow_permissions=read`；远端 `tags=[]`、`releases=[]`、`actions/runs.total_count=0`，`origin/main` 位于 `START_SHA`。
+- **midway-verifier C①–⑥ 完整门禁（`verify-fb04.md`）：** `cargo build` 生成并匹配 `Cargo.lock`（15,865 字节）；`Cargo.toml` 根版本 & `cargo metadata` `midway` 版本均为 `0.1.0`；`MIDWAY_BOOTSTRAP_EXPECT=0.1.0 cargo nextest run --no-tests fail -p midway --test version_surface_sync` 4/4 PASS；`cargo +nightly fmt --all -- --check` & `cargo clippy --workspace --all-targets -- -D warnings` exit 0；全量 `source .env.test && cargo nextest run --all --no-fail-fast --retries 2` 20/20 PASS（6 二进制、0 skipped、0 failed）；`cargo build --locked --release -p midway` exit 0；临时根目录 `cargo install --locked --path crates/midway-cli --root "$tmp"` 安装后 `--version` 输出 `midway 0.1.0`、`version --json` 输出 `{"schema_version":"1","ok":true,"data":{"version":"0.1.0"}}`；`grep -Fq "midway version" notes-v0.1.0.md` exit 0；`ci_guard.py` 全 6 模式、`rel_guard.py` 全 20 模式 + `native`、`actionlint`（双工作流显式路径）与 `workflow_common.py` 全 exit 0。2026-12-11 17:19:00 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 精确暂存 5 文件（含 `Cargo.lock`）签名提交、推送 `origin/main`、执行 C⑧ 与 C⑨（`v0.1.0`）并等待远端 D 组全绿。
 **Dependencies:** FB-31,DEP-FB-02　**Full-suite trigger:** T-2（家族发布点）
 **Acceptance criteria:**
 
-- [ ] AC-1 十七笔本地提交父链精确匹配。
-- [ ] AC-2 首发根版本恰为 0.1.0。
-- [ ] AC-3 首版 Release 说明登记离线版本命令。
+- [x] AC-1 十七笔本地提交父链精确匹配。
+- [x] AC-2 首发根版本恰为 0.1.0。
+- [x] AC-3 首版 Release 说明登记离线版本命令。
 - [ ] AC-4 已发布 body 含 midway version。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `bash "$checkdir/family.sh" chain`
-- [ ] VER-2 [local:macos] `python3 -c 'assert __import__("tomllib").load(open("Cargo.toml","rb"))["workspace"]["package"]["version"]=="0.1.0"'`
-- [ ] VER-3 [local:macos] `grep -Fq "midway version" "$NOTES_FILE"`
+- [x] VER-1 [local:macos] `bash "$checkdir/family.sh" chain`
+- [x] VER-2 [local:macos] `python3 -c 'assert __import__("tomllib").load(open("Cargo.toml","rb"))["workspace"]["package"]["version"]=="0.1.0"'`
+- [x] VER-3 [local:macos] `grep -Fq "midway version" "$NOTES_FILE"`
 - [ ] VER-4 [local:macos] `bash "$checkdir/release.sh" D`
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
@@ -2363,6 +2367,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-23 R1 | Hermes | FB-23 实施树（基于 FB-30 SHA30 12794f90...） | PASS | 0 / 0 | 0 | review-fb23-hermes-r1.md（inspect_archive/extract/arch/verify_matrix/download/integrity/needs/actionlint/workflow_common 实测），记账于 2026-12-11 16:59:19 UTC |
 | FB-31 R1 | OpenCode | FB-31 实施树（基于 FB-23 SHA23 ae7eef9a...） | PASS | 0 / 0 | 0 | review-fb31-opencode-r1.md（version/help/verify/native/actionlint/workflow_common 实测），记账于 2026-12-11 17:09:54 UTC |
 | FB-31 R1 | Hermes | FB-31 实施树（基于 FB-23 SHA23 ae7eef9a...） | PASS | 0 / 0 | 0 | review-fb31-hermes-r1.md（version/help/verify/native/actionlint/workflow_common 实测），记账于 2026-12-11 17:09:54 UTC |
+| FB-04 R1 | OpenCode | FB-04 发布前候选树（基于 FB-31 SHA31 fbd85a46... + Cargo.lock + plan-long.md） | PASS | 0 / 0 | 0 | review-fb04-opencode-r1.md（17-SHA 链/签名/baseline/DEP-FB-02/C①–⑥ 20/20/install/notes 实测），记账于 2026-12-11 17:19:00 UTC |
+| FB-04 R1 | Hermes | FB-04 发布前候选树（基于 FB-31 SHA31 fbd85a46... + Cargo.lock + plan-long.md） | PASS | 0 / 0 | 0 | review-fb04-hermes-r1.md（17-SHA 链/签名/baseline/DEP-FB-02/C①–⑥ 20/20/install/notes 实测），记账于 2026-12-11 17:19:00 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2381,6 +2387,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）、FB-29（`SHA29=fb243a32...`）、FB-19（`SHA19=342ddc94...`）、FB-30（`SHA30=12794f90...`）、FB-23（`SHA23=ae7eef9a...`）已本地签名提交；FB-31 `in-progress / locally-accepted`（2026-12-11 17:09:54 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA31`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01..FB-31 全 17 张 REL-01 子卡已本地签名提交（`SHA01..SHA31`，`family.sh signatures/chain` PASS）；FB-04 `in-progress / remote-pending`（2026-12-11 17:19:00 UTC，C①–⑥ `midway-verifier` 20/20 PASS & R1 双审 0/0/0 PASS；正在提交推送、执行 C⑧ 与创建 `v0.1.0` C⑨ Release） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
