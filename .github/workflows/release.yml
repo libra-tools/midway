@@ -70,3 +70,21 @@ jobs:
         run: 'for _ in {1..60}; do gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null && exit 0; sleep 5; done; exit 1'
       - id: upload
         run: 'gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" --repo "$GITHUB_REPOSITORY"'
+  verify-release:
+    needs: release
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - id: verify_context
+        run: 'true'

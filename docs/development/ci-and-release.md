@@ -134,6 +134,12 @@ source .env.test
 9. `wait_release`：等待目标 Release 可供查询；
 10. `upload`：上传归档及其摘要文件。
 
+## Verify-release 只读验证作业
+
+`verify-release` 作业通过 `needs: release` 依赖 `release` 作业，仅在发布作业完成后运行。该作业在 `ubuntu-latest` 环境执行，并显式设置 `permissions.contents: read`，将仓库内容权限限制为只读。作业级 `GH_TOKEN` 环境变量使用 `${{ github.token }}`，为后续只读验证提供 GitHub 身份验证，同时不授予内容写入权限。
+
+作业矩阵设置 `fail-fast: false`，避免某个矩阵项失败后提前取消其他验证项；`defaults.run.shell` 统一设置为 `bash`，确保所有 `run` 步骤使用 Bash 执行。当前 `verify_context` 占位步骤仅执行 `true`，用于建立后续发布验证的作业上下文。
+
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。

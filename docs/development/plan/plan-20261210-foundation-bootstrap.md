@@ -1265,7 +1265,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** Release 等待发布、资产上传与十步顺序门。自 FB-22 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 16:31:19 UTC（基于 `SHA22=08baaf8cf2920e5dbcd32ba8cd70876967e0bfeaa01979bcf8479ebcabd09dfd`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`contents: write` 权限、`tags/releases` 空基线）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.release` 增设 `env.GH_TOKEN: ${{ github.token }}`、`wait_release` 与 `upload` 形成完整十步并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py`（`assets`/`order`/`package_meta`/`linux`/`macos`/`windows`/`build`/`pin`/`matrix`/`events` 10 模式全过，AC-1..6 PASS）、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:33:27 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA29`（不推送）。
+**Current evidence:** 2026-12-11 16:31:19 UTC（基于 `SHA22=08baaf8cf2920e5dbcd32ba8cd70876967e0bfeaa01979bcf8479ebcabd09dfd`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`contents: write` 权限、`tags/releases` 空基线）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.release` 增设 `env.GH_TOKEN: ${{ github.token }}`、`wait_release` 与 `upload` 形成完整十步并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py`（`assets`/`order`/`package_meta`/`linux`/`macos`/`windows`/`build`/`pin`/`matrix`/`events` 10 模式全过，AC-1..6 PASS）、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:34:05 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA29=fb243a32e9b987a2c7333612bd8e3fb4b8a7dcfc4070527bc05c0d04e8fbb3d0`（parent=`SHA22`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-22,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -1295,25 +1295,25 @@ else:raise ValueError(mode)
 
 ### Task FB-19 verify-release 只读上下文与目标环境变量
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** verify-release 只读上下文与目标环境变量。自 FB-10 拆出。拆出 FB-30、FB-23。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 16:39:37 UTC（基于 `SHA29=fb243a32e9b987a2c7333612bd8e3fb4b8a7dcfc4070527bc05c0d04e8fbb3d0`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`contents: read` 只读权限）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 追加 `jobs.verify-release`（`needs: release`、`permissions: contents: read`、`GH_TOKEN`、`fail-fast: false`、`shell: bash` 与 `verify_context` 占位步）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py needs`（AC-1..8 PASS）、`assets`/`order` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:42:25 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA19`（不推送）。
 **Dependencies:** FB-29,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 `release.yml` job keys strictly equal `{'release', 'verify-release'}`。
-- [ ] AC-2 `verify-release.needs` depends on `'release'`。
-- [ ] AC-3 `verify-release.permissions == {'contents': 'read'}`。
-- [ ] AC-4 `verify-release.env.GH_TOKEN == '${{ github.token }}'`。
-- [ ] AC-5 `verify-release.strategy.fail-fast == 'false'`。
-- [ ] AC-6 `verify-release.runs-on == '${{ matrix.os }}'`。
-- [ ] AC-7 `verify-release.defaults.run.shell == 'bash'`。
-- [ ] AC-8 Every `run` step in `verify-release` uses `bash` (no non-bash override)。
+- [x] AC-1 `release.yml` job keys strictly equal `{'release', 'verify-release'}`。
+- [x] AC-2 `verify-release.needs` depends on `'release'`。
+- [x] AC-3 `verify-release.permissions == {'contents': 'read'}`。
+- [x] AC-4 `verify-release.env.GH_TOKEN == '${{ github.token }}'`。
+- [x] AC-5 `verify-release.strategy.fail-fast == 'false'`。
+- [x] AC-6 `verify-release.runs-on == '${{ matrix.os }}'`。
+- [x] AC-7 `verify-release.defaults.run.shell == 'bash'`。
+- [x] AC-8 Every `run` step in `verify-release` uses `bash` (no non-bash override)。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" needs`（AC-1..8）
+- [x] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" needs`（AC-1..8）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2355,6 +2355,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-22 R1 | Hermes | FB-22 实施树（基于 FB-28 SHA28 f6b3e982...） | PASS | 0 / 0 | 0 | review-fb22-hermes-r1.md（linux..events 含 dry 实测），记账于 2026-12-11 16:27:25 UTC |
 | FB-29 R1 | OpenCode | FB-29 实施树（基于 FB-22 SHA22 08baaf8c...） | PASS | 0 / 0 | 0 | review-fb29-opencode-r1.md（assets/order..events 10 模式实测），记账于 2026-12-11 16:33:27 UTC |
 | FB-29 R1 | Hermes | FB-29 实施树（基于 FB-22 SHA22 08baaf8c...） | PASS | 0 / 0 | 0 | review-fb29-hermes-r1.md（assets/order..events 10 模式实测），记账于 2026-12-11 16:33:27 UTC |
+| FB-19 R1 | OpenCode | FB-19 实施树（基于 FB-29 SHA29 fb243a32...） | PASS | 0 / 0 | 0 | review-fb19-opencode-r1.md（needs/assets/order/actionlint/workflow_common 实测），记账于 2026-12-11 16:42:25 UTC |
+| FB-19 R1 | Hermes | FB-19 实施树（基于 FB-29 SHA29 fb243a32...） | PASS | 0 / 0 | 0 | review-fb19-hermes-r1.md（needs/assets/order/actionlint/workflow_common 实测），记账于 2026-12-11 16:42:25 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2373,6 +2375,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）已本地签名提交；FB-29 `in-progress / locally-accepted`（2026-12-11 16:33:27 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA29`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）、FB-29（`SHA29=fb243a32...`）已本地签名提交；FB-19 `in-progress / locally-accepted`（2026-12-11 16:42:25 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA19`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
