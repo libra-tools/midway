@@ -85,6 +85,10 @@ source .env.test
 
 这样可以将测试配置与开发、生产环境分离，并为 CI 和发布前测试提供一致、隔离的环境入口。不要在 `.env.test` 中写入生产凭据，也不要将本地实际配置提交到仓库。
 
+## Release 标签触发与作业上下文
+
+`.github/workflows/release.yml` 定义 `Release` 工作流，仅在推送匹配 `v*` 的标签时通过 `push.tags` 触发。`release` 作业显式设置 `permissions.contents: write`，为后续发布步骤授予仓库内容写入权限；当前矩阵仅使用 `ubuntu-latest`，并设置 `fail-fast: false`，使矩阵中的作业不会因其他作业失败而提前取消。作业的 `defaults.run.shell` 统一设置为 `bash`，确保后续所有 `run` 步骤使用 Bash 执行。
+
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。
