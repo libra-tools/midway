@@ -1,10 +1,12 @@
 //! Core types, isolation paths, and error boundaries for Midway.
 
+pub mod envelope;
 pub mod error;
 pub mod paths;
 pub mod redaction;
 pub mod telemetry;
 
+pub use envelope::{Envelope, EnvelopeError, SCHEMA_VERSION};
 pub use error::MidwayError;
 pub use error::catalog::{ERROR_CATALOG, ErrorCatalogEntry, ErrorCategory, ErrorCode};
 pub use redaction::{REDACTED_MARKER, RedactedString};

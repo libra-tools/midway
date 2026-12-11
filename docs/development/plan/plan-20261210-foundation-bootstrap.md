@@ -890,7 +890,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** MW-CORE-001、MW-CFG-001..002、MW-CLI-001、MW-IPC-001..006 为唯一码表；RedactedString 输出 [REDACTED]。 自 FB-01 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 14:46:38 UTC（本地复验）及 2026-12-11 14:52:11 UTC（ER-05 双审 PASS）：`baseline.sh absent crates/midway-core/src/error/mod.rs` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings`（macOS 原生及 `x86_64-unknown-linux-gnu`、`x86_64-pc-windows-msvc`）均 exit 0；`python3 <CHECKDIR>/panic_guard.py crates` exit 0；`source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog` 6/6 PASS（`unique`、`exact`、`display`、`debug`、`serialize`、`trace`，各精确 `-E 'test(=...)'` 均 1 passed/5 skipped）；回归 `paths_isolation` 7/7 PASS；`docs/error-codes.md` 与 `tests/INDEX.md` 表格校验 PASS；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`libra status` 严格为 FB-09 写集（`Cargo.lock` 留待 FB-04）。交由 Claude Code 本地签名提交（不推送）。
+**Current evidence:** 2026-12-11 14:46:38 UTC（本地复验）及 2026-12-11 14:52:56 UTC（ER-05 双审 PASS & 本地签名提交）：`SHA09=58e76a71109518b2cf01c7a45eebdc0acfe1ae2b8716f85277cbc4df33615595`（父提交 `SHA01=e6ffbc13...`，`family.sh child` PASS，未推送）；`baseline.sh absent crates/midway-core/src/error/mod.rs` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy`（macOS/Linux/Windows）均 exit 0；`panic_guard.py crates` exit 0；`error_catalog` 6/6 PASS；回归 `paths_isolation` 7/7 PASS；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`Cargo.lock` 留待 FB-04。
 **Dependencies:** FB-01　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -924,30 +924,30 @@ else:raise ValueError(mode)
 
 ### Task FB-02 CLI 骨架与 JSON 信封基础设施
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** crates/midway-cli/Cargo.toml 声明 package.name="midway"，二进制同名。core 定义共享信封，CLI 只渲染。version_surface_sync 在本卡最终树首绿，tag 环境校验 GITHUB_REF_NAME。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 15:00:12 UTC（本地复验）及 2026-12-11 15:05:18 UTC（ER-05 双审 PASS）：`baseline.sh absent Cargo.toml` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings`（macOS 原生及 `x86_64-unknown-linux-gnu`、`x86_64-pc-windows-msvc`）均 exit 0；`python3 <CHECKDIR>/panic_guard.py crates` exit 0；`version_surface_sync`（含 `MIDWAY_BOOTSTRAP_EXPECT=0.1.0`）4/4 PASS（`bootstrap_pin`、`inherits`、`human`、`json`）且 `cli_version` 3/3 PASS（`schema`、`arg_exit`、`arg_code`，各精确过滤器 1 passed）；全量工作区 20/20 PASS；`docs/commands/version.md`（zh-CN 链接与示例一致）及 `tests/INDEX.md` 校验 PASS；`crates/midway-cli/src/cmd/mod.rs` 不存在；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`Cargo.lock` 留待 FB-04。交由 Claude Code 本地签名提交（不推送）。
 **Dependencies:** FB-09　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 引导模式根版本为 0.1.0。
-- [ ] AC-2 CLI 清单继承 workspace 版本。
-- [ ] AC-3 --version 的版本号等于根版本。
-- [ ] AC-4 version --json 的版本号等于根版本。
-- [ ] AC-5 成功信封 schema_version 为字符串 1。
-- [ ] AC-6 错误参数退出 2。
-- [ ] AC-7 错误参数返回 MW-CLI-001。
+- [x] AC-1 引导模式根版本为 0.1.0。
+- [x] AC-2 CLI 清单继承 workspace 版本。
+- [x] AC-3 --version 的版本号等于根版本。
+- [x] AC-4 version --json 的版本号等于根版本。
+- [x] AC-5 成功信封 schema_version 为字符串 1。
+- [x] AC-6 错误参数退出 2。
+- [x] AC-7 错误参数返回 MW-CLI-001。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `source .env.test && MIDWAY_BOOTSTRAP_EXPECT=0.1.0 cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=bootstrap_pin)'` (new)
-- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=inherits)'` (new)
-- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=human)'` (new)
-- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=json)'` (new)
-- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=schema)'` (new)
-- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=arg_exit)'` (new)
-- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=arg_code)'` (new)
+- [x] VER-1 [local:macos] `source .env.test && MIDWAY_BOOTSTRAP_EXPECT=0.1.0 cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=bootstrap_pin)'` (new)
+- [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=inherits)'` (new)
+- [x] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=human)'` (new)
+- [x] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=json)'` (new)
+- [x] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=schema)'` (new)
+- [x] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=arg_exit)'` (new)
+- [x] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=arg_code)'` (new)
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2331,6 +2331,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-01 R2 | Hermes | FB-01 修复树（基于 HEAD 33bc6aca...） | PASS | 0 / 0 | 0 | review-fb01-hermes-r2.md（R1 P1/P2 已关闭，7/7 实测），记账于 2026-12-11 14:41:00 UTC |
 | FB-09 R1 | OpenCode | FB-09 实施树（基于 FB-01 SHA01 e6ffbc13...） | PASS | 0 / 0 | 0 | review-fb09-opencode-r1.md（6/6 error_catalog 实测），记账于 2026-12-11 14:52:11 UTC |
 | FB-09 R1 | Hermes | FB-09 实施树（基于 FB-01 SHA01 e6ffbc13...） | PASS | 0 / 0 | 0 | review-fb09-hermes-r1.md（6/6 error_catalog 实测），记账于 2026-12-11 14:52:11 UTC |
+| FB-02 R1 | OpenCode | FB-02 实施树（基于 FB-09 SHA09 58e76a71...） | PASS | 0 / 0 | 0 | review-fb02-opencode-r1.md（7/7 CLI/version_surface_sync 实测），记账于 2026-12-11 15:05:18 UTC |
+| FB-02 R1 | Hermes | FB-02 实施树（基于 FB-09 SHA09 58e76a71...） | PASS | 0 / 0 | 0 | review-fb02-hermes-r1.md（7/7 CLI/version_surface_sync 实测），记账于 2026-12-11 15:05:18 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2349,6 +2351,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01 已本地签名提交（`SHA01=e6ffbc13e4877f09548a1cbed7c9699a8c9d3fec7f3c187a4a678d51ba1b12a1`，`locally-accepted`）；FB-09 `in-progress / locally-accepted`（2026-12-11 14:52:11 UTC；ER-05 双审 PASS 0 P0/0 P1/0 P2，6/6 `error_catalog`，fmt/三端 clippy/panic_guard PASS，待本地签名提交） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）已本地签名提交；FB-02 `in-progress / locally-accepted`（2026-12-11 15:05:18 UTC；ER-05 双审 PASS 0 P0/0 P1/0 P2，`version_surface_sync` 4/4 首绿 + `cli_version` 3/3 + 全量 20/20 + fmt/三端 clippy/panic_guard PASS，待本地签名提交） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
