@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-11 16:07:29 UTC`
+> **最后快照：** `2026-12-11 16:14:05 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 36 张任务卡（`FB-01..FB-36`），执行中 9 张（`FB-01`、`FB-09`、`FB-02`、`FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34` 已本地签名 `locally-accepted`，`FB-10` `in-progress / locally-accepted`），待开工 27 张，已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 已登记 36 张任务卡（`FB-01..FB-36`），执行中 10 张（`FB-01`、`FB-09`、`FB-02`、`FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10` 已本地签名 `locally-accepted`，`FB-35` `in-progress / locally-accepted`），待开工 26 张，已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01`、`FB-09`、`FB-02`、`FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34` 已本地提交（`locally-accepted`），`FB-10` 为 `in-progress / locally-accepted`，其余 27 张卡为 `pending`，已完成 0/36。OpenCode 与 Hermes 的 R7 双审均已通过，`REL-01` 首发 `v0.1.0`，后续独立发布至 `v0.1.15`，末三张卡不发版。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01`、`FB-09`、`FB-02`、`FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10` 已本地提交（`locally-accepted`），`FB-35` 为 `in-progress / locally-accepted`，其余 26 张卡为 `pending`，已完成 0/36。OpenCode 与 Hermes 的 R7 双审均已通过，`REL-01` 首发 `v0.1.0`，后续独立发布至 `v0.1.15`，末三张卡不发版。 |
 
 当前日期计划 1 份（实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01`、`FB-09`、`FB-02`、`FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34` 已本地提交（`locally-accepted`），`FB-10` 为 `in-progress / locally-accepted`，其余 27 张卡为 `pending / -`。计划沿用 `ADR-FB-01`（工作区）、`ADR-FB-02`（版本来源与冷启动）、`ADR-FB-03`（IPC 与隔离）、`ADR-FB-04`（CLI 契约与文档）、`ADR-FB-05`（三平台流水线）。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01`、`FB-09`、`FB-02`、`FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10` 已本地提交（`locally-accepted`），`FB-35` 为 `in-progress / locally-accepted`，其余 26 张卡为 `pending / -`。计划沿用 `ADR-FB-01`（工作区）、`ADR-FB-02`（版本来源与冷启动）、`ADR-FB-03`（IPC 与隔离）、`ADR-FB-04`（CLI 契约与文档）、`ADR-FB-05`（三平台流水线）。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份，执行中任务卡 9 张（`FB-01` `SHA01=e6ffbc13...`、`FB-09` `SHA09=58e76a71...`、`FB-02` `SHA02=2b36c0c1...`、`FB-03` `SHA03=37efb834...`、`FB-33` `SHA33=1272db39...`、`FB-18` `SHA18=cf1e322a...`、`FB-21` `SHA21=0c50e713...`、`FB-34` `SHA34=b515891e...`、`FB-10` `in-progress / locally-accepted`），已完成任务卡 0 张。FB-10 已通过 R1 双审（0 P0 / 0 P1），正在本地签名提交 `SHA10`。
+当前实施中计划 1 份，执行中任务卡 10 张（`FB-01` `SHA01=e6ffbc13...`、`FB-09` `SHA09=58e76a71...`、`FB-02` `SHA02=2b36c0c1...`、`FB-03` `SHA03=37efb834...`、`FB-33` `SHA33=1272db39...`、`FB-18` `SHA18=cf1e322a...`、`FB-21` `SHA21=0c50e713...`、`FB-34` `SHA34=b515891e...`、`FB-10` `SHA10=73533389...`、`FB-35` `in-progress / locally-accepted`），已完成任务卡 0 张。FB-35 已通过 R1 双审（0 P0 / 0 P1），正在本地签名提交 `SHA35`。
 
 ## 四、当前执行指针（next action）
 
@@ -55,8 +55,8 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `FB-18` | `in-progress` | `implementation` | `FB-33` | `v0.1.0` | CI 三端矩阵与 Bash 环境 | 自 `FB-03` 拆出、拆出 `FB-21`；`locally-accepted`（`SHA18=cf1e322a...`） |
 | `FB-21` | `in-progress` | `implementation` | `FB-18` | `v0.1.0` | CI Nextest 安装与版本校验 | 自 `FB-18` 拆出、拆出 `FB-34`；`locally-accepted`（`SHA21=0c50e713...`） |
 | `FB-34` | `in-progress` | `implementation` | `FB-21` | `v0.1.0` | CI Nextest 执行与本地复演 | 自 `FB-21` 拆出；`locally-accepted`（`SHA34=b515891e...`） |
-| `FB-10` | `in-progress` | `implementation` | `FB-34` | `v0.1.0` | Release 标签触发与作业上下文 | 自 `FB-03` 拆出、拆出 `FB-35`、`FB-28`、`FB-22`、`FB-19`；`locally-accepted` |
-| `FB-35` | `pending` | `implementation` | `FB-10` | `v0.1.0` | Release 三端矩阵与目标环境 | 自 `FB-10` 拆出 |
+| `FB-10` | `in-progress` | `implementation` | `FB-34` | `v0.1.0` | Release 标签触发与作业上下文 | 自 `FB-03` 拆出、拆出 `FB-35`、`FB-28`、`FB-22`、`FB-19`；`locally-accepted`（`SHA10=73533389...`） |
+| `FB-35` | `in-progress` | `implementation` | `FB-10` | `v0.1.0` | Release 三端矩阵与目标环境 | 自 `FB-10` 拆出；`locally-accepted` |
 | `FB-28` | `pending` | `implementation` | `FB-35` | `v0.1.0` | Release Nextest 固定校验、Parity 与构建 | 自 `FB-10` 拆出 |
 | `FB-22` | `pending` | `implementation` | `FB-28` | `v0.1.0` | Release 精确路径打包、摘要与本地预演 | 自 `FB-10` 拆出、拆出 `FB-29` |
 | `FB-29` | `pending` | `implementation` | `FB-22` | `v0.1.0` | Release 等待发布、资产上传与十步顺序门 | 自 `FB-22` 拆出 |

@@ -87,7 +87,15 @@ source .env.test
 
 ## Release 标签触发与作业上下文
 
-`.github/workflows/release.yml` 定义 `Release` 工作流，仅在推送匹配 `v*` 的标签时通过 `push.tags` 触发。`release` 作业显式设置 `permissions.contents: write`，为后续发布步骤授予仓库内容写入权限；当前矩阵仅使用 `ubuntu-latest`，并设置 `fail-fast: false`，使矩阵中的作业不会因其他作业失败而提前取消。作业的 `defaults.run.shell` 统一设置为 `bash`，确保后续所有 `run` 步骤使用 Bash 执行。
+`.github/workflows/release.yml` 定义 `Release` 工作流，仅在推送匹配 `v*` 的标签时通过 `push.tags` 触发。`release` 作业显式设置 `permissions.contents: write`，为后续发布步骤授予仓库内容写入权限，并设置 `fail-fast: false`，使矩阵中的作业不会因其他作业失败而提前取消。作业的 `defaults.run.shell` 统一设置为 `bash`，确保后续所有 `run` 步骤使用 Bash 执行。
+
+`release` 作业通过 `strategy.matrix.include` 配置三端发布目标及对应的产物扩展名：
+
+- `ubuntu-latest`：目标为 `x86_64-unknown-linux-gnu`，扩展名为 `tar.gz`；
+- `macos-latest`：目标为 `aarch64-apple-darwin`，扩展名为 `tar.gz`；
+- `windows-latest`：目标为 `x86_64-pc-windows-msvc`，扩展名为 `zip`。
+
+每个矩阵项的 `target` 值通过作业级 `env.TARGET`（`${{ matrix.target }}`）暴露为 `TARGET` 环境变量，供后续发布步骤选择对应目标；`ext` 值用于区分各平台产物的扩展名。
 
 ## Release 质量基线
 
