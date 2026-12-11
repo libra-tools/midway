@@ -150,6 +150,27 @@ source .env.test
 
 `verify_arch` 步骤检查提取产物的原生架构：Linux 使用 `file` 和正则确认产物为 x86-64 的 64 位 ELF，macOS 使用 `lipo -archs` 确认架构严格为 `arm64`，Windows 使用 `file` 和正则确认产物为 x86-64 的 PE32+ 文件。
 
+`verify_version` 步骤根据目标平台选择 `verified/midway` 或 `verified/midway.exe`，执行 `--version` 并要求输出严格等于 `midway ${GITHUB_REF_NAME#v}`，即 `midway` 加去除标签前缀 `v` 后的版本号。`verify_help` 步骤对同一可执行文件运行 `--help`，确认程序能够启动并成功输出帮助信息。
+
+`verify-release` 作业严格按以下七步顺序执行：
+
+1. `download`：下载当前平台的归档及其 SHA-256 摘要；
+2. `integrity`：严格校验归档名和摘要内容；
+3. `inspect_archive`：核查归档成员、路径和文件类型；
+4. `extract`：将唯一产物提取到 `verified` 目录；
+5. `verify_arch`：确认产物的原生可执行文件架构；
+6. `verify_version`：确认版本输出与 Release 标签一致；
+7. `verify_help`：确认帮助命令成功执行。
+
+本地 macOS 环境可先重新构建 `aarch64-apple-darwin` release 二进制，再通过 `native` 检查复演归档打包、成员核查、提取、架构、版本和帮助验证：
+
+```bash
+cargo build --locked --release -p midway --target aarch64-apple-darwin
+GITHUB_REF_NAME=v0.1.0 python3 /tmp/midway-mw01-checkdir/rel_guard.py native
+```
+
+`native` 检查使用临时目录执行打包及后续验证，并确认包含额外成员的归档会被 `inspect_archive` 拒绝，不会修改发布资产。
+
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。

@@ -134,3 +134,7 @@ jobs:
             *apple*) test "$(lipo -archs verified/midway)" = arm64 ;;
             *windows*) file verified/midway.exe | grep -E 'PE32[+].*x86-64' ;;
           esac
+      - id: verify_version
+        run: 'bin=verified/midway; [[ "$TARGET" != *windows* ]] || bin+=.exe; got=$("$bin" --version) && test "$got" = "midway ${GITHUB_REF_NAME#v}"'
+      - id: verify_help
+        run: 'bin=verified/midway; [[ "$TARGET" != *windows* ]] || bin+=.exe; "$bin" --help'

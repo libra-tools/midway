@@ -1368,7 +1368,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** verify-release 归档成员核查、提取与原生架构检查。自 FB-19 拆出。拆出 FB-31。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 16:57:35 UTC（基于 `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `inspect_archive`（Windows 单一 `midway.exe` 非目录 zip 核验、Unix 单一普通文件 `midway` tar 核验与精确空白格式）、`extract`（解包至 `verified/` 并校验 Unix `+x` 权限）与 `verify_arch`（三端架构核查），并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py inspect_archive`/`extract`/`arch`/`verify_matrix`/`download`/`integrity`/`needs`/`assets`/`order` 全 PASS、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、macOS 实机归档正反测试及 `ci-and-release.md` 语义格式均 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:59:19 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA23`（不推送）。
+**Current evidence:** 2026-12-11 16:57:35 UTC（基于 `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `inspect_archive`（Windows 单一 `midway.exe` 非目录 zip 核验、Unix 单一普通文件 `midway` tar 核验与精确空白格式）、`extract`（解包至 `verified/` 并校验 Unix `+x` 权限）与 `verify_arch`（三端架构核查），并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py inspect_archive`/`extract`/`arch`/`verify_matrix`/`download`/`integrity`/`needs`/`assets`/`order` 全 PASS、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、macOS 实机归档正反测试及 `ci-and-release.md` 语义格式均 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 17:00:23 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873`（parent=`SHA30`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-30,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -1400,26 +1400,26 @@ else:raise ValueError(mode)
 
 ### Task FB-31 verify-release 版本/帮助校验、七步顺序与原生复演
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** verify-release 版本/帮助校验、七步顺序与原生复演。自 FB-23 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 17:07:32 UTC（基于 `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `verify_version` 与 `verify_help` 完成精确 7 步链，重编 `aarch64-apple-darwin` release 并实测 `rel_guard.py version/help/verify/native` 全 PASS，同步更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py version/help/verify/native`（含单文件 Mach-O 通过及 `extra.c`/`extra.txt` 拒绝）、17 项回归模式全 exit 0、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS 及 `ci-and-release.md` 语义格式 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 17:09:54 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA31`（不推送）。
 **Dependencies:** FB-23,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 `verify_version` asserts native `--version == "midway ${GITHUB_REF_NAME#v}"`。
-- [ ] AC-2 `verify_help` asserts native `--help` exits `0`。
-- [ ] AC-3 `verify-release` exact 7-step list & order (`download -> integrity -> inspect_archive -> extract -> verify_arch -> verify_version -> verify_help`)。
-- [ ] AC-4 Local macOS live verification passes valid single-member Mach-O archive。
-- [ ] AC-5 Local macOS live verification rejects archive containing `extra.c`。
-- [ ] AC-6 Local macOS live verification rejects archive containing `extra.txt`。
+- [x] AC-1 `verify_version` asserts native `--version == "midway ${GITHUB_REF_NAME#v}"`。
+- [x] AC-2 `verify_help` asserts native `--help` exits `0`。
+- [x] AC-3 `verify-release` exact 7-step list & order (`download -> integrity -> inspect_archive -> extract -> verify_arch -> verify_version -> verify_help`)。
+- [x] AC-4 Local macOS live verification passes valid single-member Mach-O archive。
+- [x] AC-5 Local macOS live verification rejects archive containing `extra.c`。
+- [x] AC-6 Local macOS live verification rejects archive containing `extra.txt`。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" version`（AC-1）
-- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" help`（AC-2）
-- [ ] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" verify`（AC-3）
-- [ ] VER-4 [local:macos] `GITHUB_REF_NAME=v0.1.0 python3 "$checkdir/rel_guard.py" native`（AC-4..6）
+- [x] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" version`（AC-1）
+- [x] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" help`（AC-2）
+- [x] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" verify`（AC-3）
+- [x] VER-4 [local:macos] `GITHUB_REF_NAME=v0.1.0 python3 "$checkdir/rel_guard.py" native`（AC-4..6）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2361,6 +2361,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-30 R1 | Hermes | FB-30 实施树（基于 FB-19 SHA19 342ddc94...） | PASS | 0 / 0 | 0 | review-fb30-hermes-r1.md（verify_matrix/download/integrity/needs/assets/order/actionlint/workflow_common 实测），记账于 2026-12-11 16:51:12 UTC |
 | FB-23 R1 | OpenCode | FB-23 实施树（基于 FB-30 SHA30 12794f90...） | PASS | 0 / 0 | 0 | review-fb23-opencode-r1.md（inspect_archive/extract/arch/verify_matrix/download/integrity/needs/actionlint/workflow_common 实测），记账于 2026-12-11 16:59:19 UTC |
 | FB-23 R1 | Hermes | FB-23 实施树（基于 FB-30 SHA30 12794f90...） | PASS | 0 / 0 | 0 | review-fb23-hermes-r1.md（inspect_archive/extract/arch/verify_matrix/download/integrity/needs/actionlint/workflow_common 实测），记账于 2026-12-11 16:59:19 UTC |
+| FB-31 R1 | OpenCode | FB-31 实施树（基于 FB-23 SHA23 ae7eef9a...） | PASS | 0 / 0 | 0 | review-fb31-opencode-r1.md（version/help/verify/native/actionlint/workflow_common 实测），记账于 2026-12-11 17:09:54 UTC |
+| FB-31 R1 | Hermes | FB-31 实施树（基于 FB-23 SHA23 ae7eef9a...） | PASS | 0 / 0 | 0 | review-fb31-hermes-r1.md（version/help/verify/native/actionlint/workflow_common 实测），记账于 2026-12-11 17:09:54 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2379,6 +2381,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）、FB-29（`SHA29=fb243a32...`）、FB-19（`SHA19=342ddc94...`）、FB-30（`SHA30=12794f90...`）已本地签名提交；FB-23 `in-progress / locally-accepted`（2026-12-11 16:59:19 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA23`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）、FB-29（`SHA29=fb243a32...`）、FB-19（`SHA19=342ddc94...`）、FB-30（`SHA30=12794f90...`）、FB-23（`SHA23=ae7eef9a...`）已本地签名提交；FB-31 `in-progress / locally-accepted`（2026-12-11 17:09:54 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA31`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
