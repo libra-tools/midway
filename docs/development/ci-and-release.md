@@ -30,6 +30,14 @@ Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织�
 
 作业的 `defaults.run.shell` 统一设置为 `bash`，使后续所有 `run` 步骤在 Linux、macOS 和 Windows 上使用一致的 Bash 环境，降低跨平台脚本行为差异。
 
+`test` 作业同样显式设置 `permissions.contents: read`，仅授予仓库内容读取权限，不授予写入或其他额外权限。
+
+## Nextest 安装与严格版本校验
+
+`test` 作业通过 `install_nextest` 步骤使用 `taiki-e/install-action@v2`，并明确指定安装 `cargo-nextest@0.9.143`，确保三个平台使用相同的固定版本。
+
+随后的 `verify_nextest` 步骤启用 `set -euo pipefail`，运行 `cargo nextest --version` 并严格解析其 `release:` 字段：输出必须且只能包含一个发布版本号，且该版本号必须精确等于 `0.9.143`。命令失败、版本输出格式不符合预期或版本不匹配都会使步骤失败，从而防止未经固定版本校验的测试继续执行。
+
 ## 固定 cargo-nextest 版本
 
 测试运行器固定为 **`cargo-nextest 0.9.143`**（ER-14）。开发环境与 CI 应使用这一版本，避免运行器升级导致测试分组、重试行为或输出格式发生非预期变化。固定版本也是发布前验证可复现的基础。
