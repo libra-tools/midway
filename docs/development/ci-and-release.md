@@ -117,7 +117,7 @@ source .env.test
 - macOS 从 `target/aarch64-apple-darwin/release` 将 `midway` 打入 `tar.gz`；
 - Windows 进入 `target/x86_64-pc-windows-msvc/release`，确认 `midway.exe` 存在后使用 `7z` 生成 `zip`。
 
-未识别的 `TARGET` 会立即失败。打包完成后，`checksum` 步骤执行 `shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"`，为每个归档生成对应的 SHA-256 摘要文件。
+未识别的 `TARGET` 会立即失败。打包完成后，`checksum` 步骤先通过可移植 Python 解析器 `PY=python3; python3 -c '' >/dev/null 2>&1 || PY=python` 选择解释器：优先使用 `python3`，仅在其不可执行时回退到 `python`，避免依赖 Windows Store 的 `python3` 别名。随后使用 `hashlib.file_digest` 为每个归档计算 SHA-256，并将摘要写入 `$ARCHIVE.sha256`；文件内容严格为 ASCII 编码、以 LF 结尾的 `<64-hex>  <ARCHIVE>\n`，即 64 个小写十六进制字符、两个空格、归档名和一个换行，不再依赖 Windows Git Bash 中缺失的 `shasum`。
 
 ## Release 等待与资产上传
 
@@ -144,7 +144,7 @@ source .env.test
 
 每个矩阵项通过作业级 `env.TARGET` 暴露当前目标，并通过 `env.ARCHIVE` 生成 `midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}` 归档文件名。`download` 步骤运行 `gh release download`，从 `GITHUB_REPOSITORY` 中与 `GITHUB_REF_NAME` 对应的 Release 精确下载 `$ARCHIVE` 和 `$ARCHIVE.sha256` 两个资产。
 
-`integrity` 步骤使用 Python 执行严格的路径与摘要核验。归档名必须完整匹配正则 `[A-Za-z0-9][A-Za-z0-9._-]*`，且不得包含 `..`，从而拒绝不符合命名约束的路径。随后使用 `hashlib.file_digest` 对下载的归档计算 SHA-256，并将结果与摘要文件的原始字节进行精确比较；摘要文件必须严格等于小写十六进制摘要、两个空格、归档名和单个换行组成的 ASCII 内容，任何格式或内容偏差都会使验证失败。
+`integrity` 步骤使用与 `checksum` 相同的可移植 Python 解析器 `PY=python3; python3 -c '' >/dev/null 2>&1 || PY=python`，优先选择 `python3`，不可执行时回退到 `python`，避免依赖 Windows Store 的 `python3` 别名或 Windows Git Bash 中缺失的 `shasum`。归档名必须完整匹配正则 `[A-Za-z0-9][A-Za-z0-9._-]*`，且不得包含 `..`，从而拒绝不符合命名约束的路径。随后使用 `hashlib.file_digest` 对下载的归档计算 SHA-256，并将结果与摘要文件的原始字节进行精确比较；摘要文件必须严格等于 ASCII 编码、以 LF 结尾的 `<64-hex>  <ARCHIVE>\n`，即 64 个小写十六进制字符、两个空格、归档名和单个换行，任何格式或内容偏差都会使验证失败。
 
 `inspect_archive` 步骤启用 `set -euo pipefail`，并根据 `TARGET` 核查归档成员。Windows 使用 PowerShell 和 .NET 以只读方式打开 ZIP，要求归档仅包含一个名为 `midway.exe` 的非目录成员，并检查其外部属性只允许未标记类型或普通文件类型，最后无论检查是否成功都释放归档句柄。Linux 和 macOS 先确认 `tar -tvzf` 的详细列表以普通文件标记开头且不包含多行，再确认成员名严格为 `midway`；随后通过 Python `tarfile` 再次要求归档只有一个成员，且该成员名为 `midway`、类型为普通文件。
 
@@ -177,4 +177,4 @@ GITHUB_REF_NAME="v$(cargo metadata --no-deps --format-version 1 | jq -er '.packa
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。
 
-`v0.1.0`（`FB-04` / `REL-01` 发布点）已完成本地全门禁基线核验：提交 `Cargo.lock` 后确认根包版本为 `0.1.0`、`version_surface_sync`（4/4）与全工作区 `cargo nextest`（20/20）通过、`cargo build --locked --release -p midway` 与临时根目录 `cargo install --locked --path crates/midway-cli` 离线版本输出一致，并随后推送 `main`、核验 C⑧ 树一致与创建 `v0.1.0` Tag/Release。随后 `v0.1.0` 远端 CI/Release 在 `actions/checkout@v4` 检出 SHA-256 仓库时失败；按不可变发布约束保留 `v0.1.0` tag/Release，并以前滚修复版本 `v0.1.1`（`FIX-01`）升级至 `actions/checkout@v6` 且将 `paths_isolation::root` 根版本检查泛化为严格 semver。
+`v0.1.0`（`FB-04` / `REL-01` 发布点）已完成本地全门禁基线核验：提交 `Cargo.lock` 后确认根包版本为 `0.1.0`、`version_surface_sync`（4/4）与全工作区 `cargo nextest`（20/20）通过、`cargo build --locked --release -p midway` 与临时根目录 `cargo install --locked --path crates/midway-cli` 离线版本输出一致，并随后推送 `main`、核验 C⑧ 树一致与创建 `v0.1.0` Tag/Release。随后 `v0.1.0` 远端 CI/Release 在 `actions/checkout@v4` 检出 SHA-256 仓库时失败；按不可变发布约束保留 `v0.1.0` tag/Release，并以前滚修复版本 `v0.1.1`（`FIX-01`）升级至 `actions/checkout@v6` 且将 `paths_isolation::root` 根版本检查泛化为严格 semver。`v0.1.2`（`FIX-02`）继续以前滚方式修复 `windows-latest` 缺少 `shasum` 导致的摘要生成失败，同时不可变地保留 `v0.1.1` tag/Release，不改写既有发布。
