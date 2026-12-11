@@ -15,7 +15,7 @@
 | 已替代 | 原问题仍有效，记录承接该问题的新编号或机制。 |
 | 不采纳 | 经审计确认不适合 Midway，保留编号与理由。 |
 
-2026-12-10 基线为 Midway `main@7be08f94470380f9482fe04e9ee8082ea851ebb997e58902b5ee5bc7d54f7868`，初始提交仅含 README、许可证和忽略规则，尚无 Rust workspace、源码、测试或 CI。上游代码仅提供来源与行为参照。进入「已实现」必须核对 Midway 同一交付版本的四类证据。
+2026-12-10 初始化时，Midway 基线为 `main@7be08f94470380f9482fe04e9ee8082ea851ebb997e58902b5ee5bc7d54f7868`，初始提交仅含 README、许可证和忽略规则。同日完成首份治理提交后，`main` 基线为 `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`，已签发并批准 [`plan-template.md`](plan-template.md) `v1.0`，仍无 Rust workspace、源码、测试或 CI。上游代码仅提供来源与行为参照。进入「已实现」必须核对 Midway 同一交付版本的四类证据。
 
 ## 产品定位与规划原则
 
@@ -58,9 +58,9 @@ Midway 面向在 Linux、macOS 和 Windows 上用 Docker Compose 文件运行本
 
 ## 能力总览与依赖
 
-| 类别 | 编号 | 长期能力 | 初始状态 |
+| 类别 | 编号 | 长期能力 | 当前状态 |
 |---|---|---|---|
-| A | MW-01 | 工程基座、Workspace、控制面契约、错误码与 CI | 已验证 |
+| A | MW-01 | 工程基座、Workspace、控制面契约、错误码与 CI | 已排期 |
 | A | MW-02 | OCI 镜像与内容存储引擎（复用 `rk8s-oci`） | 候选 |
 | A | MW-03 | 跨平台运行时契约扩展与适配器抽象（基于 `rk8s-runtime-api`） | 已验证 |
 | A | MW-04 | Linux 原生轻量运行时后端（`youki`/`libcontainer`） | 候选 |
@@ -79,7 +79,7 @@ Midway 面向在 Linux、macOS 和 Windows 上用 Docker Compose 文件运行本
 | 横切工程安全与可靠性基线 | SB-02 | 主机挂载逃逸防护、本地控制面同用户权限隔离与凭据/Secret 脱敏 | 候选 |
 | 横切工程安全与可靠性基线 | SB-03 | 跨平台容器/VM/网络/子进程生命周期回收、崩溃恢复与测试隔离 | 候选 |
 
-已验证的缺口分别对应空仓库中的工程基座、运行时契约缺项、Compose 解析及合并缺项。其余条目仍需验证适配方案或使用场景。图中箭头从前置能力指向消费方，安全基线随各后端持续验收。
+MW-01 工程基座已排期。MW-03 和 DC-01 已分别验证运行时契约、Compose 解析与合并的缺口。其余条目仍需验证适配方案或使用场景。图中箭头从前置能力指向消费方，安全基线随各后端持续验收。
 
 ```mermaid
 flowchart LR
@@ -143,6 +143,8 @@ flowchart LR
 ## A. 核心架构、跨平台运行时与镜像引擎
 
 ### MW-01 工程基座、Workspace、控制面契约、错误码与 CI
+
+已排期，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 36 张卡（`FB-01..FB-36`）承接，计划发布 `v0.1.0..v0.1.15`，随后三张 no-release 卡交付文档及审计。OpenCode 与 Hermes R7 双审均 PASS（已达开工条件，待启动 FB-01）。
 
 - **开发者问题**　脚本和 GUI 如何识别同一次失败？
 - **目标能力**　建立 Rust workspace、版本化 IPC、结构化事件和 CLI JSON，维护 docs/error-codes.md 与 CI。
@@ -316,9 +318,10 @@ flowchart LR
 
 ## 日期与 Issue 计划索引及路线图维护
 
-截至 2026-12-10 尚无日期计划或 Issue 计划。新建日期计划（`plan-YYYYMMDD[-<words>].md`）或 Issue 计划（`issues/<number>[-<words>].md`）时，按模板填写范围、能力编号、验收证据与回退条件，并在下表登记一行。首列用相对链接直接指向该计划文件。[计划模板](plan-template.md)
+截至 2026-12-10 06:26:51 UTC 已登记首份日期计划（`MW-01` 工程基座）；模板 [`plan-template.md`](plan-template.md) `v1.0` 已于 `2026-12-10 06:14:41 UTC` 批准生效。新建日期计划（`plan-YYYYMMDD[-<words>].md`）或 Issue 计划（`issues/<number>[-<words>].md`）时，按模板填写范围、能力编号、验收证据与回退条件，并在下表登记一行。首列用相对链接直接指向该计划文件。
 
 | 日期与 Issue 计划 | 主要归属 | 当前状态 | 说明 |
 |---|---|---|---|
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 未启动 | REL-01 的 FB-01、09、02、03、33、18、21、34、10、35、28、22、29、19、30、23、31、04 首发 v0.1.0；FB-05、11、06、16、24、36、12、32、17、14、07、20、13、15、25 依次发布 v0.1.1..v0.1.15。FB-08、26、27 no-release；R7 双审均 PASS（已达开工条件，待启动 FB-01）。 |
 
 日期计划或 Issue 计划启动、切片合入或版本发布时，同步核对本表、能力总览和执行台账。跨多个编号的计划应列出各自覆盖的判据。已引用的编号永久保留，替代或封存时登记去向与依据。上游换版或平台架构变化时重新核对固定版本、接口缺口和受影响的验收样例。[计划状态台账](plan-status.md)

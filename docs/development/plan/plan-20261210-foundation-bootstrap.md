@@ -1,0 +1,2348 @@
+# Midway MW-01 工程基座计划（2026-12-10）
+
+制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。计划未启动，R1 双审 FAIL，R2、R3、R4、R5 双审均为 FAIL，R6 的 Hermes 为 PASS、OpenCode 为 FAIL，R7 双审 PASS（OpenCode & Hermes 均 0 P0/0 P1/0 P2），可启动 FB-01。
+### 使用规则
+
+每次推进任务卡，须在同一变更同步[计划执行台账](plan-status.md)的任务状态、版本或提交和 UTC 时间。日期计划已登记于[长期路线图](plan-long.md)。
+证据写在本计划的任务卡与实施证据汇总中；仓库内禁止另建证据目录、日志、截图或测试结果文件。本次编制只交付计划。FB-27 实质交付后先等其自身 main CI，再执行计划级全量；仅最终纯记账提交自身的 D 结果适用模板第 72 行例外，由发布者在下一次例行同步补记。
+## 文档职责
+### 适用范围
+从空工程建立 Rust 工作区，让本机用户在三个平台通过同一 CLI 查询 daemon 状态和订阅脱敏事件，并建立可核验的版本与发布链。
+### 非目标
+OCI 存储、运行时适配器、Compose 执行及桌面 GUI 由后续计划承接。此处仅冻结控制面和测试隔离约定。
+### 成功定义
+
+v0.1.0 至 v0.1.15 的提交、三端产物与发布测试可追溯；支持版本、状态、事件及可操作的错误；FB-08、26 的文档及 FB-27 审计记录可供下一份计划直接消费。
+## 事实基线
+
+| 项目 | 已核对的制定基线 |
+|---|---|
+| 仓库 | libra-tools/midway，main@3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146 已推送 origin/main，Libra SHA-256、签名启用 |
+| 七个已跟踪文件 | .gitignore、.libraignore、LICENSE、README.md、docs/development/plan/ 下的 plan-template.md、plan-status.md、plan-long.md |
+| 工具链 | aarch64-apple-darwin，rustc 1.99.1、cargo 1.99.1、clippy 0.1.99、cargo-nextest 0.9.143、libra 0.30.767、gh 2.106.0 |
+| 格式化 | cargo +nightly 1.101.0-nightly、rustfmt 1.11.0-nightly |
+| 来源 | rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926，提交于 2026-07-26T13:23:31Z，核对于 2026-12-10。MW-01 直接代码依赖为零。 |
+固定基线核对方法：BASE 为上述完整 SHA。先用 baseline.sh 一次读取全树，再按精确行验证七个已有文件与本卡缺失路径。命令读取失败立即停止。已有依据为 .gitignore:1-24、.libraignore:1-24、plan-template.md:36-63、485、492、plan-long.md:35-48。上游固定提交中实际参照 project/rkforge/src/commands/compose/、project/rk8s-oci、project/rk8s-runtime-api。
+### 当前缺口
+
+| 编号 | 缺少的可交付物 | 承接 |
+|---|---|---|
+| GAP-01 | 无工作区、错误目录与 tracing | FB-01、FB-09 |
+| GAP-02 | 无 CLI 版本及 JSON 信封 | FB-02 |
+| GAP-03 | 无 CI 与原生发布制品验证 | FB-03、33、18、21、34、10、35、28、22、29、19、30、23、31 |
+| GAP-04 | 无初始 Release | FB-04 |
+| GAP-05 | 无配置模型与平台加载机制 | FB-05、11 |
+| GAP-06 | 无本地 IPC、广播与恢复 | FB-06、16、24、36、12、32、17 |
+| GAP-07 | 无公开 daemon 命令、统一错误及预算数据 | FB-14、07、20、13、15、25 |
+| GAP-08 | 无开发指引与兼容骨架 | FB-08、26、27 |
+## 与其它计划的关系
+
+| 对象 | 本计划关系 |
+|---|---|
+| [长期路线图](plan-long.md) | MW-01 已排期，只有本仓发布证据满足判据后才更新完成状态。 |
+| [执行台账](plan-status.md) | 36 卡均 pending；负责逐卡追踪 DEP、DEFER 与验收结果。 |
+| [治理模板](plan-template.md) | v1.0 为规范性基线，完整检查步骤按模板执行。 |
+| [rk8s 固定版本](https://github.com/rk8s-dev/rk8s/tree/c862eea340b63aef22435614793cc668aa77b926) | 参照 OCI 与运行时边界，禁止在本期 workspace 引入其 crate。 |
+## 评审结论与修订记录
+
+| 自审维度 | 规划判断与落实位置 |
+|---|---|
+| 合理性 | 先提供 CLI 与稳定机器接口，GUI 可后续独立接入。 |
+| 可行性 | 本机覆盖 macOS，Linux 与 Windows 按具名 CI job 留证。 |
+| 任务卡粒度 | 单轴交付，计数见 16 列审计表。 |
+| 依赖与顺序 | 共享清单与文档由串行 DAG 保护。 |
+| 完整性 | 每个公开命令对应用户文档与 target。 |
+| 安全性 | 同用户端点、有界帧、凭据脱敏与隔离根分别验收。 |
+| 功能正确性 | 版本不支持、daemon 不可用与订阅落后有明确结果。 |
+| 接口兼容 | schema_version、退出码与 IPC 版本分别冻结。 |
+| 跨平台一致性 | Windows 权限由真实 Named Pipe 用例判定。 |
+| 数据流与控制流 | 命令解析进入协议客户端，服务端验证后回复或订阅。 |
+| 性能与容量 | 限制帧和广播容量，慢客户端不能扩大共享队列。 |
+| 可靠性与容错 | 校验端点归属后才清理，封存已发 tag。 |
+| 可维护性 | 核心错误与 JSON envelope 共享，版本单一继承。 |
+### 修订历史
+
+| 时间 | 触发 | 变更内容 | 原卡 → 新卡 | 受影响的引用 |
+|---|---|---|---|---|
+| 2026-12-10 06:26:51 UTC | 初版成稿 | 八卡基线 | — | 路线图、台账、四个发布窗口 |
+| 2026-12-10 07:00:22 UTC | R1 双审收敛 (G-09) | 保留原编号，拆出五个可独立恢复的切片 | FB-01 → FB-01/09；FB-03 → FB-03/10；FB-05 → FB-05/11；FB-06 → FB-06/12；FB-07 → FB-07/13 | 实施顺序、REL-01、审计表、D 门表、测试矩阵、追溯表、里程碑、plan-status.md、plan-long.md |
+| 2026-12-10 07:16:03 UTC | R2 双审修订（G-09） | 修正执行守卫、独立谓词与公共门归属 | FB-07 → FB-07/14；FB-13 → FB-13/15 | DAG、版本、D 门、卡表、测试、追溯、里程碑、台账与路线图 |
+| 2026-12-10 07:33:39 UTC | R3 双审整改，Codex | CI 与发布验后、Unix/Windows 传输、生命周期、CLI 错误面分卡 | FB-03 → FB-18；FB-10 → FB-19；FB-06 → FB-16；FB-12 → FB-17；FB-07 → FB-20 | 20 卡 DAG、所有权、版本、D 表、台账与路线图 |
+| 2026-12-11 01:57:28 UTC | R4 双审整改 | 20 → 31 卡，发布与静态检查加固 | FB-16..FB-31 | 脚本、DAG、版本、所有权与路线图 |
+| 2026-12-11 02:37:51 UTC | R5 双审整改 | 31 → 36 卡，拆分 FB-03/18/21/10/22/19/24/12 的判据与职责 | FB-32..FB-36 | docs_check.py、rel_guard.py、ci_guard.py、family.sh、版本矩阵与路线图 |
+| 2026-12-11 03:12:49 UTC | R6 定点微调 | FB-03 重试与 checkout、FB-24 超限拒绝与分配时点、FB-34 精确五步 | FB-03/24/34，36 卡不变 | 审计表、守卫及 R7 复审门 |
+| 2026-12-11 06:51:31 UTC | R7 双审 PASS 记账 | 登记 OpenCode 与 Hermes R7 PASS 结论并打开 FB-01 开工门（任务卡与脚本零实质修改） | —，36 卡不变 | 概述、Review log、plan-long.md、plan-status.md |
+## 已决议设计决策
+### ADR-FB-01 工作区与 crate 边界
+
+**Status: Accepted**　**Context:** 三端调用方需要同一份类型定义。
+
+| Decision | Alternatives considered | Platform impact |
+|---|---|---|
+| 虚拟 workspace 使用 resolver = "3"、edition = "2024"、MIT、repository = "https://github.com/libra-tools/midway"。midway-core 管错误、MidwayPaths 和 JSON envelope；midway-ipc 管 IPC；midway-daemon 管端点与订阅；crates/midway-cli 的包名与二进制名均为 midway。 | 单 crate 难以隔离平台依赖；直接嵌入 rk8s 会提前绑定后端。 | 平台 transport 仅在 daemon 内条件编译。 |
+
+**Consequences:** 所有成员继承 workspace 元数据，CLI 和协议可独立测试。 **Revisit when:** 下游需要新增公共接口时重新审查依赖方向。
+### ADR-FB-02 版本来源与冷启动
+
+**Status: Accepted**　**Context:** 空仓没有可作基准的已发布版本。
+
+| Decision | Alternatives considered | Platform impact |
+|---|---|---|
+| 根 Cargo.toml 的 [workspace.package].version 唯一定版，成员 version.workspace = true。FB-01 定 0.1.0，FB-02 注册 version_surface_sync 并在最终树首绿，FB-04 首发。 | 各 crate 独立 bump 会造成版本漂移。 | 三端二进制与同一 tag 对齐。 |
+
+**Consequences:** Phase 1 十五张代码卡依次独立 patch，每次验收并发版。 **Revisit when:** 出现独立分发且不兼容的 crate 时再审。
+### ADR-FB-03 IPC v1 与隔离
+
+**Status: Accepted**　**Context:** 本地端点必须可鉴别用户，协议必须能拒绝异常输入。
+
+| Decision | Alternatives considered | Platform impact |
+|---|---|---|
+| 采用四字节大端长度前缀 JSON，MAX_FRAME_BYTES = 1 MiB，分配前校验，MAX_JSON_DEPTH = 32。Hello、Status、SubscribeEvents 带版本；不支持的版本返回 MW-IPC-001 和支持范围。 | 换行分帧也可行；长度前缀便于读取正文前判限。默认 TCP 无本地用户边界。 | Unix 使用 MIDWAY_HOME 内 0600 UDS 并验证对端；Windows 使用限当前用户的本地 Named Pipe。 |
+
+**Consequences:** 测试按 GC-13 独立分配 home、配置和端点；协议错误不得触发 panic。 **Revisit when:** 远程控制或二进制帧进入范围时重新协商。
+### ADR-FB-04 CLI 契约与文档
+
+**Status: Accepted**　**Context:** 脚本需要可判断的错误语义。
+
+| Decision | Alternatives considered | Platform impact |
+|---|---|---|
+| --json 固定 schema_version = "1"、ok、成功 data 或 error { code, category, message, hint, retryable }。MW-* 采用域和三位序号，CORE/CFG/CLI/IPC 登记于 docs/error-codes.md。 | 仅返回人读错误会破坏脚本。 | 三端退出码同义：0 成功，2 参数，10 领域/配置，20 IPC，1 内部。 |
+
+**Consequences:** docs/commands/ 下 zh-CN 单一权威；英语待另立 ADR。FB-08 建 COMPOSE_COMPATIBILITY.md 分级骨架。 **Revisit when:** 增加语言、错误域或不兼容 schema 时复审。
+### ADR-FB-05 三平台流水线
+
+**Status: Accepted**　**Context:** macOS 本机不能证明另外两个平台的行为。
+
+| Decision | Alternatives considered | Platform impact |
+|---|---|---|
+| ci.yml 执行 fmt-clippy 和三端 test，固定 nextest 0.9.143；release.yml 只响应 push.tags v*，构建三端二进制及 .sha256，上传对应 GitHub Release。 | 单平台交叉编译无法证明端点权限。 | ubuntu-latest、macos-latest、windows-latest 分别执行测试。 |
+
+**Consequences:** release job 等待发布者创建对应 release，超时即失败，禁止隐式创建或覆盖异 SHA 产物。 **Revisit when:** runner、目标架构或发布目的地变化时复审。
+## 全局工程约束
+
+完整继承模板 GC-01..GC-13、ER-01..ER-14、G-01..G-11。每卡开工前逐项执行 ER-01..03，冻结范围、当前 HEAD、工作树和实际注册的测试目标。以下为本计划适用口径。
+
+| 规则 | 约束落点 |
+|---|---|
+| GC-01、GC-02 | 核对仓库与来源，只有 core 定义错误与 envelope，midway-ipc 定义线格式。 |
+| GC-03、GC-04、GC-05、GC-06 | 平台差异可见；错误、用户文档、兼容分级和测试索引同卡同步。 |
+| GC-07、GC-08、GC-09 | 限同用户，校验资源归属，超时和取消释放句柄，按进程身份辨别陈旧端点。 |
+| GC-10、GC-11、GC-12 | 有界事件流，生产路径返回 Result，只按核准文件精确暂存。 |
+
+| GC-13 状态角色 | 本期允许读写与隔离 |
+|---|---|
+| 项目/Stack 状态 | 空集合，不创建数据库。 |
+| 全局应用配置 | 测试仅允许独立 MIDWAY_HOME、MIDWAY_CONFIG_PATH、MIDWAY_SOCKET_PATH，进程退出恢复环境。 |
+| 镜像与内容缓存 | 空集合，不探测宿主 registry 或容器 socket。 |
+| VM 磁盘与运行时资产 | 空集合；MIDWAY_DISABLE_HOST_RUNTIME=1，不枚举或启动 VM。 |
+
+.env.test.example 提交无密钥样例；.env.test 与 .env.live-test 同时加入两份 ignore。执行测试前从样例创建私有环境，按用例重定向 HOME/XDG/APPDATA，Windows 使用唯一 pipe 名。缺少隔离配置立即失败。
+## 执行检查必备需求（强制）
+
+| 规则 | 执行约定 |
+|---|---|
+| ER-01..03 | 核对仓库、分支、工作树、前置产物；发现偏差先登记修订。 |
+| ER-04、ER-05 | A 按实际表面、B 按任务类型验收，按卡做 focused；OpenCode 与 Hermes 对相同内容各自只读审查，修改后重新获取双方结论。 |
+| ER-06、ER-06a | 同卡逐文件验收文档、测试索引、命令语言与示例，记录依据。 |
+| ER-07、ER-08 | DCO 与 PGP 签名，根版本经 workspace 继承；根清单、锁文件、二进制、tag、Release 对齐。 |
+| ER-09、ER-10 | push 失败先核对远端；禁止强推。服务/CI 故障依模板有界重试，持续失败登记阻塞或 FIX。 |
+| ER-11、ER-12 | 证据脱敏保存于本计划，唯一发布者串行推进。 |
+| ER-13、ER-14 | 实施期 focused，收口按触发器全量；CI 与开发说明固定 cargo-nextest 0.9.143。 |
+
+### 家族本地交付与发布边界
+
+FB-01、09、02、03、33、18、21、34、10、35、28、22、29、19、30、23、31 各自完成 A/B、fmt、clippy、双审、精确暂存及签名/DCO 本地提交，记录完整 SHA；family.sh child 核验后 locally-accepted 即解锁下一卡。首推仅在 FB-04；首推前逆序 revert，已推送历史不可改写。FB-04 记录的 START_SHA 为首子卡的父提交。十七个 SHA 按实际本地记录输入，禁止缩写。
+### 公共 ER-04 / ER-08 门
+
+| 门 | 执行时点 | 证据 |
+|---|---|---|
+| A/B 与 ER-05 | 开工安全检查、变更面 focused、类型门；双审同一最终树通过 | 卡内另列特有判据，基础门及强制逐文件文档门单独记录 |
+| ER-04 B 工作流表面门 | 每张修改 workflow 的卡对当前文件执行 `actionlint "$workflow"`，并执行 `python3 "$checkdir/workflow_common.py" "$workflow"` | 对每个现有 job 调用 steps()：禁止 if、continue-on-error 仅可缺省或 false、step ID 唯一。此公共门不计入 G-03。 |
+| B 文档门 | 模板第 333 行：对变更文档检查链接、标题锚点及表格 | docs_check.py links / anchors / tables，属于公共门 |
+| C①–③ | 版本守卫、按卡 bump、cargo build 刷新锁文件 | FB-02 引导首绿。此后各卡开工运行 version_surface_sync；独立发布卡 bump 前后各重跑一次 |
+| C④–⑥ | fmt、clippy、隔离全量、release build、临时根安装与真实 CLI 冒烟 | 十七个家族子卡由 FB-04 聚合；FB-08、26、27 无产品 Release |
+| C⑦–⑧ | 精确暂存、PGP 与 DCO；推送后检查远端 Git SHA、消息、完整树与 DCO | C⑧ 核实的发布树必须是执行 release.sh 时的工作树；该包须继承根版本 |
+| C⑨ | release.sh C9 从当前 Cargo metadata 唯一包 midway 得到版本；校验外部 VERSION 后才访问远端 | 40/64 位真实 ref、原子 POST（失败即停）、pre/post peel、--verify-tag |
+| D | release.sh D 检查正式版属性；按公共 D 表追踪 CI、上传及上传后三端独立验证 | headSha、event、ref、job ID、run ID、UTC、资产摘要、原生运行结果 |
+| no-release | FB-27 实质文档推送后取得自己的 CI；最终内容树跑计划级全量，另作纯记账提交 | 仅纯记账提交自身 D 结果按模板 72 行在下次例行同步补记 |
+
+全局版本门为 `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync`。FB-02/04 在 bootstrap 上下文独立核对根版本恰为 0.1.0；后续 tag 树上检验根版本与 GITHUB_REF_NAME。全量采用 `cargo +nightly fmt --all --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`source .env.test && cargo nextest run --all --no-fail-fast --retries 2`。FB-03 先创建 profile；FB-18 追加 test 矩阵，FB-34 在 macOS 复演实际命令。正式版隔离试装使用 cargo install --locked --path crates/midway-cli --root "$install_root"。
+## 实施顺序
+
+```mermaid
+flowchart LR
+  F01["FB-01"] --> F09["FB-09"] --> F02["FB-02"] --> F03["FB-03"] --> F33["FB-33"] --> F18["FB-18"] --> F21["FB-21"] --> F34["FB-34"] --> F10["FB-10"] --> F35["FB-35"] --> F28["FB-28"] --> F22["FB-22"] --> F29["FB-29"] --> F19["FB-19"] --> F30["FB-30"] --> F23["FB-23"] --> F31["FB-31"] --> F04["FB-04"] --> F05["FB-05"] --> F11["FB-11"] --> F06["FB-06"] --> F16["FB-16"] --> F24["FB-24"] --> F36["FB-36"] --> F12["FB-12"] --> F32["FB-32"] --> F17["FB-17"] --> F14["FB-14"] --> F07["FB-07"] --> F20["FB-20"] --> F13["FB-13"] --> F15["FB-15"] --> F25["FB-25"] --> F08["FB-08"] --> F26["FB-26"] --> F27["FB-27"]
+```
+
+### 依赖登记表
+
+| ID | direction | 类型 | 对象 | Owner | 产物与可用性判据 | 证据 | 超时与失败策略 |
+|---|---|---|---|---|---|---|---|
+| DEP-FB-01 | incoming | 治理 | 模板 v1.0 | Eli Ma | 2026-12-10 06:14:41 UTC 批准 | plan-template.md 版本记录 | 版本不符停 FB-01 重审 |
+| DEP-FB-02 | incoming | 外部服务 | 三端 runner、tag/Release 权限 | Claude Code / 唯一发布者 | FB-03、FB-33、FB-18、FB-21、FB-34、FB-10、FB-35、FB-28、FB-22、FB-29、FB-19、FB-30、FB-23、FB-31、FB-04 启动前逐次确认；仅同一身份、仓库、权限策略和可用 runner 的当次证据可继承，变化即重查。核对 runner 配额与可用性、repo 权限、tag 规则及 workflow contents:write | 记录 gh 身份、权限响应、维护者核对及 runner 状态，实际运行按 D 表复核 | 最多 5 次或 30 分钟，先到即停，登记 blocked 并交维护者 |
+| DEP-FB-03 | incoming | reference-only，非阻塞参照 | 上述 rk8s 固定 SHA | MW-01 维护者 | 核对三处参照路径，无代码依赖 | plan-long.md:35-48 | 不可核实记录缺口，禁止改用浮动依赖 |
+| DEP-FB-04 | outgoing | 非阻塞接口交接 | MW-02、MW-03、DC-01、UI-01、SB-01..03 | 唯一发布者及下游计划负责人 | M2 提供 workspace、错误、IPC、daemon、CLI、隔离样例与版本 | v0.1.15、架构说明、验收记录 | 下游未建计划则保留待接收状态，下次台账同步复查，不虚记接收 |
+
+### 发布分组与并发窗口
+
+| 组 | 顺序 | 承接 |
+|---|---|---|
+| Phase 0：REL-01，18 卡 | FB-01 → 09 → 02 → 03 → 33 → 18 → 21 → 34 → 10 → 35 → 28 → 22 → 29 → 19 → 30 → 23 → 31 → 04 | 前十七卡不推送；FB-04 首发 v0.1.0 |
+| Phase 1：18 卡 | FB-05 → 11 → 06 → 16 → 24 → 36 → 12 → 32 → 17 → 14 → 07 → 20 → 13 → 15 → 25 → 08 → 26 → 27 | 前十五卡分别发布 v0.1.1..v0.1.15；FB-08、26、27 均 no-release |
+
+进入 Phase 0 的 R7 双审门已 PASS（OpenCode & Hermes 均 0 P0/0 P1/0 P2，可启动 FB-01；36 卡保持 pending）。Phase 1 须 FB-04 全部 C/D 完成，出口为 v0.1.15、FB-27 及最终治理记账。唯一发布者 Claude Code，OpenCode 与 Hermes 独立只读双审。各卡治理写集含本计划与台账，首次切片合入及最终收口同步路线图。
+### 文件所有权矩阵
+
+| 物理文件 | 首位写入者 | 顺序接手者 | 行为边界 |
+|---|---|---|---|
+| .github/workflows/ci.yml | FB-03 创建 triggers 与 fmt-clippy | FB-33 样式 → FB-18 矩阵 → FB-21 安装 → FB-34 执行门 → FB-15 idle-budget → FB-25 idle-summary | FB-03 本地交付后 FB-33 开工。后续只追加对应 job。 |
+| .github/workflows/release.yml | FB-10 创建 release 上下文 | FB-35 矩阵 → FB-28 构建 → FB-22 打包 → FB-29 上传 → FB-19 只读作业 → FB-30 下载 → FB-23 解包 → FB-31 验后 | 不在 FB-10 的开工门要求下一卡的 job 已经存在。 |
+| crates/midway-ipc/Cargo.toml、crates/midway-ipc/src/codec.rs | FB-24 | FB-36 接手 codec.rs；FB-12 消费 IPC crate | daemon/src/server.rs 由 FB-12 首写，FB-32 写 events.rs 并在 lib.rs 注册模块；FB-17 接手生命周期 |
+| Cargo.toml、错误文档、测试索引与治理文档 | 各卡按实施写集 | 顺序由 DAG 确定 | 版本及锁文件的发布写集由唯一发布者持有。 |
+
+模板 G-10（第 664 行）禁止并发 I–I 交叠，允许用顺序依赖边解决同路径交叠。以上按完整物理文件核算，36 卡的 630 个卡对均可由 DAG 比较，无并发窗口；job 名只用于说明负责的变更内容。G-04 单卡落点和生产文件按下表及各卡路径复算。
+## 任务卡
+#### 字段全局默认与例外
+
+standard 指模板 implementation，三端默认，Unix/Windows 卡限定平台。无状态格式降级迁移；独立发布按 patch，immutable-release 只允许前滚发新版。REL-01 已定 0.1.0，FB-04 不 bump；零 EX-* 豁免。按模板 638–639 行，每条 AC-n 只登记一个独立通过/失败谓词；VER 按独立可执行门计数，一次脚本调用可为多条 AC 输出回执，相同命令不得重复计数。下表 AC/VER 只统计卡特有门，docs 和 audit 的 AC 与 VER 独立上限各为 20；FB-08、26、27 同时满足合计 ≤20。FB-08 与 FB-26 的 VER 栏计执行门数，门内输出的 VER-n 回执分别对应 AC-n。
+#### 任务卡粒度审计表
+
+| 任务 | type | axis | recovery | complete | self-contained | AC | VER | landing / prod-files | scope | platforms | deps | writeset | release | split-from | exception |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FB-01 | implementation | Workspace 骨架与 Core 错误/Lint 基座 | revert | yes | yes | 7/8 | 7/8 | 4/5 | M | linux,macos,windows | DEP-FB-01 | no-overlap | family child of REL-01 | N/A | N/A |
+| FB-09 | implementation | 错误目录、脱敏类型与 Tracing 基座 | revert | yes | yes | 6/8 | 6/8 | 3/5 | M | linux,macos,windows | FB-01 | 序列化于 FB-01 | family child of REL-01 | FB-01 | N/A |
+| FB-02 | implementation | CLI 骨架与 JSON 信封基础设施 | revert | yes | yes | 7/8 | 7/8 | 4/6 | M | linux,macos,windows | FB-09 | 序列化于 FB-09 | family child of REL-01 | N/A | N/A |
+| FB-03 | implementation | Nextest 配置与 CI 触发条件 | revert | yes | yes | 8/8 | 3/8 | 2/2 | M | linux,macos,windows | FB-02,DEP-FB-02 | 序列化于 FB-02 | family child of REL-01 | N/A | N/A |
+| FB-33 | implementation | CI Format 与 Clippy 步骤 | revert | yes | yes | 4/8 | 1/8 | 2/2 | M | linux,macos,windows | FB-03,DEP-FB-02 | 序列化于 FB-03 | family child of REL-01 | FB-03 | N/A |
+| FB-18 | implementation | CI 三端矩阵与 Bash 环境 | revert | yes | yes | 8/8 | 2/8 | 1/1 | M | linux,macos,windows | FB-33,DEP-FB-02 | 序列化于 FB-33 | family child of REL-01 | FB-03 | N/A |
+| FB-21 | implementation | CI Nextest 安装与版本校验 | revert | yes | yes | 4/8 | 1/8 | 1/1 | M | linux,macos,windows | FB-18,DEP-FB-02 | 序列化于 FB-18 | family child of REL-01 | FB-18 | N/A |
+| FB-34 | implementation | CI Nextest 执行与本地复演 | revert | yes | yes | 5/8 | 3/8 | 1/1 | M | linux,macos,windows | FB-21,DEP-FB-02 | 序列化于 FB-21 | family child of REL-01 | FB-21 | N/A |
+| FB-10 | implementation | Release 标签触发与作业上下文 | revert | yes | yes | 6/8 | 1/8 | 1/1 | M | linux,macos,windows | FB-34,DEP-FB-02 | 序列化于 FB-34 | family child of REL-01 | FB-03 | N/A |
+| FB-35 | implementation | Release 三端矩阵与目标环境 | revert | yes | yes | 5/8 | 1/8 | 1/1 | M | linux,macos,windows | FB-10,DEP-FB-02 | 序列化于 FB-10 | family child of REL-01 | FB-10 | N/A |
+| FB-28 | implementation | Release Nextest 固定校验、Parity 与构建 | revert | yes | yes | 7/8 | 2/8 | 1/1 | M | linux,macos,windows | FB-35,DEP-FB-02 | 序列化于 FB-35 | family child of REL-01 | FB-10 | N/A |
+| FB-22 | implementation | Release 精确路径打包、摘要与本地预演 | revert | yes | yes | 8/8 | 5/8 | 1/1 | M | linux,macos,windows | FB-28,DEP-FB-02 | 序列化于 FB-28 | family child of REL-01 | FB-10 | N/A |
+| FB-29 | implementation | Release 等待发布、资产上传与十步顺序门 | revert | yes | yes | 6/8 | 2/8 | 1/1 | M | linux,macos,windows | FB-22,DEP-FB-02 | 序列化于 FB-22 | family child of REL-01 | FB-22 | N/A |
+| FB-19 | implementation | verify-release 只读上下文与目标环境变量 | revert | yes | yes | 8/8 | 1/8 | 1/1 | M | linux,macos,windows | FB-29,DEP-FB-02 | 序列化于 FB-29 | family child of REL-01 | FB-10 | N/A |
+| FB-30 | implementation | verify-release 三端矩阵、下载与严格摘要核验 | revert | yes | yes | 8/8 | 3/8 | 1/1 | M | linux,macos,windows | FB-19,DEP-FB-02 | 序列化于 FB-19 | family child of REL-01 | FB-19 | N/A |
+| FB-23 | implementation | verify-release 归档成员核查、提取与原生架构检查 | revert | yes | yes | 7/8 | 3/8 | 1/1 | M | linux,macos,windows | FB-30,DEP-FB-02 | 序列化于 FB-30 | family child of REL-01 | FB-19 | N/A |
+| FB-31 | implementation | verify-release 版本/帮助校验、七步顺序与原生复演 | revert | yes | yes | 6/8 | 4/8 | 1/1 | M | linux,macos,windows | FB-23,DEP-FB-02 | 序列化于 FB-23 | family child of REL-01 | FB-23 | N/A |
+| FB-04 | release | v0.1.0 基线发布验证 | immutable-release | yes | yes | 4/12 | 4/12 | 0/0 | S | linux,macos,windows | FB-31,DEP-FB-02 | 序列化于 FB-31 | family release point of REL-01 | N/A | N/A |
+| FB-05 | implementation | 状态/配置 Schema 与核心加载逻辑 | immutable-release | yes | yes | 5/8 | 5/8 | 2/3 | M | linux,macos,windows | FB-04 | 序列化于 FB-04 | independent | N/A | N/A |
+| FB-11 | implementation | 跨平台目录解析、安全权限与 TOML 解析 | immutable-release | yes | yes | 7/8 | 7/8 | 2/4 | M | linux,macos,windows | FB-05 | 序列化于 FB-05 | independent | FB-05 | N/A |
+| FB-06 | implementation | Unix UDS 本地 IPC 传输层 | immutable-release | yes | yes | 8/8 | 8/8 | 2/5 | M | linux,macos | FB-11 | 序列化于 FB-11 | independent | N/A | N/A |
+| FB-16 | implementation | Windows Named Pipe 传输与 DACL 校验 | immutable-release | yes | yes | 6/8 | 6/8 | 2/3 | M | windows | FB-06 | 序列化于 FB-06 | independent | FB-06 | N/A |
+| FB-24 | implementation | IPC 信封编解码与边界 | immutable-release | yes | yes | 7/8 | 7/8 | 2/4 | M | linux,macos,windows | FB-16 | 序列化于 FB-16 | independent | FB-12 | N/A |
+| FB-36 | implementation | IPC 畸形输入拒绝 | immutable-release | yes | yes | 5/8 | 5/8 | 1/1 | M | linux,macos,windows | FB-24 | 序列化于 FB-24 | independent | FB-24 | N/A |
+| FB-12 | implementation | Daemon 请求分派与版本协商 | immutable-release | yes | yes | 6/8 | 6/8 | 2/3 | M | linux,macos,windows | FB-36 | 序列化于 FB-36 | independent | FB-06 | N/A |
+| FB-32 | implementation | Daemon 事件广播与滞后通知 | immutable-release | yes | yes | 5/8 | 5/8 | 2/2 | M | linux,macos,windows | FB-12 | 序列化于 FB-12 | independent | FB-12 | N/A |
+| FB-17 | implementation | Daemon PID/Socket 生命周期与陈旧恢复 | immutable-release | yes | yes | 6/8 | 6/8 | 2/3 | M | linux,macos,windows | FB-32 | 序列化于 FB-32 | independent | FB-12 | N/A |
+| FB-14 | implementation | midway daemon serve 子命令与接线 | immutable-release | yes | yes | 5/8 | 5/8 | 2/4 | M | linux,macos,windows | FB-17 | 序列化于 FB-17 | independent | FB-07 | N/A |
+| FB-07 | implementation | midway daemon status 主路径 | immutable-release | yes | yes | 6/8 | 6/8 | 1/3 | M | linux,macos,windows | FB-14 | 序列化于 FB-14 | independent | N/A | N/A |
+| FB-20 | implementation | CLI 统一错误格式化与退出码映射 | immutable-release | yes | yes | 8/8 | 8/8 | 2/3 | M | linux,macos,windows | FB-07 | 序列化于 FB-07 | independent | FB-07 | N/A |
+| FB-13 | implementation | midway daemon events 事件流入口 | immutable-release | yes | yes | 6/8 | 6/8 | 1/3 | M | linux,macos,windows | FB-20 | 序列化于 FB-20 | independent | FB-07 | N/A |
+| FB-15 | implementation | 三端 60s 空闲 CPU/RSS 基准门 | immutable-release | yes | yes | 6/8 | 6/8 | 1/1 | M | linux,macos,windows | FB-13 | 序列化于 FB-13 | independent | FB-13 | N/A |
+| FB-25 | implementation | 三端 Daemon 启动延迟基准与汇总门 | immutable-release | yes | yes | 4/8 | 4/8 | 1/1 | M | linux,macos,windows | FB-15 | 序列化于 FB-15 | independent | FB-15 | N/A |
+| FB-08 | docs | 用户与架构文档交付 | revert | yes | yes | 12/20 | 4/20 | 0/0 | S | agnostic | FB-25 | 序列化于 FB-25 | no-release | N/A | N/A |
+| FB-26 | docs | Agent 治理文档交付 | revert | yes | yes | 18/20 | 2/20 | 0/0 | S | agnostic | FB-08 | 序列化于 FB-08 | no-release | FB-08 | N/A |
+| FB-27 | audit | 生产 Rust 静态安全审计门 | revert | yes | yes | 9/20 | 9/20 | 0/0 | S | agnostic | FB-26 | 序列化于 FB-26 | no-release | FB-08 | N/A |
+
+#### Verification 判定口径
+
+将下列命名脚本提取到私有临时 checkdir。Bash、Python 3.11+、PyYAML、jq、actionlint 与 nextest 0.9.143 为先决。每个新 exact 用例必须实际命中一例。REPO 指向 Midway 根，BASE 为固定完整提交；START_SHA 和十七个 SHA 取自已核验本地提交。docs_check 的工作目录为产品 workspace，PATH 首位是临时根安装的本树 CLI，真实运行时禁用。支持反引号和波浪线围栏；仅实际标题构成片段。两份治理文档都须分别列出 trailer 查询与对四空格缩进输出的断言。
+
+**FB-03 的 .config/nextest.toml**。nextest 0.9.143 的 show-config 需要子命令。执行卡内 test-groups 命令，预期输出 group: mw-ci 以及 override for ci profile，并显示至少一个匹配用例。单纯读取 TOML 不构成生效证据。
+
+```toml
+[test-groups.mw-ci]
+max-threads = 1
+[profile.ci]
+retries = 2
+[[profile.ci.overrides]]
+filter = 'all()'
+test-group = 'mw-ci'
+```
+
+FB-28 的 release job 使用 taiki-e/install-action@v2 安装固定 tool，执行 nextest.sh 验证实际版本。FB-30 的 verify-release 需从发布端重新下载两份文件，runner 的工作目录必须全新，GH_TOKEN 仅有 contents:read。评审 FB-22/31 前，在仓库根执行 `cargo build --locked --release -p midway --target aarch64-apple-darwin`，供 dry/native 使用。FB-34 本机复演时，从样例加载 .env.test，依次执行 nextest.sh 与 CI 中的 run_tests 命令。以下 rel_guard.py 中 expected 映射是各 run 步骤的具体命令。构建侧与验证侧设置相同的 ARCHIVE、TARGET 和 GITHUB_REF_NAME；核查 archive 包装仅含预期原生二进制并保留 Unix 执行位。归档及摘要必须是当前 tag 的资产。校验失败立即停止，禁止使用上传前的本地产物代替。
+**baseline.sh**
+
+```bash
+set -euo pipefail
+TREE="$(cd "$REPO" && libra --no-pager ls-tree -r --name-only "$BASE")" || exit $?
+required=(.gitignore .libraignore LICENSE README.md docs/development/plan/{plan-template,plan-status,plan-long}.md)
+for f in "${required[@]}"; do grep -Fxq -- "$f" <<<"$TREE"; done
+test "$(wc -l <<<"$TREE")" -eq 7
+rc=0; grep -Fxq -- "$2" <<<"$TREE" || rc=$?
+case "$1:$rc" in present:0|absent:1) ;; *) exit 1;; esac
+```
+
+**family.sh**
+
+```bash
+set -eu
+check_commit() {
+  local LOCAL_SHA="$1" raw trailers
+  [[ "$LOCAL_SHA" =~ ^[0-9a-f]{64}$ ]] || return 1
+  raw=$(libra --no-pager log -1 --no-walk --pretty=raw "$LOCAL_SHA") || return 1
+  sed '/^$/,$d' <<<"$raw" | rg -q '^gpgsig(-sha256)? ' || return 1
+  trailers=$(libra --no-pager log -1 --no-walk --only-trailers --trailer Signed-off-by "$LOCAL_SHA") || return 1
+  rg -q '^    Signed-off-by: .+ <[^<>]+>$' <<<"$trailers" || return 1
+}
+case "$1" in
+  child) LOCAL_SHA="$(libra rev-parse HEAD)"; check_commit "$LOCAL_SHA"; printf '%s\n' "$LOCAL_SHA";;
+  signatures|chain)
+    shas=("$SHA31" "$SHA23" "$SHA30" "$SHA19" "$SHA29" "$SHA22" "$SHA28" "$SHA35" "$SHA10" "$SHA34" "$SHA21" "$SHA18" "$SHA33" "$SHA03" "$SHA02" "$SHA09" "$SHA01")
+    if [[ $1 == signatures ]]; then
+      for sha in "${shas[@]}"; do check_commit "$sha"; done
+    else
+      chain=$(libra --no-pager log --format='%H %P' -n 17)
+      shas+=("$START_SHA")
+      for sha in "${shas[@]}"; do [[ "$sha" =~ ^[0-9a-f]{64}$ ]]; done
+      expected=$(for ((i=0;i<17;i++)); do printf '%s %s\n' "${shas[i]}" "${shas[i+1]}"; done)
+      test "$chain" = "$expected"
+    fi;;
+  *) exit 2;;
+esac
+```
+
+**nextest_retry.sh**
+
+```bash
+set -eu
+ABS_CONFIG_FILE=$(python3 -c 'import pathlib,sys;print(pathlib.Path(sys.argv[1]).resolve(strict=True))' "${CONFIG_FILE:-.config/nextest.toml}")
+config_rc=0
+python3 - "$ABS_CONFIG_FILE" <<'PY' || config_rc=$?
+import sys, tomllib
+with open(sys.argv[1], 'rb') as f:
+    retries = tomllib.load(f)['profile']['ci'].get('retries')
+if type(retries) is not int or retries != 2:
+    sys.exit('expected profile.ci.retries = 2')
+PY
+work=$(mktemp -d /tmp/midway-retry.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+mkdir tests
+cat >Cargo.toml <<'TOML'
+[workspace]
+[package]
+name = "midway-retry-probe"
+version = "0.0.0"
+edition = "2024"
+TOML
+cat >tests/retry.rs <<'RS'
+#[test]
+fn succeeds_on_third_attempt() {
+    let path = std::env::var("ATTEMPT_FILE").unwrap();
+    let previous: u32 = match std::fs::read_to_string(&path) {
+        Ok(text) => text.trim().parse().unwrap(),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => 0,
+        Err(err) => panic!("{err}"),
+    };
+    let count = previous + 1;
+    std::fs::write(path, count.to_string()).unwrap();
+    assert_eq!(count, 3);
+}
+RS
+export ATTEMPT_FILE="$work/attempts" CARGO_TARGET_DIR="$work/target"
+live_rc=0
+cargo nextest run --profile ci --config-file "$ABS_CONFIG_FILE" || live_rc=$?
+attempts=$(cat "$ATTEMPT_FILE" 2>/dev/null || echo 0)
+printf 'config_rc=%s live_rc=%s attempts=%s\n' "$config_rc" "$live_rc" "$attempts"
+test "$config_rc" -eq 0 && test "$live_rc" -eq 0 && test "$attempts" = 3
+```
+
+**nextest.sh**
+
+```bash
+set -euo pipefail
+NEXTEST_VER_OUT="$(cargo nextest --version)" || exit $?
+NEXTEST_REL="$(awk '$1=="release:" {if (NF!=2) exit 2; print $2}' <<<"$NEXTEST_VER_OUT")"
+test "$(wc -l <<<"$NEXTEST_REL")" -eq 1
+test "$NEXTEST_REL" = 0.9.143
+```
+
+**release.sh**
+
+```bash
+set -euo pipefail
+stop() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+: "${REMOTE_SHA:?}" "${GH_REPO:?}"
+CARGO_VERSION="$(cargo metadata --no-deps --format-version 1 | jq -er '[.packages[] | select(.name=="midway") | .version] | select(length==1) | .[0]')" || stop "cannot resolve unique midway package"
+semver='^[0-9]+\.[0-9]+\.[0-9]+$'
+[[ "$CARGO_VERSION" =~ $semver ]] || stop "invalid Cargo version"
+if [[ ${VERSION+x} ]]; then
+  [[ "$VERSION" =~ $semver ]] || stop "invalid VERSION"
+  [[ "$VERSION" == "$CARGO_VERSION" ]] || stop "VERSION differs from Cargo"
+else
+  VERSION="$CARGO_VERSION"
+fi
+if (( $# > 2 )); then stop "usage: release.sh C9|D [version]"; fi
+if (( $# == 2 )); then
+  [[ "$2" =~ $semver && "$2" == "$CARGO_VERSION" ]] || stop "argument differs from Cargo"
+fi
+tag="v$VERSION"
+check_sha() { [[ "$1" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && ${#1} -eq ${#REMOTE_SHA} ]]; }
+check_sha "$REMOTE_SHA"
+peel_tag() {
+  local obj kind sha depth=0
+  obj=$(gh api "repos/$GH_REPO/git/ref/tags/$tag") || return 1
+  [[ "$(jq -er '.ref' <<<"$obj")" == "refs/tags/$tag" ]] || return 1
+  while :; do
+    kind=$(jq -er '.object.type' <<<"$obj") || return 1
+    sha=$(jq -er '.object.sha' <<<"$obj") || return 1
+    check_sha "$sha" || return 1
+    case "$kind" in commit) printf '%s\n' "$sha"; return 0;; tag) ((depth+=1)); ((depth<=16)) || return 1;; *) return 1;; esac
+    obj=$(gh api "repos/$GH_REPO/git/tags/$sha") || return 1
+  done
+}
+case "$1" in
+  C9)
+    [[ -s "${NOTES_FILE:-}" ]] && grep -Fq "midway version" "$NOTES_FILE" || stop "reviewed notes required"
+    if ! response=$(gh api --include "repos/$GH_REPO/git/ref/tags/$tag"); then
+      [[ "${response%%$'\n'*}" =~ ^HTTP/[^[:space:]]+[[:space:]]404([[:space:]]|$) ]] || exit 1
+      gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$REMOTE_SHA" || exit 1
+    fi
+    PRE_TAG_COMMIT="$(peel_tag)"; test "$PRE_TAG_COMMIT" = "$REMOTE_SHA"
+    gh release create "$tag" -R "$GH_REPO" --verify-tag --title "$tag" --notes-file "$NOTES_FILE"
+    POST_TAG_COMMIT="$(peel_tag)"; test "$POST_TAG_COMMIT" = "$REMOTE_SHA";;
+  D)
+    RELEASE_JSON="$(gh release view "v${VERSION}" -R "$GH_REPO" --json tagName,isDraft,isPrerelease,body)" || exit 1
+    test -n "$RELEASE_JSON"
+    jq -e '.body | contains("midway version")' <<<"$RELEASE_JSON" >/dev/null
+    jq -e --arg tag "$tag" 'type=="object" and .tagName==$tag and .isDraft==false and .isPrerelease==false' <<<"$RELEASE_JSON" >/dev/null;;
+  *) exit 2;;
+esac
+```
+
+**workflow_common.py**
+
+```python
+import sys,yaml
+from pathlib import Path
+oses=['ubuntu-latest','macos-latest','windows-latest']
+targets=['x86_64-unknown-linux-gnu','aarch64-apple-darwin','x86_64-pc-windows-msvc']
+matrix='${{ matrix.os }}'
+def load(name):
+    return yaml.load(Path('.github/workflows/'+name+'.yml').read_text(),Loader=yaml.BaseLoader)
+def steps(job):
+    assert 'if' not in job and job.get('continue-on-error','false')=='false'
+    ss=job['steps']
+    assert all('if' not in s and s.get('continue-on-error','false')=='false' for s in ss)
+    ret={s['id']:s for s in ss};assert len(ret)==len(ss)
+    return ret
+def order(ss,ids):
+    assert [k for k in ss if k in ids]==ids
+def bash(job):
+    assert job["defaults"]["run"]["shell"]=="bash"
+    for step in steps(job).values():
+        if 'run' in step: assert step.get('shell',job.get('defaults',{}).get('run',{}).get('shell'))=='bash'
+if __name__=='__main__':
+    workflow=yaml.load(Path(sys.argv[1]).read_text(),Loader=yaml.BaseLoader)
+    for job in workflow['jobs'].values():steps(job)
+```
+
+**ci_guard.py**
+
+```python
+from workflow_common import *
+w=load('ci'); jobs=w['jobs']; f=jobs['fmt-clippy']; fs=steps(f)
+mode=sys.argv[1]; assert mode in ['events','style','matrix','shell','version','tests']
+if mode not in ('events','style'): t=jobs['test']; ts=steps(t)
+if mode=='events': assert set(w['on'])=={'push','pull_request'} and w['on']['push']=={'branches':['main']} and w['on']['pull_request'] =={'branches':['main']}
+if mode=='events':
+    assert f['runs-on']=='ubuntu-latest'
+    assert 'checkout' in fs and fs['checkout'].get('uses','').startswith('actions/checkout@')
+if mode=='style':
+    assert f['permissions']=={'contents':'read'}
+    assert f['runs-on']=='ubuntu-latest'
+    assert list(fs)==['checkout','toolchain','fmt','clippy']
+    assert fs['fmt']['run']=='cargo +nightly fmt --all --check'
+    assert fs['clippy']['run']=='cargo clippy --all-targets --all-features -- -D warnings'
+if mode=='matrix':
+    assert t['runs-on']==matrix and t['strategy']['fail-fast']=='false'
+    rows=t['strategy']['matrix']['os'];assert len(rows)==3 and set(rows)==set(oses)
+if mode=='shell':bash(t)
+if mode=='version':
+    assert t['permissions']=={'contents':'read'}
+    assert ts['install_nextest']['uses']=='taiki-e/install-action@v2'
+    assert ts['install_nextest']['with']['tool']=='cargo-nextest@0.9.143'
+    assert ts['verify_nextest']['run'].strip()==Path(__file__).with_name('nextest.sh').read_text().strip()
+if mode=='tests':
+    assert list(ts)==['checkout','toolchain','install_nextest','verify_nextest','run_tests']
+    assert ts['checkout'].get('uses','').startswith('actions/checkout@')
+    assert ts['toolchain'].get('uses','').startswith('dtolnay/rust-toolchain@')
+    assert t['permissions']=={'contents':'read'}
+    assert ts['run_tests']['run'].strip().splitlines()==['cp .env.test.example .env.test','source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2']
+
+receipts={
+    'events': (3, [4, 5, 6, 7, 8]),
+    'style': (33, [1, 2, 3, 4]),
+    'matrix': (18, [1, 2, 3, 4, 5, 6]),
+    'shell': (18, [7, 8]),
+    'version': (21, [1, 2, 3, 4]),
+    'tests': (34, [1, 2, 3]),
+}
+card,criteria=receipts[mode]
+for criterion in criteria:print(f'FB-{card:02} AC-{criterion} PASS')
+```
+
+**rel_guard.py**
+
+```python
+from workflow_common import *
+w=load('release'); assert 'release' in w['jobs'] and set(w['jobs'])<={'release','verify-release'}
+j=w['jobs']['release']; ss=steps(j); mode=sys.argv[1]
+assert mode in ['package_meta','verify_matrix','matrix','build','dry','native','events','order','linux','macos','windows','assets','pin','verify','needs','download','integrity','inspect_archive','extract','arch','version','help']
+if mode!='package_meta':assert j['runs-on']==matrix
+if mode in ('pin','order','verify'):
+    assert ss['install_nextest']['uses']=='taiki-e/install-action@v2' and ss['install_nextest']['with']['tool']=='cargo-nextest@0.9.143'
+    assert ss['verify_nextest']['run'].strip()==Path(__file__).with_name('nextest.sh').read_text().strip()
+package='set -euo pipefail\nexport COPYFILE_DISABLE=1\ncase "$TARGET" in\n x86_64-unknown-linux-gnu) tar -czf "$ARCHIVE" -C target/x86_64-unknown-linux-gnu/release midway ;;\n aarch64-apple-darwin) tar -czf "$ARCHIVE" -C target/aarch64-apple-darwin/release midway ;;\n x86_64-pc-windows-msvc) dest="$PWD/$ARCHIVE"; cd target/x86_64-pc-windows-msvc/release; test -f midway.exe; 7z a "$dest" midway.exe ;;\n *) exit 1 ;;\nesac'
+if mode!='package_meta':
+    assert j['permissions']=={'contents':'write'} and j['strategy']['fail-fast']=='false'
+    bash(j)
+if mode=='matrix':
+    assert j['env']['TARGET']=='${{ matrix.target }}'
+    rows=j['strategy']['matrix']['include']; assert len(rows)==3
+    assert {(r['os'],r['target'],r['ext']) for r in rows}==set(zip(oses,targets,['tar.gz','tar.gz','zip']))
+if mode=='build':
+    assert j['env']['TARGET']=='${{ matrix.target }}'
+    order(ss,['install_nextest','verify_nextest','parity','build'])
+    assert ss['build']['run']=='cargo build --locked --release -p midway --target "$TARGET"'
+    assert ss['parity']['run'].splitlines()==['cp .env.test.example .env.test','source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync']
+if mode in ('dry','native'):
+    import os, subprocess, tempfile
+    binary=Path('target/aarch64-apple-darwin/release/midway').resolve()
+    assert binary.is_file() and ss['package']['run'].strip()==package
+    with tempfile.TemporaryDirectory() as tmp:
+        import shutil,tarfile
+        bindir=Path(tmp)/'target/aarch64-apple-darwin/release';bindir.mkdir(parents=True)
+        env=dict(os.environ,TARGET=targets[1],ARCHIVE='native.tar.gz')
+        def run(command):return subprocess.run(['bash','-eo','pipefail','-c',command],cwd=tmp,env=env).returncode
+        shutil.copy2(binary,bindir/'midway-old');assert run(package)!=0
+        (bindir/'midway-old').rename(bindir/'midway');assert run(package)==0
+        with tarfile.open(Path(tmp)/'native.tar.gz') as a:assert a.getnames()==['midway']
+        if mode=='native':
+            vsteps=steps(w['jobs']['verify-release'])
+            for key in ['inspect_archive','extract','verify_arch','verify_version','verify_help']:assert run(vsteps[key]['run'])==0
+            for extra in ('extra.c','extra.txt'):
+                with tarfile.open(Path(tmp)/'native.tar.gz','w:gz') as a:
+                    for name in ('midway',extra):a.add(binary,arcname=name)
+                assert run(vsteps['inspect_archive']['run'])!=0
+if mode=='events':assert w['on']=={'push':{'tags':['v*']}}
+if mode=='order':
+    order(ss,['install_nextest','verify_nextest','parity','build','package','checksum','wait_release','upload'])
+    assert ss['parity']['run'].strip().splitlines()==['cp .env.test.example .env.test','source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync']
+    assert ss['build']['run'].strip()=='cargo build --locked --release -p midway --target "$TARGET"'
+if mode in ['linux','macos','windows']:
+    i=['linux','macos','windows'].index(mode); rows=j['strategy']['matrix']['include']; assert len(rows)==3
+    row,=[r for r in rows if r['os']==oses[i]]
+    assert row=={'os':oses[i],'target':targets[i],'ext':'zip' if i==2 else 'tar.gz'}
+    assert j['env']['TARGET']=='${{ matrix.target }}'
+    assert ss['package']['run'].strip()==package
+    assert 'target/' in ss['package']['run'] and 'midway' in ss['package']['run'] and '"$ARCHIVE"' in ss['package']['run']
+    if i==2:bash(j)
+if mode=='assets':
+    assert set(ss)==set('checkout toolchain install_nextest verify_nextest parity build package checksum wait_release upload'.split())
+    assert ss['upload']['run'].strip()=='gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" --repo "$GITHUB_REPOSITORY"'
+    assert ss['wait_release']['run'].strip()=='for _ in {1..60}; do gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null && exit 0; sleep 5; done; exit 1'
+if mode in ('assets','package_meta'):
+    assert j['env']['ARCHIVE']=='midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}'
+    assert ss['checksum']['run'].strip()=='shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"'
+if mode=='package_meta':
+    prefix=set('checkout toolchain install_nextest verify_nextest parity build package checksum'.split())
+    assert set(ss) in (prefix,prefix|{'wait_release','upload'})
+if mode=='assets':
+    for k,v in ss.items():
+        if 'uses' in v:
+            assert k in {'checkout','toolchain','install_nextest'}
+            assert v['uses'].split('@')[0] in {'actions/checkout','dtolnay/rust-toolchain','taiki-e/install-action'}
+        elif k not in {'wait_release','upload'}:
+            import re
+            assert not re.search(r'curl|wget|scp|rsync|aws |gcloud |gh |https?://',v['run'])
+if mode in {'verify_matrix','verify','needs','download','integrity','inspect_archive','extract','arch','version','help'}:
+    v=w['jobs']['verify-release']; assert v['permissions']=={'contents':'read'} and v['env']['GH_TOKEN']=='${{ github.token }}' and v['strategy']['fail-fast']=='false'; vs=steps(v);bash(v)
+    assert v['needs'] in ('release',['release']) and v['runs-on']==matrix
+    if mode not in ('needs',):
+        rows=v['strategy']['matrix']['include']
+        assert len(rows)==3 and {(r['os'],r['target'],r['ext']) for r in rows}==set(zip(oses,targets,['tar.gz','tar.gz','zip']))
+        assert v['env']['ARCHIVE']=='midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}'
+    if mode!='needs':assert v['env']['TARGET']=='${{ matrix.target }}'
+    expected={
+      'download':'gh release download "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" -p "$ARCHIVE" -p "$ARCHIVE.sha256"',
+      'integrity':"python3 - <<'PYHASH'\nimport hashlib, os, pathlib, re\nname=os.environ['ARCHIVE']\nassert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name) and '..' not in name\np=pathlib.Path(name)\nrecord=pathlib.Path(name+'.sha256').read_bytes()\nwith p.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()\nassert record==(digest+'  '+name+'\\n').encode('ascii')\nPYHASH",
+      'inspect_archive':'set -euo pipefail\ncase "$TARGET" in\n *windows*) \n # shellcheck disable=SC2016\n pwsh -NoProfile -Command \'$ErrorActionPreference="Stop"; $z=[IO.Compression.ZipFile]::OpenRead($env:ARCHIVE); try { $e=$z.Entries; if ($e.Count -ne 1 -or $e[0].FullName -cne "midway.exe" -or -not $e[0].Name -or ($e[0].ExternalAttributes -band 16) -or (($e[0].ExternalAttributes -shr 16 -band 61440) -notin 0,32768)) {exit 1} } finally {$z.Dispose()}\' ;;\n *) listing=$(tar -tvzf "$ARCHIVE"); [[ "$listing" == -* && "$listing" != *$\'\\n\'* ]]; test "$(tar -tzf "$ARCHIVE")" = midway\n python3 - "$ARCHIVE" <<\'PYTAR\'\nimport sys,tarfile\nwith tarfile.open(sys.argv[1],\'r:gz\') as archive:\n    entry,=archive.getmembers()\n    assert entry.name==\'midway\' and entry.isfile()\nPYTAR\n ;;\nesac',
+      'extract':'mkdir verified && case "$TARGET" in *windows*) 7z e "$ARCHIVE" -overified -y ;; *) tar -xzf "$ARCHIVE" -C verified && test -x verified/midway ;; esac',
+      'verify_arch':'''case "$TARGET" in
+  *linux*) file verified/midway | grep -E 'ELF 64-bit.*x86-64' ;;
+  *apple*) test "$(lipo -archs verified/midway)" = arm64 ;;
+  *windows*) file verified/midway.exe | grep -E 'PE32[+].*x86-64' ;;
+esac''',
+      'verify_version':'bin=verified/midway; [[ "$TARGET" != *windows* ]] || bin+=.exe; got=$("$bin" --version) && test "$got" = "midway ${GITHUB_REF_NAME#v}"',
+      'verify_help':'bin=verified/midway; [[ "$TARGET" != *windows* ]] || bin+=.exe; "$bin" --help'}
+    if mode=='verify':
+        assert list(vs)==list(expected)
+        for key,cmd in expected.items(): assert vs[key]['run'].strip()==cmd
+    elif mode in ('arch','version','help'):assert vs['verify_'+mode]['run'].strip()==expected['verify_'+mode]
+    elif mode in expected:assert vs[mode]['run'].strip()==expected[mode]
+
+receipts={
+    'events': (10, [1, 2, 3, 4, 5, 6]),
+    'matrix': (35, [1, 2, 3, 4, 5]),
+    'pin': (28, [1, 2, 3]),
+    'build': (28, [4, 5, 6, 7]),
+    'linux': (22, [2]),
+    'macos': (22, [3]),
+    'windows': (22, [4, 5]),
+    'package_meta': (22, [1, 6]),
+    'dry': (22, [7, 8]),
+    'assets': (29, [1, 2, 3, 4, 5]),
+    'order': (29, [6]),
+    'needs': (19, [1, 2, 3, 4, 5, 6, 7, 8]),
+    'verify_matrix': (30, [1, 2, 3, 4, 5, 6]),
+    'download': (30, [7]),
+    'integrity': (30, [8]),
+    'inspect_archive': (23, [1, 2]),
+    'extract': (23, [3, 4]),
+    'arch': (23, [5, 6, 7]),
+    'version': (31, [1]),
+    'help': (31, [2]),
+    'verify': (31, [3]),
+    'native': (31, [4, 5, 6]),
+}
+card,criteria=receipts[mode]
+for criterion in criteria:print(f'FB-{card:02} AC-{criterion} PASS')
+```
+
+**panic_guard.py**
+
+```python
+import re, sys
+from pathlib import Path
+# 例外按源文件、精确生产表达式及紧邻注释登记；本期生产清单为空。
+def violations(src, name, allow=frozenset(),rule=None):
+    chars=list(src); i=0; comments={}
+    def hide(a,b):
+        for j in range(a,b):
+            if chars[j]!='\n': chars[j]=' '
+    while i<len(src):
+        a=i
+        if src.startswith('//',i):
+            i=src.find('\n',i); i=len(src) if i<0 else i
+            if not src[src.rfind('\n',0,a)+1:a].strip():
+                comments[src.count('\n',0,a)+1]=src[a:i].strip()
+        elif src.startswith('/*',i):
+            level=1;i+=2
+            while level and i<len(src):
+                if src.startswith('/*',i):level+=1;i+=2
+                elif src.startswith('*/',i):level-=1;i+=2
+                else:i+=1
+            if level: raise ValueError("unterminated comment")
+        elif (m:=re.match(r'(?:br|cr|r)(#*)"',src[i:])):
+            end='"'+m[1]; i=src.find(end,i+m.end())
+            if i<0:raise ValueError("unterminated raw literal")
+            i+=len(end)
+        elif (m:=re.match(r'(?:b|c)?"',src[i:])):
+            i+=m.end()
+            while i<len(src) and src[i]!='"':i+=2 if src[i]=='\\' else 1
+            if i>=len(src):raise ValueError("unterminated string")
+            i+=1
+        elif (m:=re.match(r"(?:b)?'(?:\\(?:u\{[\da-fA-F_]+\}|x[\da-fA-F]{2}|.)|[^'\\\n])'",src[i:])):i+=m.end()
+        else:i+=1;continue
+        hide(a,i)
+    code=''.join(chars)
+    # Keep token offsets in the original file. Arrow tokens are not generic closers.
+    tokens=list(re.finditer(r"->|=>|::|[A-Za-z_]\w*|'\w+|[^\s]",code))
+    words=[m.group() for m in tokens]
+    pairs={};stack=[]
+    for i,w in enumerate(words):
+        if w in ('(','[','{'):stack.append(i)
+        elif w in (')',']','}'):
+            left=stack.pop()
+            if words[left]!={')':'(',']':'[','}':'{'}[w]:raise ValueError('bad delimiter')
+            pairs[left]=i
+    if stack:raise ValueError('unclosed delimiter')
+    def item_end(j):
+        while words[j]=='#' and words[j+1]=='[':j=pairs[j+1]+1
+        if words[j]=='pub':
+            j+=1
+            if words[j]=='(':j=pairs[j]+1
+        while words[j] in ('unsafe','default','async','const','extern'):
+            if words[j]=='const' and words[j+1] not in ('unsafe','extern','async','fn'):break
+            if words[j]=='extern' and words[j+1]=='{':break
+            j+=1
+        kind=words[j];j+=1;angles=0
+        while j<len(words):
+            w=words[j]
+            if w=='<' :angles+=1
+            elif w=='>':angles=max(0,angles-1)
+            elif w==';' and not angles:return j
+            elif w in ('(','[','{'):
+                j=pairs[j]
+                if w=='{' and not angles and kind not in ('static','type','const','use'):return j
+            j+=1
+        raise ValueError('missing item end')
+    containers=[];i=0
+    while i<len(words):
+        w=words[i]
+        if w=='{':containers.append(pairs[i])
+        if containers and i==containers[-1]:containers.pop()
+        if w=='#':
+            inner=words[i+1:i+2]==['!'];j=i+1+int(inner)
+            if words[j:j+6]==['[','cfg','(','test',')',']']:
+                if inner:
+                    end=containers[-1] if containers else len(words)
+                    hide(tokens[i].start(),tokens[end].start() if end<len(words) else len(code));i=end;continue
+                end=item_end(j+6);hide(tokens[i].start(),tokens[end].end());i=end+1;continue
+        i+=1
+    code=''.join(chars);bad=[]
+    for m in re.finditer(r'(?:\.\s*(?:unwrap|expect)\s*\(|\b(?:panic|todo|unimplemented|unreachable)\s*!\s*[({\[])',code,re.S):
+        if rule and rule!=re.search(r'[a-z]+',m.group())[0]:continue
+        pos=m.start();line=code.count('\n',0,pos)+1;end=code.find(';',m.end())
+        expr=src[pos:end+1].strip() if end!=-1 else ''
+        note=comments.get(line-1,'')
+        if not (note.startswith('// INVARIANT: ') and (name,line,expr,note) in allow):bad.append(line)
+    return bad
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('root',type=Path)
+    parser.add_argument('--rule',choices=['panic','todo','unimplemented','unreachable','unwrap','expect','cfg','literal','comment'])
+    args=parser.parse_args();root=args.root
+    if args.rule=='cfg':
+        example='struct X<const N:usize>; #[cfg(test)] pub const extern "C" fn f()->X<{1+2}>{panic!()}'
+        assert not violations(example,'case.rs')
+        assert violations(example+' fn prod(){panic!()}', 'case.rs')
+    elif args.rule in ('literal','comment'):
+        sample = """const S:&str=r#"todo!()"#; let _=b"panic!()"; let _='!'; let _="unreachable!()";"""
+        if args.rule=='comment':sample='// todo!()\n/* outer /* panic![] */ unreachable!() */' 
+        assert not violations(sample,'case.rs')
+        assert violations(sample+' fn prod(){unreachable!()}', 'case.rs')
+    else:
+        files=sorted(root.glob("*/src/**/*.rs") if root.name=="crates" else root.rglob("*.rs"));assert files
+        for p in files:
+            bad=violations(p.read_text(),str(p),rule=args.rule)
+            if bad:sys.exit(f'{p}: {bad}')
+```
+
+**docs_check.py**
+
+```python
+import json,re,shlex,subprocess,sys,tomllib,unicodedata
+from pathlib import Path
+from urllib.parse import unquote,urlsplit
+files=list(map(Path,'AGENTS.md CLAUDE.md COMPOSE_COMPATIBILITY.md README.md docs/development/architecture.md'.split()))
+grades=set('supported partial unsupported intentionally-different'.split())
+def tables(p):
+    blocks=re.findall(r'(?m)(?:^\|.*\|[ \t]*(?:\n|$))+',fenced(p.read_text())[0])
+    return [[[v.strip().strip(chr(96)) for v in row.strip('|').split('|')] for row in block.strip().splitlines()] for block in blocks]
+def data(p,head):
+    t,=[t for t in tables(p) if t[0]==head];return t[2:]
+def fenced(text):
+    plain=[]; blocks=[]; mark=''; size=0
+    indent=0
+    for line in text.splitlines():
+        line=re.sub(r'^(?: {0,3}> ?)+','',line)
+        if not mark and (item:=re.match(r'^ *(?:[-+*]|\d+[.)]) +',line)):
+            indent=item.end();line=line[indent:]
+        elif indent and line.startswith(' '*indent):line=line[indent:]
+        elif line.strip():indent=0
+        if mark:
+            if re.fullmatch(r' {0,3}'+re.escape(mark)+'{'+str(size)+r',}[ \t]*',line):
+                blocks.append((lang,body));mark=''
+            else:body.append(line)
+        else:
+            m=re.match(r'^ {0,3}(\x60{3,}|~{3,})(.*)$',line)
+            if m:
+                mark=m[1][0];size=len(m[1]);lang=m[2].strip();body=[]
+            else:plain.append(line)
+    if mark:raise ValueError("unclosed fence")
+    return '\n'.join(plain),blocks
+def headings(p):
+    text,_=fenced(p.read_text())
+    seen=set()
+    for title in re.findall(r'(?m)^#{1,6}[ \t]+(.+?) *$',text)+re.findall(r'(?m)^([^\n]+)\n(?:=+|-+) *$',text):
+        slug=''.join(c for c in title.strip().lower() if c in '-_ ' or unicodedata.category(c)[0] in 'LMN').replace(' ','-')
+        v=slug;i=0
+        while v in seen:i+=1;v=f'{slug}-{i}'
+        seen.add(v)
+    return seen
+mode=sys.argv[1]
+if mode=='compose':
+    rows=data(files[2],['grade','linux','macos','windows'])
+    assert {r[0] for r in rows}==grades
+    for i,name in enumerate(('supported','partial','unsupported','intentionally-different'),1):
+        assert sum(r[0]==name for r in rows)==1
+        print(f'FB-08 VER-{i} {name}')
+    for i,name in enumerate(('linux','macos','windows'),1):
+        assert all(r[i] in grades for r in rows)
+        print(f'FB-08 VER-{i+4} {name}')
+    assert all(len(r)==4 and set(r[1:])<=grades for r in rows)
+elif mode=='agents':
+    selected=files[:2] if len(sys.argv)==2 else [Path(sys.argv[3])]
+    assert len(sys.argv)==2 or (sys.argv[2]=='--file' and selected[0] in files[:2])
+    for p in selected:
+        rows=set(map(tuple,data(p,['rule','command'])))
+        for index,(rule,cmd) in enumerate([('ER-04','cargo +nightly fmt --all --check'),('ER-04','cargo clippy --all-targets --all-features -- -D warnings'),('ER-07','libra --no-pager log -1 --no-walk --pretty=raw "$LOCAL_SHA"'),('ER-07','^gpgsig(-sha256)? '),('ER-07','libra --no-pager log -1 --no-walk --only-trailers --trailer Signed-off-by "$LOCAL_SHA"'),('ER-07','^    Signed-off-by: .+ '+chr(60)+'[^'+chr(60)+chr(62)+']+'+chr(62)+'$'),('ER-13','source .env.test'),('ER-14','source .env.test && cargo nextest run --all --no-fail-fast --retries 2'),('GC-12','libra add 逐文件精确路径')],1):
+            print(f"FB-26 VER-{index+(9 if p==files[1] else 0)} {p} {rule}",flush=True)
+            assert (rule,cmd.rstrip()) in {(r,v.rstrip()) for r,v in rows}
+elif mode=='arch':
+    root=tomllib.loads(Path('Cargo.toml').read_text()); members=root['workspace']['members']
+    pkgs=[tomllib.loads((Path(d)/'Cargo.toml').read_text()) for d in members]
+    names={p['package']['name'] for p in pkgs};order=['midway','midway-daemon','midway-ipc','midway-core'];assert names==set(order)
+    edges=set()
+    for p in pkgs:
+        sections=[p,*p.get('target',{}).values()]
+        for alias,d in ((a,d) for section in sections for kind in ('dependencies','dev-dependencies','build-dependencies') for a,d in section.get(kind,{}).items()):
+            if isinstance(d,dict) and d.get('workspace'):d=root['workspace']['dependencies'][alias]
+            dep=d.get('package',alias) if isinstance(d,dict) else alias
+            if dep in names:edges.add((p['package']['name'],dep))
+    assert edges==set(map(tuple,data(files[4],['consumer','depends-on'])))
+    assert set(zip(order,order[1:]))<=edges and all(order.index(a)<order.index(b) for a,b in edges)
+    print('FB-08 VER-8 graph')
+elif mode=='examples':
+    for lang,lines in fenced(files[3].read_text())[1]:
+        for line in lines:
+            assert not re.match(r'^\s*#\s*example[- ]only\b',line,re.I)
+            if lang in ('sh','bash','shell') and line.strip() and not line.lstrip().startswith('#'):
+                args=shlex.split(line);assert args[0]=='midway'
+                subprocess.run(args,timeout=15,check=True)
+    print('FB-08 AC-11 commands\nFB-08 AC-12 directives')
+elif mode=='readme':
+    cmds=[]
+    for lang,block in fenced(files[3].read_text())[1]:
+        if lang not in ('sh','bash','shell'):continue
+        assert not any(re.match(r'^\s*#\s*example[- ]only\b',l,re.I) for l in block)
+        lines=[l.strip() for l in block if l.strip() and not l.lstrip().startswith('#')];assert lines
+        for s in lines:
+            args=shlex.split(s);assert args[0]=='midway'
+            out=subprocess.check_output(args,text=True,timeout=15);cmds.append(args)
+            if args==['midway','--version']: assert out.strip()=='midway 0.1.15'
+            if args==['midway','version','--json']:
+                j=json.loads(out);assert j['ok'] is True and j['schema_version']=='1' and j['data']['version']=='0.1.15'
+    assert len(cmds)>=2 and ['midway','--version'] in cmds and ['midway','version','--json'] in cmds
+    print('FB-08 VER-9 --version\nFB-08 VER-10 version --json')
+elif mode in {'links','anchors'}:
+    for p in files:
+        text=fenced(p.read_text())[0]
+        pattern=r'(?m)^ {0,3}\[([^\]]+)\]:\s*(\S+).*?$'
+        refs={k.casefold():v.strip('<>') for k,v in re.findall(pattern,text)}
+        text=re.sub(pattern,'',text)
+        # In inline links a title follows whitespace outside the destination.
+        inline=re.compile(r"""\[[^\]\n]*\]\(\s*(?:<([^<>\n]*)>|((?:[^\s()<>]|\([^()\n]*\))*))(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?\s*\)""")
+        urls=[m[1] if m[1] is not None else m[2] for m in inline.finditer(text)]
+        text=inline.sub('',text)
+        for m in re.finditer(r'\[([^\]\n]+)\](?:\[([^\]\n]*)\])?',text):
+            key=(m[2] or m[1]).casefold()
+            if m[2] is not None or key in refs:urls.append(refs[key])
+        for url in urls:
+            u=urlsplit(url)
+            if u.scheme or u.netloc: continue
+            dest=p.parent/unquote(u.path) if u.path else p
+            assert dest.exists()
+            if mode=='anchors' and u.fragment:assert unquote(u.fragment) in headings(dest)
+elif mode=='tables':
+    for p in files:
+        for t in tables(p):assert len(t)>=2 and all(len(row)==len(t[0]) for row in t) and all(re.fullmatch(':?-{3,}:?',v) for v in t[1])
+else:raise ValueError(mode)
+```
+
+### Task FB-01 Workspace 骨架与 Core 错误/Lint 基座
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 虚拟 workspace 使用 resolver 3、edition 2024。定义 core Result 边界及隔离变量，ERR 目录属 FB-09。两份 ignore 仅随附登记测试环境；先复制 .env.test.example。 拆出 FB-09。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Dependencies:** DEP-FB-01　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 工作区权威版本为 0.1.0。
+- [ ] AC-2 成员继承 workspace lint。
+- [ ] AC-3 单独撤去 MIDWAY_HOME 返回配置错误。
+- [ ] AC-4 单独撤去 MIDWAY_CONFIG_PATH 返回配置错误。
+- [ ] AC-5 单独撤去 MIDWAY_SOCKET_PATH 返回配置错误。
+- [ ] AC-6 隔离根外写入数为零。
+- [ ] AC-7 测试模式拒绝宿主运行时。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=root)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=lint)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=missing_home)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=missing_config)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=missing_socket)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=outside)'` (new)
+- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=disabled)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 版本 target 尚未创建。
+**Implementation write set:** 生产 `Cargo.toml`、`crates/midway-core/Cargo.toml`、`crates/midway-core/src/lib.rs`、`crates/midway-core/src/paths/mod.rs`、`.env.test.example`。随附 tests/INDEX.md、crates/midway-core/tests/paths_isolation.rs、.gitignore、.libraignore；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `Cargo.toml`、`crates/midway-core/Cargo.toml`、`crates/midway-core/src/paths`、`.env.test.example`。
+**Docs and compatibility impact:** tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Workspace 骨架与 Core 错误/Lint 基座; recovery=revert; complete=yes; self-contained=yes; AC=7/8; VER=7/8; landing=4; prod-files=5; scope=M; platforms=linux,macos,windows; deps=DEP-FB-01; writeset=no-overlap; release=family child of REL-01; split-from=N/A; exception=N/A`
+
+### Task FB-09 错误目录、脱敏类型与 Tracing 基座
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** MW-CORE-001、MW-CFG-001..002、MW-CLI-001、MW-IPC-001..006 为唯一码表；RedactedString 输出 [REDACTED]。 自 FB-01 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-core/src/error/mod.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-01　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 错误码无重复。
+- [ ] AC-2 错误码集合与登记表一致。
+- [ ] AC-3 Display 输出脱敏标记。
+- [ ] AC-4 Debug 输出脱敏标记。
+- [ ] AC-5 Serialize 输出脱敏标记。
+- [ ] AC-6 tracing 字段不含测试密钥。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=unique)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=exact)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=display)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=debug)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=serialize)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test error_catalog -E 'test(=trace)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 版本 target 尚未创建。
+**Implementation write set:** 生产 `crates/midway-core/src/error/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/src/redaction/mod.rs`、`crates/midway-core/src/telemetry/mod.rs`、`crates/midway-core/src/lib.rs`。随附 docs/error-codes.md、tests/INDEX.md、crates/midway-core/tests/error_catalog.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-core/src/error`、`crates/midway-core/src/redaction`、`crates/midway-core/src/telemetry`。
+**Docs and compatibility impact:** docs/error-codes.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=错误目录、脱敏类型与 Tracing 基座; recovery=revert; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=3; prod-files=5; scope=M; platforms=linux,macos,windows; deps=FB-01; writeset=序列化于 FB-01; release=family child of REL-01; split-from=FB-01; exception=N/A`
+
+### Task FB-02 CLI 骨架与 JSON 信封基础设施
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** crates/midway-cli/Cargo.toml 声明 package.name="midway"，二进制同名。core 定义共享信封，CLI 只渲染。version_surface_sync 在本卡最终树首绿，tag 环境校验 GITHUB_REF_NAME。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Dependencies:** FB-09　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 引导模式根版本为 0.1.0。
+- [ ] AC-2 CLI 清单继承 workspace 版本。
+- [ ] AC-3 --version 的版本号等于根版本。
+- [ ] AC-4 version --json 的版本号等于根版本。
+- [ ] AC-5 成功信封 schema_version 为字符串 1。
+- [ ] AC-6 错误参数退出 2。
+- [ ] AC-7 错误参数返回 MW-CLI-001。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && MIDWAY_BOOTSTRAP_EXPECT=0.1.0 cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=bootstrap_pin)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=inherits)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=human)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync -E 'test(=json)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=schema)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=arg_exit)'` (new)
+- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_version -E 'test(=arg_code)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 本卡注册版本 target 并取得首绿。
+**Implementation write set:** 生产 `Cargo.toml`、`crates/midway-cli/Cargo.toml`、`crates/midway-cli/src/main.rs`、`crates/midway-cli/src/cmd/version.rs`、`crates/midway-core/src/lib.rs`、`crates/midway-core/src/envelope/mod.rs`。随附 docs/commands/version.md、tests/INDEX.md、crates/midway-cli/tests/cli_version.rs、crates/midway-cli/tests/version_surface_sync.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `Cargo.toml`、`crates/midway-cli/src/cmd`、`crates/midway-cli/src/main.rs`、`crates/midway-core/src/envelope`。
+**Docs and compatibility impact:** docs/commands/version.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=CLI 骨架与 JSON 信封基础设施; recovery=revert; complete=yes; self-contained=yes; AC=7/8; VER=7/8; landing=4; prod-files=6; scope=M; platforms=linux,macos,windows; deps=FB-09; writeset=序列化于 FB-09; release=family child of REL-01; split-from=N/A; exception=N/A`
+
+### Task FB-03 Nextest 配置与 CI 触发条件
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Nextest 配置与 CI 触发条件。拆出 FB-33、FB-18、FB-10。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .config/nextest.toml`。开工时核对前置卡最终树。
+**Dependencies:** FB-02,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 测试组 mw-ci 的 max-threads 等于 1。
+- [ ] AC-2 ci profile 的有效重试次数等于 2。
+- [ ] AC-3 ci profile 的 all() 覆盖规则将测试分配至 mw-ci。
+- [ ] AC-4 ci.yml 的事件键集合恰为 push 与 pull_request。
+- [ ] AC-5 push 的 branches 为 [main]。
+- [ ] AC-6 pull_request 的 branches 为 [main]。
+- [ ] AC-7 fmt-clippy 使用 ubuntu-latest runner。
+- [ ] AC-8 fmt-clippy 的 checkout 步骤使用 actions/checkout@*。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `cargo nextest show-config test-groups --profile ci --groups mw-ci`（AC-1、AC-3，核对线程上限和 all() 的匹配结果）
+- [ ] VER-2 [local:macos] `bash "$checkdir/nextest_retry.sh"`（AC-2）
+- [ ] VER-3 [local:macos] `python3 "$checkdir/ci_guard.py" events`（AC-4..8）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.config/nextest.toml`、`.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.config/nextest.toml`、`.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Nextest 配置与 CI 触发条件; recovery=revert; complete=yes; self-contained=yes; AC=8/8; VER=3/8; landing=2; prod-files=2; scope=M; platforms=linux,macos,windows; deps=FB-02,DEP-FB-02; writeset=序列化于 FB-02; release=family child of REL-01; split-from=N/A; exception=N/A`
+
+### Task FB-33 CI Format 与 Clippy 步骤
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** CI Format 与 Clippy 步骤。自 FB-03 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .config/nextest.toml`。开工时核对前置卡最终树。
+**Dependencies:** FB-03,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `fmt-clippy.permissions == {'contents': 'read'}`。
+- [ ] AC-2 `fmt` step runs `cargo +nightly fmt --all --check`。
+- [ ] AC-3 `clippy` step runs `cargo clippy --all-targets --all-features -- -D warnings`。
+- [ ] AC-4 `fmt-clippy` step list strictly equals `['checkout', 'toolchain', 'fmt', 'clippy']`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" style`（AC-1..4）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.config/nextest.toml`、`.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.config/nextest.toml`、`.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=CI Format 与 Clippy 步骤; recovery=revert; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=2; prod-files=2; scope=M; platforms=linux,macos,windows; deps=FB-03,DEP-FB-02; writeset=序列化于 FB-03; release=family child of REL-01; split-from=FB-03; exception=N/A`
+
+### Task FB-18 CI 三端矩阵与 Bash 环境
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** CI 三端矩阵与 Bash 环境。自 FB-03 拆出。拆出 FB-21。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-33,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `test.runs-on == '${{ matrix.os }}'`。
+- [ ] AC-2 `matrix.os` contains `'ubuntu-latest'`。
+- [ ] AC-3 `matrix.os` contains `'macos-latest'`。
+- [ ] AC-4 `matrix.os` contains `'windows-latest'`。
+- [ ] AC-5 `matrix.os` has exact length 3 (no extra runner)。
+- [ ] AC-6 `test.strategy.fail-fast == 'false'`。
+- [ ] AC-7 `test.defaults.run.shell == 'bash'`。
+- [ ] AC-8 Every `run` step in `test` uses `bash` (no non-bash shell override)。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" matrix`（AC-1..6）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/ci_guard.py" shell`（AC-7..8）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=CI 三端矩阵与 Bash 环境; recovery=revert; complete=yes; self-contained=yes; AC=8/8; VER=2/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-33,DEP-FB-02; writeset=序列化于 FB-33; release=family child of REL-01; split-from=FB-03; exception=N/A`
+
+### Task FB-21 CI Nextest 安装与版本校验
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** CI Nextest 安装与版本校验。自 FB-18 拆出。拆出 FB-34。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-18,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `install_nextest.uses == 'taiki-e/install-action@v2'`。
+- [ ] AC-2 `install_nextest.with.tool == 'cargo-nextest@0.9.143'`。
+- [ ] AC-3 `verify_nextest.run` equals exact `nextest.sh`。
+- [ ] AC-4 `test.permissions == {'contents': 'read'}`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" version`（AC-1..4）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=CI Nextest 安装与版本校验; recovery=revert; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-18,DEP-FB-02; writeset=序列化于 FB-18; release=family child of REL-01; split-from=FB-18; exception=N/A`
+
+### Task FB-34 CI Nextest 执行与本地复演
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** CI Nextest 执行与本地复演。自 FB-21 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-21,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `run_tests` copies `.env.test.example` to `.env.test`。
+- [ ] AC-2 `run_tests` executes `source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`。
+- [ ] AC-3 test job 精确步骤序列等于 `['checkout', 'toolchain', 'install_nextest', 'verify_nextest', 'run_tests']`。
+- [ ] AC-4 Local macOS `bash "$checkdir/nextest.sh"` exits `0`。
+- [ ] AC-5 Local macOS CI command (`cp .env.test.example .env.test && source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`) exits `0`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" tests`（AC-1..3）
+- [ ] VER-2 [local:macos] `bash "$checkdir/nextest.sh"`（AC-4）
+- [ ] VER-3 [local:macos] `cp .env.test.example .env.test && source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2`（AC-5）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=CI Nextest 执行与本地复演; recovery=revert; complete=yes; self-contained=yes; AC=5/8; VER=3/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-21,DEP-FB-02; writeset=序列化于 FB-21; release=family child of REL-01; split-from=FB-21; exception=N/A`
+
+### Task FB-10 Release 标签触发与作业上下文
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Release 标签触发与作业上下文。自 FB-03 拆出。拆出 FB-35、FB-28、FB-22、FB-19。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-34,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `release.yml` `on == {'push': {'tags': ['v*']}}`。
+- [ ] AC-2 `release.runs-on == '${{ matrix.os }}'`。
+- [ ] AC-3 `release.permissions == {'contents': 'write'}`。
+- [ ] AC-4 `release.strategy.fail-fast == 'false'`。
+- [ ] AC-5 `release.defaults.run.shell == 'bash'`。
+- [ ] AC-6 Every `run` step in `release` uses `bash` (no non-bash shell override)。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" events`（AC-1..6）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Release 标签触发与作业上下文; recovery=revert; complete=yes; self-contained=yes; AC=6/8; VER=1/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-34,DEP-FB-02; writeset=序列化于 FB-34; release=family child of REL-01; split-from=FB-03; exception=N/A`
+
+### Task FB-35 Release 三端矩阵与目标环境
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Release 三端矩阵与目标环境。自 FB-10 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-10,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `matrix.include` Linux row `(ubuntu-latest, x86_64-unknown-linux-gnu, tar.gz)`。
+- [ ] AC-2 `matrix.include` macOS row `(macos-latest, aarch64-apple-darwin, tar.gz)`。
+- [ ] AC-3 `matrix.include` Windows row `(windows-latest, x86_64-pc-windows-msvc, zip)`。
+- [ ] AC-4 `matrix.include` has exact length 3。
+- [ ] AC-5 `release.env.TARGET == '${{ matrix.target }}'`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" matrix`（AC-1..5）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Release 三端矩阵与目标环境; recovery=revert; complete=yes; self-contained=yes; AC=5/8; VER=1/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-10,DEP-FB-02; writeset=序列化于 FB-10; release=family child of REL-01; split-from=FB-10; exception=N/A`
+
+### Task FB-28 Release Nextest 固定校验、Parity 与构建
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Release Nextest 固定校验、Parity 与构建。自 FB-10 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-35,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `install_nextest.uses == 'taiki-e/install-action@v2'`。
+- [ ] AC-2 `install_nextest.with.tool == 'cargo-nextest@0.9.143'`。
+- [ ] AC-3 `verify_nextest.run` equals exact `nextest.sh`。
+- [ ] AC-4 `parity` copies `.env.test.example` to `.env.test`。
+- [ ] AC-5 `parity` executes `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync`。
+- [ ] AC-6 `build` executes `cargo build --locked --release -p midway --target "$TARGET"`。
+- [ ] AC-7 Step order `install_nextest -> verify_nextest -> parity -> build`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" pin`（AC-1..3）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" build`（AC-4..7）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Release Nextest 固定校验、Parity 与构建; recovery=revert; complete=yes; self-contained=yes; AC=7/8; VER=2/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-35,DEP-FB-02; writeset=序列化于 FB-35; release=family child of REL-01; split-from=FB-10; exception=N/A`
+
+### Task FB-22 Release 精确路径打包、摘要与本地预演
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Release 精确路径打包、摘要与本地预演。自 FB-10 拆出。拆出 FB-29。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-28,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `release.env.ARCHIVE == 'midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}'`。
+- [ ] AC-2 Linux packaging packs exact `target/x86_64-unknown-linux-gnu/release/midway`。
+- [ ] AC-3 macOS packaging packs exact `target/aarch64-apple-darwin/release/midway`。
+- [ ] AC-4 Windows packaging checks `test -f midway.exe` in `target/x86_64-pc-windows-msvc/release`。
+- [ ] AC-5 Windows packaging creates `$ARCHIVE` via `7z a "$dest" midway.exe`。
+- [ ] AC-6 `checksum` runs `shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"`。
+- [ ] AC-7 Local macOS dry-run packs compiled `midway` into single-member archive `midway`。
+- [ ] AC-8 Local macOS dry-run fails when directory contains only `midway-old`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" linux`（AC-2）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" macos`（AC-3）
+- [ ] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" windows`（AC-4..5）
+- [ ] VER-4 [local:macos] `python3 "$checkdir/rel_guard.py" package_meta`（AC-1, AC-6）
+- [ ] VER-5 [local:macos] `python3 "$checkdir/rel_guard.py" dry`（AC-7..8）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Release 精确路径打包、摘要与本地预演; recovery=revert; complete=yes; self-contained=yes; AC=8/8; VER=5/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-28,DEP-FB-02; writeset=序列化于 FB-28; release=family child of REL-01; split-from=FB-10; exception=N/A`
+
+### Task FB-29 Release 等待发布、资产上传与十步顺序门
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Release 等待发布、资产上传与十步顺序门。自 FB-22 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-22,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `wait_release` polls `gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"`。
+- [ ] AC-2 `upload` uploads `$ARCHIVE` & `$ARCHIVE.sha256` to `${GITHUB_REF_NAME}` Release。
+- [ ] AC-3 `release` job exact 10-step ID set `{'checkout','toolchain','install_nextest','verify_nextest','parity','build','package','checksum','wait_release','upload'}`。
+- [ ] AC-4 Only whitelisted actions (`actions/checkout`, `dtolnay/rust-toolchain`, `taiki-e/install-action`) allowed。
+- [ ] AC-5 Zero unauthorized network commands (`curl|wget|scp|rsync|aws|gcloud|gh|https?://`) in non-upload steps。
+- [ ] AC-6 `release` job 8-step order `install_nextest -> verify_nextest -> parity -> build -> package -> checksum -> wait_release -> upload`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" assets`（AC-1..5）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" order`（AC-6）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=Release 等待发布、资产上传与十步顺序门; recovery=revert; complete=yes; self-contained=yes; AC=6/8; VER=2/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-22,DEP-FB-02; writeset=序列化于 FB-22; release=family child of REL-01; split-from=FB-22; exception=N/A`
+
+### Task FB-19 verify-release 只读上下文与目标环境变量
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** verify-release 只读上下文与目标环境变量。自 FB-10 拆出。拆出 FB-30、FB-23。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-29,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `release.yml` job keys strictly equal `{'release', 'verify-release'}`。
+- [ ] AC-2 `verify-release.needs` depends on `'release'`。
+- [ ] AC-3 `verify-release.permissions == {'contents': 'read'}`。
+- [ ] AC-4 `verify-release.env.GH_TOKEN == '${{ github.token }}'`。
+- [ ] AC-5 `verify-release.strategy.fail-fast == 'false'`。
+- [ ] AC-6 `verify-release.runs-on == '${{ matrix.os }}'`。
+- [ ] AC-7 `verify-release.defaults.run.shell == 'bash'`。
+- [ ] AC-8 Every `run` step in `verify-release` uses `bash` (no non-bash override)。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" needs`（AC-1..8）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=verify-release 只读上下文与目标环境变量; recovery=revert; complete=yes; self-contained=yes; AC=8/8; VER=1/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-29,DEP-FB-02; writeset=序列化于 FB-29; release=family child of REL-01; split-from=FB-10; exception=N/A`
+
+### Task FB-30 verify-release 三端矩阵、下载与严格摘要核验
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** verify-release 三端矩阵、下载与严格摘要核验。自 FB-19 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-19,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `verify-release.matrix.include` Linux row。
+- [ ] AC-2 macOS row。
+- [ ] AC-3 Windows row。
+- [ ] AC-4 `matrix.include` exact length 3。
+- [ ] AC-5 `verify-release.env.TARGET == '${{ matrix.target }}'`。
+- [ ] AC-6 `verify-release.env.ARCHIVE == 'midway-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.ext }}'`。
+- [ ] AC-7 `download` downloads exact `$ARCHIVE` & `$ARCHIVE.sha256` from `${GITHUB_REF_NAME}`。
+- [ ] AC-8 `integrity` validates exact 1-line `64 位小写十六进制  安全归档名\n` vs direct `$ARCHIVE` SHA-256。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" verify_matrix`（AC-1..6）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" download`（AC-7）
+- [ ] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" integrity`（AC-8）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=verify-release 三端矩阵、下载与严格摘要核验; recovery=revert; complete=yes; self-contained=yes; AC=8/8; VER=3/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-19,DEP-FB-02; writeset=序列化于 FB-19; release=family child of REL-01; split-from=FB-19; exception=N/A`
+
+### Task FB-23 verify-release 归档成员核查、提取与原生架构检查
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** verify-release 归档成员核查、提取与原生架构检查。自 FB-19 拆出。拆出 FB-31。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-30,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 Unix `inspect_archive` asserts exact 1 regular file `midway`。
+- [ ] AC-2 Windows `inspect_archive` asserts exact 1 non-dir zip entry `midway.exe`。
+- [ ] AC-3 `extract` unpacks into fresh `verified/` directory。
+- [ ] AC-4 `extract` asserts Unix `verified/midway` preserves `+x`。
+- [ ] AC-5 `verify_arch` Linux `ELF 64-bit.*x86-64`。
+- [ ] AC-6 `verify_arch` macOS `arm64`。
+- [ ] AC-7 `verify_arch` Windows `PE32+.*x86-64`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" inspect_archive`（AC-1..2）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" extract`（AC-3..4）
+- [ ] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" arch`（AC-5..7）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=verify-release 归档成员核查、提取与原生架构检查; recovery=revert; complete=yes; self-contained=yes; AC=7/8; VER=3/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-30,DEP-FB-02; writeset=序列化于 FB-30; release=family child of REL-01; split-from=FB-19; exception=N/A`
+
+### Task FB-31 verify-release 版本/帮助校验、七步顺序与原生复演
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** verify-release 版本/帮助校验、七步顺序与原生复演。自 FB-23 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-23,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
+**Acceptance criteria:**
+
+- [ ] AC-1 `verify_version` asserts native `--version == "midway ${GITHUB_REF_NAME#v}"`。
+- [ ] AC-2 `verify_help` asserts native `--help` exits `0`。
+- [ ] AC-3 `verify-release` exact 7-step list & order (`download -> integrity -> inspect_archive -> extract -> verify_arch -> verify_version -> verify_help`)。
+- [ ] AC-4 Local macOS live verification passes valid single-member Mach-O archive。
+- [ ] AC-5 Local macOS live verification rejects archive containing `extra.c`。
+- [ ] AC-6 Local macOS live verification rejects archive containing `extra.txt`。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" version`（AC-1）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" help`（AC-2）
+- [ ] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" verify`（AC-3）
+- [ ] VER-4 [local:macos] `GITHUB_REF_NAME=v0.1.0 python3 "$checkdir/rel_guard.py" native`（AC-4..6）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本地签名后解锁后继；C/D 由 FB-04 汇聚。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/release.yml`。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/release.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** N/A（家族子卡）　**Release boundary:** family child of REL-01　**C/D coverage from:** FB-04
+**Granularity:** `type=implementation; axis=verify-release 版本/帮助校验、七步顺序与原生复演; recovery=revert; complete=yes; self-contained=yes; AC=6/8; VER=4/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-23,DEP-FB-02; writeset=序列化于 FB-23; release=family child of REL-01; split-from=FB-23; exception=N/A`
+
+### Task FB-04 v0.1.0 基线发布验证
+
+**Task type:** release　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 聚合 REL-01，DEP-FB-03 仅作上游参照。发布前准备 notes 草稿，发布点校验引导定值。PGP、DCO、临时安装、Release 状态与原生制品证据均归公共门。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 核对十七个家族子提交（FB-01、FB-09、FB-02、FB-03、FB-33、FB-18、FB-21、FB-34、FB-10、FB-35、FB-28、FB-22、FB-29、FB-19、FB-30、FB-23、FB-31）及 START_SHA。 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.lock`。开工时核对前置卡最终树。
+**Dependencies:** FB-31,DEP-FB-02　**Full-suite trigger:** T-2（家族发布点）
+**Acceptance criteria:**
+
+- [ ] AC-1 十七笔本地提交父链精确匹配。
+- [ ] AC-2 首发根版本恰为 0.1.0。
+- [ ] AC-3 首版 Release 说明登记离线版本命令。
+- [ ] AC-4 已发布 body 含 midway version。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `bash "$checkdir/family.sh" chain`
+- [ ] VER-2 [local:macos] `python3 -c 'assert __import__("tomllib").load(open("Cargo.toml","rb"))["workspace"]["package"]["version"]=="0.1.0"'`
+- [ ] VER-3 [local:macos] `grep -Fq "midway version" "$NOTES_FILE"`
+- [ ] VER-4 [local:macos] `bash "$checkdir/release.sh" D`
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 无。随附 docs/development/ci-and-release.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** 无。
+**Docs and compatibility impact:** 本计划记录聚合证据，GitHub Release 说明覆盖 v0.1.0 兼容基线；逐项核对 docs/development/ci-and-release.md。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.0。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** S
+**Version increment:** N/A（首版 0.1.0）　**Release boundary:** family release point of REL-01　**C/D coverage from:** self
+**Granularity:** `type=release; axis=v0.1.0 基线发布验证; recovery=immutable-release; complete=yes; self-contained=yes; AC=4/12; VER=4/12; landing=0; prod-files=0; scope=S; platforms=linux,macos,windows; deps=FB-31,DEP-FB-02; writeset=序列化于 FB-31; release=family release point of REL-01; split-from=N/A; exception=N/A`
+
+### Task FB-05 状态/配置 Schema 与核心加载逻辑
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 版本化状态与配置模型只作用于本用户控制面，不迁移镜像、容器或 VM 数据。 拆出 FB-11。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-core/src/config/mod.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-04　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 空配置生成规范默认值。
+- [ ] AC-2 新状态包含 schema 版本。
+- [ ] AC-3 未知 schema 版本被拒绝。
+- [ ] AC-4 结构错误映射 MW-CFG-001。
+- [ ] AC-5 有效配置序列化后语义不变。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=defaults)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=state)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=future)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=malformed)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=roundtrip)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-core/src/config/mod.rs`、`crates/midway-core/src/state/mod.rs`、`crates/midway-core/src/lib.rs`。随附 docs/development/architecture.md、tests/INDEX.md、crates/midway-core/tests/schema_load.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-core/src/config`、`crates/midway-core/src/state`。
+**Docs and compatibility impact:** docs/development/architecture.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.1。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.1　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=状态/配置 Schema 与核心加载逻辑; recovery=immutable-release; complete=yes; self-contained=yes; AC=5/8; VER=5/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=FB-04; writeset=序列化于 FB-04; release=independent; split-from=N/A; exception=N/A`
+
+### Task FB-11 跨平台目录解析、安全权限与 TOML 解析
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 仅消费 FB-05 的 schema；使用临时 HOME/XDG/APPDATA。平台特有路径分别用具名平台测试。 自 FB-05 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-core/src/config/toml.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-05　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 显式配置路径优先。
+- [ ] AC-2 macOS 根目录按用户作用域解析。
+- [ ] AC-3 Linux 根目录遵循 XDG。
+- [ ] AC-4 Windows 用户配置根位于 APPDATA。
+- [ ] AC-5 不安全配置权限被拒绝。
+- [ ] AC-6 有效 TOML 可读取。
+- [ ] AC-7 坏 TOML 返回 MW-CFG-001。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=explicit)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=mac_path)'` (new)
+- [ ] VER-3 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=linux_path)'` (new)
+- [ ] VER-4 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=windows_path)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=unsafe)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=parse)'` (new)
+- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=invalid)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-core/src/config/toml.rs`、`crates/midway-core/src/config/mod.rs`、`crates/midway-core/src/paths/mod.rs`、`crates/midway-core/Cargo.toml`。随附 docs/development/architecture.md、docs/error-codes.md、tests/INDEX.md、crates/midway-core/tests/config_paths.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-core/src/config`、`crates/midway-core/src/paths`。
+**Docs and compatibility impact:** docs/development/architecture.md、docs/error-codes.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.2。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.2　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=跨平台目录解析、安全权限与 TOML 解析; recovery=immutable-release; complete=yes; self-contained=yes; AC=7/8; VER=7/8; landing=2; prod-files=4; scope=M; platforms=linux,macos,windows; deps=FB-05; writeset=序列化于 FB-05; release=independent; split-from=FB-05; exception=N/A`
+
+### Task FB-06 Unix UDS 本地 IPC 传输层
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos
+**Description:** 只交付 cfg(unix) 的传输，不引入 Windows 实现。按运行时原生可用性分别在 Linux/macOS 执行。 拆出 FB-16,FB-12。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Dependencies:** FB-11　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 macOS socket 权限为 0600。
+- [ ] AC-2 LOCAL_PEERCRED 同用户获准。
+- [ ] AC-3 异用户被拒绝。
+- [ ] AC-4 未知对端身份返回 MW-IPC-005。
+- [ ] AC-5 Linux socket 权限为 0600。
+- [ ] AC-6 SO_PEERCRED 同用户获准。
+- [ ] AC-7 超长 socket 路径返回 MW-CFG-002。
+- [ ] AC-8 创建 TCP listener 数为零。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_mode)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_same)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_other)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_unknown)'` (new)
+- [ ] VER-5 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=linux_mode)'` (new)
+- [ ] VER-6 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=linux_peer)'` (new)
+- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=long_path)'` (new)
+- [ ] VER-8 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=no_tcp)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `Cargo.toml`、`crates/midway-daemon/Cargo.toml`、`crates/midway-daemon/src/lib.rs`、`crates/midway-daemon/src/transport/mod.rs`、`crates/midway-daemon/src/transport/unix.rs`。随附 docs/development/ipc-protocol.md、tests/INDEX.md、crates/midway-daemon/tests/uds.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `Cargo.toml`、`crates/midway-daemon/src/transport`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.3。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.3　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=Unix UDS 本地 IPC 传输层; recovery=immutable-release; complete=yes; self-contained=yes; AC=8/8; VER=8/8; landing=2; prod-files=5; scope=M; platforms=linux,macos; deps=FB-11; writeset=序列化于 FB-11; release=independent; split-from=N/A; exception=N/A`
+
+### Task FB-16 Windows Named Pipe 传输与 DACL 校验
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** windows
+**Description:** 只注册 cfg(windows) 后端。创建时传入 SECURITY_ATTRIBUTES，从真实句柄用 GetSecurityInfo 核对 owner/DACL，再执行实际连接与拒绝测试。 自 FB-06 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-daemon/src/transport/mod.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-06　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 真实管道 owner SID 等于当前用户。
+- [ ] AC-2 生效 DACL 等于 owner-only 授权表。
+- [ ] AC-3 owner 实连成功。
+- [ ] AC-4 不同 SID 访问被拒。
+- [ ] AC-5 原生管道消息可往返。
+- [ ] AC-6 远程管道连接被拒绝。
+
+**Verification:**
+
+- [ ] VER-1 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=owner)'` (new)
+- [ ] VER-2 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=dacl)'` (new)
+- [ ] VER-3 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=connect)'` (new)
+- [ ] VER-4 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=other)'` (new)
+- [ ] VER-5 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=roundtrip)'` (new)
+- [ ] VER-6 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=local)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-daemon/src/transport/mod.rs`、`crates/midway-daemon/src/transport/windows.rs`、`crates/midway-daemon/Cargo.toml`。随附 docs/development/ipc-protocol.md、tests/INDEX.md、crates/midway-daemon/tests/named_pipe.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-daemon/src/transport`、`crates/midway-daemon/Cargo.toml`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.4。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.4　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=Windows Named Pipe 传输与 DACL 校验; recovery=immutable-release; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=2; prod-files=3; scope=M; platforms=windows; deps=FB-06; writeset=序列化于 FB-06; release=independent; split-from=FB-06; exception=N/A`
+
+### Task FB-24 IPC 信封编解码与边界
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** IPC 信封编解码与边界。自 FB-12 拆出。拆出 FB-36。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Dependencies:** FB-16　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 线协议信封的编解码结果与冻结的字节夹具一致。
+- [ ] AC-2 长度前缀超过 1 MiB（1_048_576 字节）时返回有类型的 IpcCodec 错误。
+- [ ] AC-3 超限前缀在分配载荷缓冲区前被拒绝（以载荷分配次数为零取证）。
+- [ ] AC-4 JSON 嵌套深度超过限制时返回有类型的 IpcCodec 错误。
+- [ ] AC-5 macOS 编解码往返测试退出 0。
+- [ ] AC-6 Linux 编解码往返测试退出 0。
+- [ ] AC-7 Windows 编解码往返测试退出 0。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=envelope)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=bound_reject)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=bound_prealloc)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=depth)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=mac_roundtrip)'` (new)
+- [ ] VER-6 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=linux_roundtrip)'` (new)
+- [ ] VER-7 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=windows_roundtrip)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `Cargo.toml`、`crates/midway-ipc/Cargo.toml`、`crates/midway-ipc/src/lib.rs`、`crates/midway-ipc/src/codec.rs`。随附 docs/development/ipc-protocol.md、tests/INDEX.md、crates/midway-ipc/tests/codec_envelope.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `Cargo.toml`、`crates/midway-ipc/src/codec.rs`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.5。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.5　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=IPC 信封编解码与边界; recovery=immutable-release; complete=yes; self-contained=yes; AC=7/8; VER=7/8; landing=2; prod-files=4; scope=M; platforms=linux,macos,windows; deps=FB-16; writeset=序列化于 FB-16; release=independent; split-from=FB-12; exception=N/A`
+
+### Task FB-36 IPC 畸形输入拒绝
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** IPC 畸形输入拒绝。自 FB-24 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Dependencies:** FB-24　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 Truncated frame returns typed `IpcCodec` error。
+- [ ] AC-2 Invalid UTF-8 returns typed `IpcCodec` error。
+- [ ] AC-3 Malformed JSON returns typed `IpcCodec` error。
+- [ ] AC-4 Unknown schema/version returns typed `IpcCodec` error。
+- [ ] AC-5 Trailing garbage bytes return typed `IpcCodec` error。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_malformed -E 'test(=truncated)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_malformed -E 'test(=invalid_utf8)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_malformed -E 'test(=invalid_json)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_malformed -E 'test(=unknown_schema)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_malformed -E 'test(=trailing_bytes)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-ipc/src/codec.rs`。随附 crates/midway-ipc/tests/codec_malformed.rs、docs/development/ipc-protocol.md、tests/INDEX.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-ipc/src/codec.rs`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.6。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.6　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=IPC 畸形输入拒绝; recovery=immutable-release; complete=yes; self-contained=yes; AC=5/8; VER=5/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-24; writeset=序列化于 FB-24; release=independent; split-from=FB-24; exception=N/A`
+
+### Task FB-12 Daemon 请求分派与版本协商
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Daemon 请求分派与版本协商。自 FB-06 拆出。拆出 FB-24、FB-32、FB-17。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-daemon/src/server.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-36　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 Hello 请求路由至 Hello 处理器。
+- [ ] AC-2 Status 请求返回就绪状态。
+- [ ] AC-3 兼容版本协商选中版本 1。
+- [ ] AC-4 不支持的版本返回 MW-IPC-001。
+- [ ] AC-5 不兼容响应报告支持区间 [1,1]。
+- [ ] AC-6 并发客户端响应返回各自请求方。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_dispatch -E 'test(=hello)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_dispatch -E 'test(=status)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_dispatch -E 'test(=negotiated)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_dispatch -E 'test(=unsupported)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_dispatch -E 'test(=range)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_dispatch -E 'test(=concurrent)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-daemon/src/server.rs`、`crates/midway-daemon/Cargo.toml`、`crates/midway-daemon/src/lib.rs`。随附 docs/development/ipc-protocol.md、docs/error-codes.md、tests/INDEX.md、crates/midway-daemon/tests/daemon_dispatch.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-daemon/src/server`、`crates/midway-daemon/Cargo.toml`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、docs/error-codes.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.7。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.7　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=Daemon 请求分派与版本协商; recovery=immutable-release; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=FB-36; writeset=序列化于 FB-36; release=independent; split-from=FB-06; exception=N/A`
+
+### Task FB-32 Daemon 事件广播与滞后通知
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** Daemon 事件广播与滞后通知。自 FB-12 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-daemon/src/lib.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-12　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 订阅注册成功。
+- [ ] AC-2 广播顺序与事件序号一致。
+- [ ] AC-3 事件环最多保留 256 项。
+- [ ] AC-4 订阅落后时收到 Lagged。
+- [ ] AC-5 退订后的发布操作在测试时限内完成。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_events -E 'test(=subscribe)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_events -E 'test(=ordered)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_events -E 'test(=capacity)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_events -E 'test(=lagged)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_events -E 'test(=unsubscribe)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-daemon/src/lib.rs`、`crates/midway-daemon/src/events.rs`。随附 docs/development/ipc-protocol.md、docs/error-codes.md、tests/INDEX.md、crates/midway-daemon/tests/daemon_events.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-daemon/src/lib.rs`、`crates/midway-daemon/src/events.rs`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、docs/error-codes.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.8。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.8　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=Daemon 事件广播与滞后通知; recovery=immutable-release; complete=yes; self-contained=yes; AC=5/8; VER=5/8; landing=2; prod-files=2; scope=M; platforms=linux,macos,windows; deps=FB-12; writeset=序列化于 FB-12; release=independent; split-from=FB-12; exception=N/A`
+
+### Task FB-17 Daemon PID/Socket 生命周期与陈旧恢复
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 在持有实例锁时同时比对 PID 与启动身份。Windows 对应句柄在结束时释放；禁止删除其他用户资源。 自 FB-12 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-daemon/src/lifecycle/mod.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-32　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 正常退出删除自有 PID 文件。
+- [ ] AC-2 Unix 正常退出释放 UDS。
+- [ ] AC-3 死实例的端点可接管。
+- [ ] AC-4 正在运行时二次启动返回 MW-IPC-005。
+- [ ] AC-5 冲突后原端点身份保持不变。
+- [ ] AC-6 PID 重用时拒绝误清理。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_lifecycle -E 'test(=pid)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_lifecycle -E 'test(=socket)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_lifecycle -E 'test(=stale)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_lifecycle -E 'test(=conflict)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_lifecycle -E 'test(=identity)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test daemon_lifecycle -E 'test(=reuse)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-daemon/src/lifecycle/mod.rs`、`crates/midway-daemon/src/server.rs`、`crates/midway-daemon/src/lib.rs`。随附 docs/development/ipc-protocol.md、tests/INDEX.md、crates/midway-daemon/tests/daemon_lifecycle.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-daemon/src/lifecycle`、`crates/midway-daemon/src/server`。
+**Docs and compatibility impact:** docs/development/ipc-protocol.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.9。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.9　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=Daemon PID/Socket 生命周期与陈旧恢复; recovery=immutable-release; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=FB-32; writeset=序列化于 FB-32; release=independent; split-from=FB-12; exception=N/A`
+
+### Task FB-14 midway daemon serve 子命令与接线
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 将 daemon 现有启动与回收机制接入实际二进制；退出码统一格式归 FB-20。 自 FB-07 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-cli/src/cmd/daemon.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-17　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 用户命令可建立隔离端点。
+- [ ] AC-2 外部客户端获得 Hello 响应。
+- [ ] AC-3 SIGTERM 后进程退出 0。
+- [ ] AC-4 坏配置返回配置错误。
+- [ ] AC-5 服务退出后用户端点释放。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_daemon_serve -E 'test(=ready)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_daemon_serve -E 'test(=hello)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_daemon_serve -E 'test(=term)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_daemon_serve -E 'test(=config)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_daemon_serve -E 'test(=cleanup)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-cli/src/cmd/daemon.rs`、`crates/midway-cli/src/cmd/mod.rs`、`crates/midway-cli/src/main.rs`、`crates/midway-cli/Cargo.toml`。随附 docs/commands/daemon.md、tests/INDEX.md、crates/midway-cli/tests/cli_daemon_serve.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-cli/src/cmd`、`crates/midway-cli/src/main.rs`。
+**Docs and compatibility impact:** docs/commands/daemon.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.10。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.10　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=midway daemon serve 子命令与接线; recovery=immutable-release; complete=yes; self-contained=yes; AC=5/8; VER=5/8; landing=2; prod-files=4; scope=M; platforms=linux,macos,windows; deps=FB-17; writeset=序列化于 FB-17; release=independent; split-from=FB-07; exception=N/A`
+
+### Task FB-07 midway daemon status 主路径
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 使用共享 IPC 客户端。三项成功判据分别取证；失败分类与渲染由 FB-20 交付。 拆出 FB-14,FB-20,FB-13。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-cli/src/cmd/status.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-14　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 就绪状态查询退出 0。
+- [ ] AC-2 成功 JSON 的 schema_version 为字符串 1。
+- [ ] AC-3 状态查询业务往返恰为一次。
+- [ ] AC-4 人读输出展示当前状态。
+- [ ] AC-5 人读输出展示 daemon PID。
+- [ ] AC-6 人读输出展示本地端点。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=exit)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=schema)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=rpc)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=human)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=pid)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=endpoint)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-cli/src/cmd/status.rs`、`crates/midway-cli/src/cmd/mod.rs`、`crates/midway-cli/src/main.rs`。随附 docs/commands/status.md、tests/INDEX.md、crates/midway-cli/tests/cli_status.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-cli/src/cmd`。
+**Docs and compatibility impact:** docs/commands/status.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.11。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.11　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=midway daemon status 主路径; recovery=immutable-release; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=1; prod-files=3; scope=M; platforms=linux,macos,windows; deps=FB-14; writeset=序列化于 FB-14; release=independent; split-from=N/A; exception=N/A`
+
+### Task FB-20 CLI 统一错误格式化与退出码映射
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 故障注入限制在测试 fixture。所有错误从共享 core 分类生成，禁止 CLI 私自重新注册。 自 FB-07 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-cli/src/output/error.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-07　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 daemon 不可达退出 20。
+- [ ] AC-2 不可达错误码为 MW-IPC-002。
+- [ ] AC-3 无效配置退出 10。
+- [ ] AC-4 配置错误码为 MW-CFG-001。
+- [ ] AC-5 内部故障退出 1。
+- [ ] AC-6 内部错误码为 MW-CORE-001。
+- [ ] AC-7 失败输出不含测试凭据。
+- [ ] AC-8 可重试错误提供恢复提示。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=offline_exit)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=offline_code)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=config_exit)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=config_code)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=fault_exit)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=fault_code)'` (new)
+- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=redact)'` (new)
+- [ ] VER-8 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_errors -E 'test(=hint)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-cli/src/output/error.rs`、`crates/midway-cli/src/output/mod.rs`、`crates/midway-cli/src/main.rs`。随附 docs/error-codes.md、docs/commands/status.md、tests/INDEX.md、crates/midway-cli/tests/cli_errors.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-cli/src/output`、`crates/midway-cli/src/main.rs`。
+**Docs and compatibility impact:** docs/error-codes.md、docs/commands/status.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.12。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.12　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=CLI 统一错误格式化与退出码映射; recovery=immutable-release; complete=yes; self-contained=yes; AC=8/8; VER=8/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=FB-07; writeset=序列化于 FB-07; release=independent; split-from=FB-07; exception=N/A`
+
+### Task FB-13 midway daemon events 事件流入口
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** CLI 逐条输出共享事件；退出及错误复用 FB-20 契约。 自 FB-07 拆出。拆出 FB-15。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-cli/src/cmd/events.rs`。开工时核对前置卡最终树。
+**Dependencies:** FB-20　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 --limit 3 输出三条记录。
+- [ ] AC-2 达到上限正常退出 0。
+- [ ] AC-3 --since 2 后首条事件序号大于 2。
+- [ ] AC-4 敏感字段显示 [REDACTED]。
+- [ ] AC-5 取消后活跃订阅数为零。
+- [ ] AC-6 离线错误复用 MW-IPC-002。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_events -E 'test(=limit)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_events -E 'test(=exit)'` (new)
+- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_events -E 'test(=since)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_events -E 'test(=human)'` (new)
+- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_events -E 'test(=cancel)'` (new)
+- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_events -E 'test(=offline)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `crates/midway-cli/src/cmd/events.rs`、`crates/midway-cli/src/cmd/mod.rs`、`crates/midway-cli/src/main.rs`。随附 docs/commands/events.md、tests/INDEX.md、crates/midway-cli/tests/cli_events.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `crates/midway-cli/src/cmd`。
+**Docs and compatibility impact:** docs/commands/events.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.13。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.13　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=midway daemon events 事件流入口; recovery=immutable-release; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=1; prod-files=3; scope=M; platforms=linux,macos,windows; deps=FB-20; writeset=序列化于 FB-20; release=independent; split-from=FB-07; exception=N/A`
+
+### Task FB-15 三端 60s 空闲 CPU/RSS 基准门
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 新增 idle-budget 三端 job。release 二进制取当前树，ready 后采样 60 秒，至少 30 个样本，超时至少 90 秒。 自 FB-13 拆出。拆出 FB-25。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-13　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 macOS 单核空闲 CPU 低于 0.5%。
+- [ ] AC-2 macOS 峰值 RSS 低于 32 MiB。
+- [ ] AC-3 Linux 单核空闲 CPU 低于 0.5%。
+- [ ] AC-4 Linux 峰值 RSS 低于 32 MiB。
+- [ ] AC-5 Windows 单核空闲 CPU 低于 0.5%。
+- [ ] AC-6 Windows 峰值 RSS 低于 32 MiB。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test idle_budget -E 'test(=macos_cpu)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test idle_budget -E 'test(=macos_rss)'` (new)
+- [ ] VER-3 [D:ci.yml/idle-budget/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway --test idle_budget -E 'test(=linux_cpu)'` (new)
+- [ ] VER-4 [D:ci.yml/idle-budget/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway --test idle_budget -E 'test(=linux_rss)'` (new)
+- [ ] VER-5 [D:ci.yml/idle-budget/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway --test idle_budget -E 'test(=windows_cpu)'` (new)
+- [ ] VER-6 [D:ci.yml/idle-budget/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway --test idle_budget -E 'test(=windows_rss)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md、tests/INDEX.md、crates/midway-cli/tests/idle_budget.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.14。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.14　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=三端 60s 空闲 CPU/RSS 基准门; recovery=immutable-release; complete=yes; self-contained=yes; AC=6/8; VER=6/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-13; writeset=序列化于 FB-13; release=independent; split-from=FB-13; exception=N/A`
+
+### Task FB-25 三端 Daemon 启动延迟基准与汇总门
+
+**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Description:** 用单调时钟测量。idle-summary 下载三端记录并验证平台集合。 自 FB-15 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Dependencies:** FB-15　**Full-suite trigger:** T-1（改变本卡工程契约）
+**Acceptance criteria:**
+
+- [ ] AC-1 Linux 记录启动至 ready 毫秒。
+- [ ] AC-2 macOS 记录启动至 ready 毫秒。
+- [ ] AC-3 Windows 记录启动至 ready 毫秒。
+- [ ] AC-4 缺任一平台记录汇总失败。
+
+**Verification:**
+
+- [ ] VER-1 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway --test startup_latency -E 'test(=linux_ready)'` (new)
+- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test startup_latency -E 'test(=macos_ready)'` (new)
+- [ ] VER-3 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway --test startup_latency -E 'test(=windows_ready)'` (new)
+- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test startup_latency -E 'test(=summary)'` (new)
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。本卡承担完整 C/D。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 `.github/workflows/ci.yml`。随附 docs/development/ci-and-release.md、tests/INDEX.md、crates/midway-cli/tests/startup_latency.rs；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** `.github/workflows/ci.yml`。
+**Docs and compatibility impact:** docs/development/ci-and-release.md、tests/INDEX.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** N/A。　**Release write set:** Cargo.toml、Cargo.lock、release artifact v0.1.15。
+**Rollback mode:** immutable-release　**Migration and rollback:** 参见逐版本降级表，保留不可变制品并以前滚版本修复。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** M
+**Version increment:** patch → v0.1.15　**Release boundary:** independent　**C/D coverage from:** self
+**Granularity:** `type=implementation; axis=三端 Daemon 启动延迟基准与汇总门; recovery=immutable-release; complete=yes; self-contained=yes; AC=4/8; VER=4/8; landing=1; prod-files=1; scope=M; platforms=linux,macos,windows; deps=FB-15; writeset=序列化于 FB-15; release=independent; split-from=FB-15; exception=N/A`
+
+### Task FB-08 用户与架构文档交付
+
+**Task type:** docs　**Lifecycle / Acceptance:** pending / -　**Platform set:** agnostic
+**Description:** 逐项保留对应断言的执行记录。 拆出 FB-26,FB-27。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent AGENTS.md`。开工时核对前置卡最终树。
+**Dependencies:** FB-25　**Full-suite trigger:** N/A（计划级全量另行执行）
+**Acceptance criteria:**
+
+- [ ] AC-1 supported 分级存在。
+- [ ] AC-2 partial 分级存在。
+- [ ] AC-3 unsupported 分级存在。
+- [ ] AC-4 intentionally-different 分级存在。
+- [ ] AC-5 linux 列值有效。
+- [ ] AC-6 macos 列值有效。
+- [ ] AC-7 windows 列值有效。
+- [ ] AC-8 全部依赖类型与清单图一致。
+- [ ] AC-9 midway --version 示例实跑。
+- [ ] AC-10 midway version --json 示例实跑。
+- [ ] AC-11 shell 围栏中的命令均为可执行的 midway 示例。
+- [ ] AC-12 围栏中无 # example-only 指令。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/docs_check.py" compose`（AC-1..7）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/docs_check.py" arch`（AC-8）
+- [ ] VER-3 [local:macos] `python3 "$checkdir/docs_check.py" readme`（AC-9..10）
+- [ ] VER-4 [local:macos] `python3 "$checkdir/docs_check.py" examples`（AC-11..12）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。仅纯记账尾提交适用终止链例外。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 无。随附 README.md、docs/development/architecture.md、COMPOSE_COMPATIBILITY.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** 无。
+**Docs and compatibility impact:** README.md、docs/development/architecture.md、COMPOSE_COMPATIBILITY.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** README.md、docs/development/architecture.md、COMPOSE_COMPATIBILITY.md。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** S
+**Version increment:** N/A（no-release）　**Release boundary:** no-release　**C/D coverage from:** self
+**Granularity:** `type=docs; axis=用户与架构文档交付; recovery=revert; complete=yes; self-contained=yes; AC=12/20; VER=4/20; landing=0; prod-files=0; scope=S; platforms=agnostic; deps=FB-25; writeset=序列化于 FB-25; release=no-release; split-from=N/A; exception=N/A`
+
+### Task FB-26 Agent 治理文档交付
+
+**Task type:** docs　**Lifecycle / Acceptance:** pending / -　**Platform set:** agnostic
+**Description:** 逐项保留对应断言的执行记录。 自 FB-08 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent AGENTS.md`。开工时核对前置卡最终树。
+**Dependencies:** FB-08　**Full-suite trigger:** N/A（计划级全量另行执行）
+**Acceptance criteria:**
+
+- [ ] AC-1 AGENTS.md 要求 nightly fmt。
+- [ ] AC-2 AGENTS.md 要求 clippy 拒绝 warning。
+- [ ] AC-3 AGENTS.md 要求 按 LOCAL_SHA 读取原始提交。
+- [ ] AC-4 AGENTS.md 要求 匹配签名头。
+- [ ] AC-5 AGENTS.md 要求 以 --no-walk --only-trailers 查询同一提交。
+- [ ] AC-6 AGENTS.md 要求 匹配 ^    Signed-off-by: 四空格。
+- [ ] AC-7 AGENTS.md 要求 加载 .env.test。
+- [ ] AC-8 AGENTS.md 要求 全量 nextest 两次重试。
+- [ ] AC-9 AGENTS.md 要求 逐文件精确暂存。
+- [ ] AC-10 CLAUDE.md 要求 nightly fmt。
+- [ ] AC-11 CLAUDE.md 要求 clippy 拒绝 warning。
+- [ ] AC-12 CLAUDE.md 要求 按 LOCAL_SHA 读取原始提交。
+- [ ] AC-13 CLAUDE.md 要求 匹配签名头。
+- [ ] AC-14 CLAUDE.md 要求 以 --no-walk --only-trailers 查询同一提交。
+- [ ] AC-15 CLAUDE.md 要求 匹配 ^    Signed-off-by: 四空格。
+- [ ] AC-16 CLAUDE.md 要求 加载 .env.test。
+- [ ] AC-17 CLAUDE.md 要求 全量 nextest 两次重试。
+- [ ] AC-18 CLAUDE.md 要求 逐文件精确暂存。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/docs_check.py" agents --file AGENTS.md`（AC-1..9）
+- [ ] VER-2 [local:macos] `python3 "$checkdir/docs_check.py" agents --file CLAUDE.md`（AC-10..18）
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。仅纯记账尾提交适用终止链例外。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 无。随附 AGENTS.md、CLAUDE.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** 无。
+**Docs and compatibility impact:** AGENTS.md、CLAUDE.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** AGENTS.md、CLAUDE.md。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** S
+**Version increment:** N/A（no-release）　**Release boundary:** no-release　**C/D coverage from:** self
+**Granularity:** `type=docs; axis=Agent 治理文档交付; recovery=revert; complete=yes; self-contained=yes; AC=18/20; VER=2/20; landing=0; prod-files=0; scope=S; platforms=agnostic; deps=FB-08; writeset=序列化于 FB-08; release=no-release; split-from=FB-08; exception=N/A`
+
+### Task FB-27 生产 Rust 静态安全审计门
+
+**Task type:** audit　**Lifecycle / Acceptance:** pending / -　**Platform set:** agnostic
+**Description:** 逐项保留对应断言的执行记录。 自 FB-08 拆出。
+**Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
+**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent AGENTS.md`。开工时核对前置卡最终树。
+**Dependencies:** FB-26　**Full-suite trigger:** N/A（计划级全量另行执行）
+**Acceptance criteria:**
+
+- [ ] AC-1 禁止 panic!。
+- [ ] AC-2 禁止 todo!。
+- [ ] AC-3 禁止 unimplemented!。
+- [ ] AC-4 禁止 unreachable!。
+- [ ] AC-5 禁止 跨行 unwrap。
+- [ ] AC-6 禁止 未登记 expect。
+- [ ] AC-7 按 Rust 项边界排除 cfg(test)。
+- [ ] AC-8 Rust 字面量中的文本免扫描。
+- [ ] AC-9 Rust 注释中的文本免扫描。
+
+**Verification:**
+
+- [ ] VER-1 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule panic`
+- [ ] VER-2 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule todo`
+- [ ] VER-3 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule unimplemented`
+- [ ] VER-4 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule unreachable`
+- [ ] VER-5 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule unwrap`
+- [ ] VER-6 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule expect`
+- [ ] VER-7 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule cfg`
+- [ ] VER-8 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule literal`
+- [ ] VER-9 [local:macos] `python3 "$checkdir/panic_guard.py" crates --rule comment`
+
+#### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
+
+依公共表执行适用门与 ER-06a 文档同步。仅纯记账尾提交适用终止链例外。 开工预检 version_surface_sync，发生 bump 时前后各复核一次。
+**Implementation write set:** 生产 无。随附 docs/development/plan/plan-20261210-foundation-bootstrap.md；另含治理记账。
+**Files likely touched:** 同写集。**行为落点:** 无。
+**Docs and compatibility impact:** docs/development/plan/plan-20261210-foundation-bootstrap.md。本期不增加 Compose 执行或 GUI。
+**Deliverables:** docs/development/plan/plan-20261210-foundation-bootstrap.md。　**Release write set:** N/A。
+**Rollback mode:** revert　**Migration and rollback:** 未推送子卡或文档可单独撤回。
+**Security and privacy:** GC-07/11/13。　**Performance budget:** 见 FB-15。　**Estimated scope:** S
+**Version increment:** N/A（no-release）　**Release boundary:** no-release　**C/D coverage from:** self
+**Granularity:** `type=audit; axis=生产 Rust 静态安全审计门; recovery=revert; complete=yes; self-contained=yes; AC=9/20; VER=9/20; landing=0; prod-files=0; scope=S; platforms=agnostic; deps=FB-26; writeset=序列化于 FB-26; release=no-release; split-from=FB-08; exception=N/A`
+
+## 公共 D 组验证矩阵
+
+发布者逐次按 `gh run list -R "$GH_REPO" --workflow ci.yml --commit "$REMOTE_SHA" --json databaseId,event,headBranch,headSha,conclusion` 选中 push/main；标签工作流同法按 release.yml、push、确切 tag 及解引用 SHA 筛选。再用 `gh run view "$run_id" -R "$GH_REPO" --json jobs` 逐 job 核对 success，禁止用缺失、cancelled、skipped 或旧 SHA 放行。PR 路径另记 pull_request 的 head SHA、merge 测试 SHA 与各 job；合入后的 main 和标签仍独立验收。
+CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG3 为 release.yml/release 三个原生 build/upload job；VERIFY3 为 release.yml/verify-release 的三个原生下载 job（needs: release）。后一组按各 OS 分别保存下载资产名、校验、架构、执行版本、help、tag、解引用 SHA、run/job ID 与 UTC。FB-15 增加 idle-budget，FB-25 增加 idle-summary。以下均为公共 D 门，不计入卡特有 AC/VER。
+| 卡 | workflow / event / ref | job | 期望 SHA | 资产 |
+| --- | --- | --- | --- | --- |
+| FB-01 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-09 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-02 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-03 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-33 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-18 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-21 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-34 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-10 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-35 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-28 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-22 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-29 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-19 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-30 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-23 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-31 | 家族本地提交 | 公共 A/B，记录本地签名 | 本地 SHA，经 FB-04 汇入发布树 | C/D 继承 FB-04 |
+| FB-04 | ci.yml push main；release.yml push v0.1.0 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.0) | v0.1.0 六份文件 |
+| FB-05 | ci.yml push main；release.yml push v0.1.1 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.1) | v0.1.1 六份文件 |
+| FB-11 | ci.yml push main；release.yml push v0.1.2 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.2) | v0.1.2 六份文件 |
+| FB-06 | ci.yml push main；release.yml push v0.1.3 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.3) | v0.1.3 六份文件 |
+| FB-16 | ci.yml push main；release.yml push v0.1.4 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.4) | v0.1.4 六份文件 |
+| FB-24 | ci.yml push main；release.yml push v0.1.5 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.5) | v0.1.5 六份文件 |
+| FB-36 | ci.yml push main；release.yml push v0.1.6 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.6) | v0.1.6 六份文件 |
+| FB-12 | ci.yml push main；release.yml push v0.1.7 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.7) | v0.1.7 六份文件 |
+| FB-32 | ci.yml push main；release.yml push v0.1.8 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.8) | v0.1.8 六份文件 |
+| FB-17 | ci.yml push main；release.yml push v0.1.9 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.9) | v0.1.9 六份文件 |
+| FB-14 | ci.yml push main；release.yml push v0.1.10 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.10) | v0.1.10 六份文件 |
+| FB-07 | ci.yml push main；release.yml push v0.1.11 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.11) | v0.1.11 六份文件 |
+| FB-20 | ci.yml push main；release.yml push v0.1.12 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.12) | v0.1.12 六份文件 |
+| FB-13 | ci.yml push main；release.yml push v0.1.13 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.13) | v0.1.13 六份文件 |
+| FB-15 | ci.yml push main；release.yml push v0.1.14 | CI4、TAG3、VERIFY3、idle-budget | C⑧ REMOTE_SHA = peel(v0.1.14) | v0.1.14 六份文件 |
+| FB-25 | ci.yml push main；release.yml push v0.1.15 | CI4、TAG3、VERIFY3、idle-budget、idle-summary | C⑧ REMOTE_SHA = peel(v0.1.15) | v0.1.15 六份文件 |
+| FB-08 | ci.yml push main | CI4、idle-budget、idle-summary | 文档提交 REMOTE_SHA | 无 |
+| FB-26 | ci.yml push main | CI4、idle-budget、idle-summary | 治理文档提交 REMOTE_SHA | 无 |
+| FB-27 | ci.yml push main | CI4、idle-budget、idle-summary | 审计提交 REMOTE_SHA | 无 |
+| 纯记账 | ci.yml push main | 同末版 CI | 记账 SHA | 例行同步补记 |
+| PR | ci.yml pull_request | 当期 CI jobs | 核对 head 与 merge 测试树 | 合入后再核对 main |
+
+每个版本 V 含前导 v。精确资产集合如下，摘要文件需与归档来自同一平台任务：
+| 目标 | 归档 | 校验文件 |
+|---|---|---|
+| Linux x86_64 | midway-{V}-x86_64-unknown-linux-gnu.tar.gz | midway-{V}-x86_64-unknown-linux-gnu.tar.gz.sha256 |
+| macOS arm64 | midway-{V}-aarch64-apple-darwin.tar.gz | midway-{V}-aarch64-apple-darwin.tar.gz.sha256 |
+| Windows x86_64 | midway-{V}-x86_64-pc-windows-msvc.zip | midway-{V}-x86_64-pc-windows-msvc.zip.sha256 |
+
+## 测试矩阵
+
+| 层级 | 具名命令或平台证据 | 归属 |
+|---|---|---|
+| 隔离/错误/版本 | paths_isolation、error_catalog、cli_version、version_surface_sync；按卡内 nextest 精确过滤 | FB-01/09/02 |
+| 工作流 | ci_guard、rel_guard、actionlint、有效 profile；发布后在原生 verify-release job 复核 | FB-03/33/18/21/34/10/35/28/22/29/19/30/23/31/04 |
+| 状态/配置 | schema_load、config_paths；三端按平台精确过滤 | FB-05/11 |
+| 安全/传输 | macOS 与 Linux 的 uds；Windows 的 named_pipe，含真实 GetSecurityInfo | FB-06/16 |
+| 协议/恢复 | codec_envelope、codec_malformed、daemon_dispatch、daemon_events、daemon_lifecycle；四字节 BE，超 1 MiB 为 MW-IPC-003，畸形帧 MW-IPC-004、深度超过 32 为 MW-IPC-006 | FB-24/36/12/32/17 |
+| CLI | cli_daemon_serve、cli_status、cli_errors、cli_events；指定用户入口按卡验收 | FB-14/07/20/13 |
+| 性能 | 当前树 release binary；三端 idle_budget 的 CPU、RSS 独立判定，idle-summary 核验三端启动延迟记录 | FB-15/25 |
+| 文档/守卫 | docs_check 各模式、panic_guard；live/gated 宿主运行时 N/A | FB-08/26/27 |
+## 追溯表
+
+| 卡 | 长期归属 | 实现落点 | 测试或交付 |
+| --- | --- | --- | --- |
+| FB-01 | MW-01 | Workspace 骨架与 Core 错误/Lint 基座 | paths_isolation |
+| FB-09 | MW-01 | 错误目录、脱敏类型与 Tracing 基座 | error_catalog |
+| FB-02 | MW-01 | CLI 骨架与 JSON 信封基础设施 | cli_version |
+| FB-03 | MW-01 | Nextest 配置与 CI 触发条件 | 工作流分段验证 |
+| FB-33 | MW-01 | CI Format 与 Clippy 步骤 | 工作流分段验证 |
+| FB-18 | MW-01 | CI 三端矩阵与 Bash 环境 | 工作流分段验证 |
+| FB-21 | MW-01 | CI Nextest 安装与版本校验 | 工作流分段验证 |
+| FB-34 | MW-01 | CI Nextest 执行与本地复演 | 工作流分段验证 |
+| FB-10 | MW-01 | Release 标签触发与作业上下文 | 工作流分段验证 |
+| FB-35 | MW-01 | Release 三端矩阵与目标环境 | 工作流分段验证 |
+| FB-28 | MW-01 | Release Nextest 固定校验、Parity 与构建 | 工作流分段验证 |
+| FB-22 | MW-01 | Release 精确路径打包、摘要与本地预演 | 工作流分段验证 |
+| FB-29 | MW-01 | Release 等待发布、资产上传与十步顺序门 | 工作流分段验证 |
+| FB-19 | MW-01 | verify-release 只读上下文与目标环境变量 | 工作流分段验证 |
+| FB-30 | MW-01 | verify-release 三端矩阵、下载与严格摘要核验 | 工作流分段验证 |
+| FB-23 | MW-01 | verify-release 归档成员核查、提取与原生架构检查 | 工作流分段验证 |
+| FB-31 | MW-01 | verify-release 版本/帮助校验、七步顺序与原生复演 | 工作流分段验证 |
+| FB-04 | MW-01 | v0.1.0 基线发布验证 | v0.1.0 Release |
+| FB-05 | MW-01 | 状态/配置 Schema 与核心加载逻辑 | schema_load |
+| FB-11 | MW-01 | 跨平台目录解析、安全权限与 TOML 解析 | config_paths |
+| FB-06 | MW-01 | Unix UDS 本地 IPC 传输层 | uds |
+| FB-16 | MW-01 | Windows Named Pipe 传输与 DACL 校验 | named_pipe |
+| FB-24 | MW-01 | IPC 信封编解码与边界 | codec_envelope |
+| FB-36 | MW-01 | IPC 畸形输入拒绝 | codec_malformed |
+| FB-12 | MW-01 | Daemon 请求分派与版本协商 | daemon_dispatch |
+| FB-32 | MW-01 | Daemon 事件广播与滞后通知 | daemon_events |
+| FB-17 | MW-01 | Daemon PID/Socket 生命周期与陈旧恢复 | daemon_lifecycle |
+| FB-14 | MW-01 | midway daemon serve 子命令与接线 | cli_daemon_serve |
+| FB-07 | MW-01 | midway daemon status 主路径 | cli_status |
+| FB-20 | MW-01 | CLI 统一错误格式化与退出码映射 | cli_errors |
+| FB-13 | MW-01 | midway daemon events 事件流入口 | cli_events |
+| FB-15 | MW-01 | 三端 60s 空闲 CPU/RSS 基准门 | idle_budget |
+| FB-25 | MW-01 | 三端 Daemon 启动延迟基准与汇总门 | startup_latency |
+| FB-08 | MW-01 | 用户与架构文档交付 | 三份文档 |
+| FB-26 | MW-01 | Agent 治理文档交付 | 治理文档 |
+| FB-27 | MW-01 | 生产 Rust 静态安全审计门 | 静态审计 |
+## 里程碑验收与回滚
+| 里程碑 | 门槛 |
+|---|---|
+| M0 | 固定 R7 审查对象，OpenCode 与 Hermes 均 PASS 后开工。 |
+| M1 | REL-01 十七个子卡本地交付，FB-04 经 C①–⑨、CI4、TAG3、VERIFY3，取得首版实际证据。 |
+| M2 | 十五个独立 patch 均通过公共 D，性能结果齐备，FB-08、26、27 实质交付、最终树全量及记账闭环。 |
+
+### 逐版本降级矩阵
+
+先停当前服务，验证目标制品摘要与版本，使用同版本 CLI 和 daemon，不覆盖不兼容用户数据。保留已发制品；首次公开发布前可逆序撤回子卡。
+| 当前版本 | 新增能力 | 降级后可用范围 |
+| --- | --- | --- |
+| v0.1.0 | v0.1.0 基线发布验证 | 无旧版，可卸载并保留配置 |
+| v0.1.1 | 状态/配置 Schema 与核心加载逻辑 | 回退 v0.1.0，仅使用该版已交付的接口 |
+| v0.1.2 | 跨平台目录解析、安全权限与 TOML 解析 | 回退 v0.1.1，仅使用该版已交付的接口 |
+| v0.1.3 | Unix UDS 本地 IPC 传输层 | 回退 v0.1.2，仅使用该版已交付的接口 |
+| v0.1.4 | Windows Named Pipe 传输与 DACL 校验 | 回退 v0.1.3，仅使用该版已交付的接口 |
+| v0.1.5 | IPC 信封编解码与边界 | 回退 v0.1.4，仅使用该版已交付的接口 |
+| v0.1.6 | IPC 畸形输入拒绝 | 回退 v0.1.5，仅使用该版已交付的接口 |
+| v0.1.7 | Daemon 请求分派与版本协商 | 回退 v0.1.6，仅使用该版已交付的接口 |
+| v0.1.8 | Daemon 事件广播与滞后通知 | 回退 v0.1.7，仅使用该版已交付的接口 |
+| v0.1.9 | Daemon PID/Socket 生命周期与陈旧恢复 | 回退 v0.1.8，仅使用该版已交付的接口 |
+| v0.1.10 | midway daemon serve 子命令与接线 | 回退 v0.1.9，仅使用该版已交付的接口 |
+| v0.1.11 | midway daemon status 主路径 | 回退 v0.1.10，仅使用该版已交付的接口 |
+| v0.1.12 | CLI 统一错误格式化与退出码映射 | 回退 v0.1.11，仅使用该版已交付的接口 |
+| v0.1.13 | midway daemon events 事件流入口 | 回退 v0.1.12，仅使用该版已交付的接口 |
+| v0.1.14 | 三端 60s 空闲 CPU/RSS 基准门 | 回退 v0.1.13，仅使用该版已交付的接口 |
+| v0.1.15 | 三端 Daemon 启动延迟基准与汇总门 | 回退 v0.1.14，仅使用该版已交付的接口 |
+### 故障恢复矩阵
+| 故障 | 恢复与验证 |
+|---|---|
+| 端点残留 | 比对所有者、PID 与进程启动身份，活实例拒绝接管；恢复后重跑 daemon_lifecycle。 |
+| 隔离环境缺失 | 退出并从样例创建私有环境，验证宿主状态未变。 |
+| 发布中断 | 按 C⑧ SHA、tag、Release 和摘要对账；只重试缺失的同源制品，冲突停止并前滚。 |
+
+## 风险登记
+| 风险 | 承接与控制 |
+|---|---|
+| 版本共同漂移 | FB-02 独立定值断言，FB-04 重查；后续每卡三次 parity。 |
+| CI 假绿 | FB-03/33/18/21/34/10/35/28/22/29/19/30/23/31 固定 runner、事件及版本，唯一发布者按公共 D 表逐 job 核验。 |
+| 资源/权限泄漏 | FB-06、16、17 测对端身份及残留，FB-13 测取消，FB-15 测空闲资源。 |
+
+## 性能与容量摘要
+单帧不超过 1 MiB、JSON 深度不超过 32；错误映射 O(1)，事件环容量 256。Status 单次业务往返。FB-15 在每端记录 release daemon 的 60 秒空闲 RSS 峰值与进程 CPU 时间增量，CPU 百分比 = 100 × CPU 秒数 / 实际墙钟秒数。阈值严格小于 32 MiB、0.5%；CI 资源噪声应记录，超标须复核修正并重跑，不以本机代替其他平台。
+
+## 兼容与文档收口
+| 项目 | 逐项核对 |
+|---|---|
+| 兼容矩阵、GUI | FB-08 发布分级骨架，GUI N/A。 |
+| CLI 用户文档、错误目录 | version 与 daemon serve/status/events 各自 zh-CN，错误注册与示例逐项对齐。 |
+| 开发文档、贡献入口 | IPC、CI/Release、架构与双入口指引由所属卡交付。 |
+| 测试索引、Cargo 注册 | 新目标登记平台、环境、作用；非自动发现目标显式注册。 |
+| 路线图、台账 | 首次切片合入登记进展；所有门齐备后更新长期能力及完成清单。 |
+
+## 独立评审记录 (Review log)
+| 轮次 | 评审者 | 对象 | 结论 | P0/P1 | P2 | 处置 |
+|---|---|---|---|---|---|---|
+| R1 | OpenCode | 日期计划 2a5f107fed1ecd49001891e3f4218be2a85701aa386f4c7f6a6209e278cc0ca6、台账、路线图 | FAIL | 0 / 12 项已修订 | 5 项已修订 | opencode-review-r1.md，2026-12-10 07:00:22 UTC |
+| R1 | Hermes | 同一日期计划 SHA、台账、路线图 | FAIL | 0 / 8 项已修订 | 4 项已修订 | hermes-review-r1.md，2026-12-10 07:00:22 UTC |
+| R2 | OpenCode | 原 13 卡计划 SHA-256 29d75d0d7676b4b0f02ca290bd83ac040aad96f5b9c07819ea57e208813519df、台账、路线图 | FAIL | 0 / 8 项已修订 | 3 项已修订 | opencode-review-r2.md，2026-12-10 07:16:03 UTC |
+| R2 | Hermes | 原 13 卡计划 SHA-256 29d75d0d7676b4b0f02ca290bd83ac040aad96f5b9c07819ea57e208813519df、台账、路线图 | FAIL | 0 / 4 项已修订 | 4 项已修订 | hermes-review-r2.md，2026-12-10 07:16:03 UTC |
+| R3 | OpenCode | 日期计划 d4255221df3572c7a0d4c1e848ed20299a877aa637dd3657bca9fd999315fd19、台账、路线图 | FAIL | 0 / 3 项整改 | 3 项整改 | opencode-review-r3.md |
+| R3 | Hermes | 日期计划 d4255221df3572c7a0d4c1e848ed20299a877aa637dd3657bca9fd999315fd19、台账、路线图 | FAIL | 0 / 1 项整改 | 2 项整改 | hermes-review-r3.md |
+| R4 | OpenCode | 2026-12-10 07:48 UTC | FAIL | 0 / 2 项整改 | 5 项整改 | opencode-review-r4.md |
+| R4 | Hermes | 2026-12-10 07:54 UTC | FAIL | 0 / 2 项整改 | 5 项整改 | hermes-review-r4.md |
+| R5 | OpenCode | 31 卡稿 | FAIL | 0 / 2 项整改 | 2 项整改 | opencode-review-r5.md |
+| R5 | Hermes | 31 卡稿 | FAIL | 0 / 0 项整改 | 2 项整改 | hermes-review-r5.md |
+| R6 | OpenCode | 36 卡稿 | FAIL | 0 / 3 | 0 | opencode-review-r6.md |
+| R6 | Hermes | 36 卡稿 | PASS | 0 / 0 | 0 | hermes-review-r6.md |
+| R7 | OpenCode | FB-03/24/34 修订稿（SHA-256 34947a0958bdf901904c7296c4961fbe9eb08d58fec73ed1adea4b5837842d53） | PASS | 0 / 0 | 0 | opencode-review-r7.md（368/368 实测），记账于 2026-12-11 06:51:31 UTC |
+| R7 | Hermes | FB-03/24/34 修订稿（SHA-256 34947a0958bdf901904c7296c4961fbe9eb08d58fec73ed1adea4b5837842d53） | PASS | 0 / 0 | 0 | hermes-review-r7.md（全量终端实测），记账于 2026-12-11 06:51:31 UTC |
+
+## 非目标与延后项
+| 编号 | 归属与重启条件 |
+|---|---|
+| DEFER-FB-01 | MW-02；MW-01 与 SB-01 满足后启动镜像内容存储。 |
+| DEFER-FB-02 | MW-03；承接 DEP-FB-04，评估 rk8s-runtime-api。 |
+| DEFER-FB-03 | MW-04..06；后续分别验证 Linux、macOS microVM、Windows WSL2/WSLC 后端。 |
+| DEFER-FB-04 | DC-01..03；本期仅 FB-08 建兼容骨架。 |
+| DEFER-FB-05 | UI-01..05 可先登记候选，UI-01 实施须 MW-01 与 MW-03 同时满足并承接 DEP-FB-04。 |
+
+## 完成判据
+1. FB-08、26 依次交付用户及治理文档；FB-27 实质提交交付审计结果。发布者等其 REMOTE_SHA 上真实 CI4、idle-summary 与 idle-budget 三端完成，期间 remote-pending。
+2. 在该最终内容树重建隔离环境，发布者执行 fmt、clippy 与 `source .env.test && cargo nextest run --all --no-fail-fast --retries 2`，记录运行、跳过与失败数，并复核同树三端 main CI。任何失败前滚修复，重新评审并在新最终树重跑全部门。
+3. 第二笔纯记账提交在证据成立后更新本计划（FB-27 done / complete）、plan-status.md 第七节与 plan-long.md（MW-01 已实现）。两笔提交均须精确暂存及签名；仅此记账提交自身的 CI 结果在下一次例行同步补记，最迟下一工作日执行模板约定。无其他提交可借用该例外。
+
+## 实施证据汇总
+| 时点 | 待执行时记录 | 当前状态 |
+|---|---|---|
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | pending |
+| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
+| M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |

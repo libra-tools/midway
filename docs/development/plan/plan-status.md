@@ -1,8 +1,10 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-10 06:14:41 UTC`
+> **最后快照：** `2026-12-11 06:52:52 UTC`
 >
-> **仓库基线：** `midway` `origin/main` `7be08f94470380f9482fe04e9ee8082ea851ebb997e58902b5ee5bc7d54f7868`（`Initial commit`）。仓库处于初始化阶段，尚无 `Cargo.toml`、`src/` 或发布版本。
+> **执行摘要：** `MW-01` 已登记 36 张任务卡（`FB-01..FB-36`），全部待开工，已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+>
+> **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
 > **治理与路线图基线：** 模板 [`plan-template.md`](plan-template.md) `v1.0`（`2026-12-10 06:14:41 UTC` 由维护者 Eli Ma 批准生效；改编自 Libra `plan-template.md` `v2.16`），长期路线图见 [`plan-long.md`](plan-long.md)。
 >
@@ -12,7 +14,7 @@
 
 1. 推进或完成任务卡时，在同一变更中同步更新「一、计划一览」对应行、展开小节与 UTC 时间。`Lifecycle` 的正常路径为 `pending` → `in-progress` → `done`。遇到阻塞并恢复时，按 `in-progress` → `blocked` → `in-progress` 更新，禁止从 `blocked` 直接进入 `done`。同步记录 `Acceptance`（空 / `locally-accepted` / `remote-pending` / `complete`），仅当 `Acceptance=complete` 时才可进入 `done`。
 2. 计划收口、按 `G-09` 拆卡、合并发布（`REL-*`）、新增或关闭 `DEFER-*` / `DEP-*` 时，同步更新「五、延后决策或实施项」与「六、跨计划依赖」。
-3. 新建日期计划（`plan-YYYYMMDD[-<words>].md`）或 Issue 计划（`issues/<number>[-<words>].md`）时，须在「一、计划一览」按下列五种状态登记一行，在「二」或「三」展开，并更新 [`plan-long.md`](plan-long.md) 的「日期与 Issue 计划索引」。
+3. 新建日期计划（以 `plan-` 加八位日期命名）或 Issue 计划（在 `issues/` 下以编号命名）时，两类文件均可追加以连字符分隔的描述词，扩展名均为 `.md`。登记时，须在「一、计划一览」按下列五种状态登记一行，在「二」或「三」展开，并更新 [`plan-long.md`](plan-long.md) 的「日期与 Issue 计划索引」。
 4. 「一、计划一览」是跨计划的权威视图，其余小节按需展开。发现冲突时，交叉核对任务卡自身的 `Lifecycle / Acceptance` 与 [`plan-long.md`](plan-long.md)，据此修正总表。
 5. 所有快照时间、状态变更与修订行均使用 `YYYY-MM-DD HH:MM:SS UTC`（24 小时制，精确到秒）。每次同步时更新文首的快照时间。
 6. 证据只写入对应计划文件，不新建证据目录或文件。对于终止链末端仅作记账的纯文档提交，按 [`plan-template.md`](plan-template.md) 协议，在本文件下一次例行同步时补记 D 组远端结果。
@@ -23,48 +25,99 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 未启动 | `FB-01..FB-36` 全部 `pending`，已完成 0/36。OpenCode 与 Hermes 的 R7 双审均已通过，`FB-01` 可开工，`REL-01` 首发 `v0.1.0`，后续独立发布至 `v0.1.15`，末三张卡不发版。 |
 
-当前日期计划 0 份，Issue 计划 0 份。基础治理文件 [`plan-template.md`](plan-template.md)、[`plan-status.md`](plan-status.md) 与 [`plan-long.md`](plan-long.md) 于 `2026-12-10 03:42:15 UTC` 建立，[`plan-template.md`](plan-template.md) `v1.0` 已于 `2026-12-10 06:14:41 UTC` 获批生效，等待首份日期计划。
+当前日期计划 1 份（未启动 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-本节列出待开工计划、入口卡及各卡的启动条件。当前无待开工计划或任务卡。
+[工程基座计划](plan-20261210-foundation-bootstrap.md)归属 `MW-01`，36 张卡的 `Lifecycle / Acceptance` 均为 `pending / -`。计划沿用 `ADR-FB-01`（工作区）、`ADR-FB-02`（版本来源与冷启动）、`ADR-FB-03`（IPC 与隔离）、`ADR-FB-04`（CLI 契约与文档）、`ADR-FB-05`（三平台流水线）。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-本节列出执行中的计划、当前任务卡的 `Lifecycle / Acceptance` 及阻塞原因。当前无实施中的计划或任务卡。
+当前实施中计划 0 份，执行中任务卡 0 张，已完成任务卡 0 张。
 
 ## 四、当前执行指针（next action）
 
-1. 维护者审阅并确认 [`plan-long.md`](plan-long.md) 中 Midway 的能力边界与 `rk8s` 复用策略。
-2. 起草首份日期计划，建议优先安排工程基座及两项技术选型验证（spike）。
+OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0 P0、0 P1、0 P2），OpenCode 为 `FAIL`（0 P0、3 P1、0 P2）。已按 R6 发现完成 `FB-03` 的 Nextest 重试与 checkout 核验、`FB-24` 的超限拒绝与分配时点核验、`FB-34` 的精确五步门补正，36 张卡不变。R7 中 OpenCode `VERDICT: PASS`（0 P0、0 P1、0 P2，368/368 实测），Hermes `VERDICT: PASS`（0 P0、0 P1、0 P2，全量终端 shell 实测）。计划级 review 门已通过，`FB-01` 可开工。
 
-   - **`MW-01`（工程基座）** 初始化 Rust Workspace，搭建 CLI、Daemon 与本地 IPC 骨架，建立 `MW-*` 错误码体系、测试与 CI 基线。
-   - **`MW-03`（运行时契约扩展）** 对照 `rk8s-runtime-api` 评估缺口，冻结容器挂载、端口映射、网络、日志流、统计、健康检查与状态观测、交互式 PTY（连接与窗口缩放）契约。
-   - **`UI-01`（GUI 技术栈选型 Spike）** 比较 GPUI（参考 `libra-gui`）、Tauri 与 Iced 在 Linux、macOS、Windows 上的打包、PTY 终端交互与日志流渲染能力，将验证结果和选型理由记入 `ADR-*`。
+**Phase 0（18 张卡）** 中，`REL-01` 的十七张本地子卡各自完成本地 A/B、fmt、clippy 和 `ER-05` 独立评审，完成签名及 DCO 本地提交并登记 SHA 后解锁后继卡。子卡的 C/D 由唯一发布点 `FB-04` 汇总，集中推送并首发 `v0.1.0`。
+
+**Phase 1（18 张卡）** 待 `FB-04` 的 C/D 通过后启动。十五张实现卡各自完成 C/D，逐卡发布 `v0.1.1` 至 `v0.1.15`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
+
+| 任务卡 | 状态 | 类型 | 直接前置卡 | 发布版本 | 交付内容 | 拆分与收口 |
+|---|---|---|---|---|---|---|
+| `FB-01` | `pending` | `implementation` | — | `v0.1.0` | Workspace 骨架与 Core 错误/Lint 基座 | 拆出 `FB-09` |
+| `FB-09` | `pending` | `implementation` | `FB-01` | `v0.1.0` | 错误目录、脱敏类型与 Tracing 基座 | 自 `FB-01` 拆出 |
+| `FB-02` | `pending` | `implementation` | `FB-09` | `v0.1.0` | CLI 骨架与 JSON 信封基础设施 | — |
+| `FB-03` | `pending` | `implementation` | `FB-02` | `v0.1.0` | Nextest 配置与 CI 触发条件 | 拆出 `FB-33`、`FB-18`、`FB-10` |
+| `FB-33` | `pending` | `implementation` | `FB-03` | `v0.1.0` | CI Format 与 Clippy 步骤 | 自 `FB-03` 拆出 |
+| `FB-18` | `pending` | `implementation` | `FB-33` | `v0.1.0` | CI 三端矩阵与 Bash 环境 | 自 `FB-03` 拆出、拆出 `FB-21` |
+| `FB-21` | `pending` | `implementation` | `FB-18` | `v0.1.0` | CI Nextest 安装与版本校验 | 自 `FB-18` 拆出、拆出 `FB-34` |
+| `FB-34` | `pending` | `implementation` | `FB-21` | `v0.1.0` | CI Nextest 执行与本地复演 | 自 `FB-21` 拆出 |
+| `FB-10` | `pending` | `implementation` | `FB-34` | `v0.1.0` | Release 标签触发与作业上下文 | 自 `FB-03` 拆出、拆出 `FB-35`、`FB-28`、`FB-22`、`FB-19` |
+| `FB-35` | `pending` | `implementation` | `FB-10` | `v0.1.0` | Release 三端矩阵与目标环境 | 自 `FB-10` 拆出 |
+| `FB-28` | `pending` | `implementation` | `FB-35` | `v0.1.0` | Release Nextest 固定校验、Parity 与构建 | 自 `FB-10` 拆出 |
+| `FB-22` | `pending` | `implementation` | `FB-28` | `v0.1.0` | Release 精确路径打包、摘要与本地预演 | 自 `FB-10` 拆出、拆出 `FB-29` |
+| `FB-29` | `pending` | `implementation` | `FB-22` | `v0.1.0` | Release 等待发布、资产上传与十步顺序门 | 自 `FB-22` 拆出 |
+| `FB-19` | `pending` | `implementation` | `FB-29` | `v0.1.0` | `verify-release` 只读上下文与目标环境变量 | 自 `FB-10` 拆出、拆出 `FB-30`、`FB-23` |
+| `FB-30` | `pending` | `implementation` | `FB-19` | `v0.1.0` | `verify-release` 三端矩阵、下载与严格摘要核验 | 自 `FB-19` 拆出 |
+| `FB-23` | `pending` | `implementation` | `FB-30` | `v0.1.0` | `verify-release` 归档成员核查、提取与原生架构检查 | 自 `FB-19` 拆出、拆出 `FB-31` |
+| `FB-31` | `pending` | `implementation` | `FB-23` | `v0.1.0` | `verify-release` 版本/帮助校验、七步顺序与原生复演 | 自 `FB-23` 拆出 |
+| `FB-04` | `pending` | `release` | `FB-31` | `v0.1.0` | v0.1.0 基线发布验证 | `REL-01` 唯一发布点 |
+| `FB-05` | `pending` | `implementation` | `FB-04` | `v0.1.1` | 状态/配置 Schema 与核心加载逻辑 | 拆出 `FB-11` |
+| `FB-11` | `pending` | `implementation` | `FB-05` | `v0.1.2` | 跨平台目录解析、安全权限与 TOML 解析 | 自 `FB-05` 拆出 |
+| `FB-06` | `pending` | `implementation` | `FB-11` | `v0.1.3` | Unix UDS 本地 IPC 传输层 | 拆出 `FB-16`、`FB-12` |
+| `FB-16` | `pending` | `implementation` | `FB-06` | `v0.1.4` | Windows Named Pipe 传输与 DACL 校验 | 自 `FB-06` 拆出 |
+| `FB-24` | `pending` | `implementation` | `FB-16` | `v0.1.5` | IPC 信封编解码与边界 | 自 `FB-12` 拆出、拆出 `FB-36` |
+| `FB-36` | `pending` | `implementation` | `FB-24` | `v0.1.6` | IPC 畸形输入拒绝 | 自 `FB-24` 拆出 |
+| `FB-12` | `pending` | `implementation` | `FB-36` | `v0.1.7` | Daemon 请求分派与版本协商 | 自 `FB-06` 拆出、拆出 `FB-24`、`FB-32`、`FB-17` |
+| `FB-32` | `pending` | `implementation` | `FB-12` | `v0.1.8` | Daemon 事件广播与滞后通知（事件环上限 256 项） | 自 `FB-12` 拆出 |
+| `FB-17` | `pending` | `implementation` | `FB-32` | `v0.1.9` | Daemon PID/Socket 生命周期与陈旧恢复 | 自 `FB-12` 拆出 |
+| `FB-14` | `pending` | `implementation` | `FB-17` | `v0.1.10` | `midway daemon serve` 子命令与接线 | 自 `FB-07` 拆出 |
+| `FB-07` | `pending` | `implementation` | `FB-14` | `v0.1.11` | `midway daemon status` 主路径 | 拆出 `FB-14`、`FB-20`、`FB-13` |
+| `FB-20` | `pending` | `implementation` | `FB-07` | `v0.1.12` | CLI 统一错误格式化与退出码映射（20/10/1） | 自 `FB-07` 拆出 |
+| `FB-13` | `pending` | `implementation` | `FB-20` | `v0.1.13` | `midway daemon events` 事件流入口 | 自 `FB-07` 拆出、拆出 `FB-15` |
+| `FB-15` | `pending` | `implementation` | `FB-13` | `v0.1.14` | 三端 60s 空闲 CPU/RSS 基准门 | 自 `FB-13` 拆出、拆出 `FB-25` |
+| `FB-25` | `pending` | `implementation` | `FB-15` | `v0.1.15` | 三端 Daemon 启动延迟基准与汇总门 | 自 `FB-15` 拆出 |
+| `FB-08` | `pending` | `docs` | `FB-25` | `no-release` | 用户与架构文档交付（README、架构图、兼容性矩阵） | 拆出 `FB-26`、`FB-27` |
+| `FB-26` | `pending` | `docs` | `FB-08` | `no-release` | Agent 治理文档交付（AGENTS.md 与 CLAUDE.md） | 自 `FB-08` 拆出 |
+| `FB-27` | `pending` | `audit` | `FB-26` | `no-release` | 生产 Rust 静态安全审计门（panic_guard） | 自 `FB-08` 拆出 |
+
+`FB-08`、`FB-26`、`FB-27` 的各自交付提交均须取得适用的 `main` CI 结果。在最终树完成计划级全量验收后，记录 `DEP-FB-04` 移交情况并以纯记账提交收口。该记账提交自身的 D 组结果按模板约定在下一次例行同步补记。
+
+下游候选 `MW-03` 通过 `DEP-FB-04` 承接工程基座，对照 `rk8s-runtime-api` 评估挂载、端口映射、网络、日志流、统计、健康检查与状态观测、交互式 PTY 契约。`UI-01` 可先按 `DEP-FB-04` 规划 GPUI、Tauri 与 Iced 选型 ADR，待 `MW-01` 与 `MW-03` 均完成并确认可订阅事件流能力后启动实施。
 
 ## 四·零、零依赖可立即启动的任务卡（入度为零）
 
 | 计划 | 入口卡 | 卡要做什么（简述） | 内部前置 | 计划级 review 门 | 外部/跨计划门控 | 可立即开工 |
 |---|---|---|---|---|---|---|
-
-当前尚无日期计划任务卡。首份计划建卡后，将无内部前置的入口卡列入本表。计划级评审通过且外部与跨计划依赖均满足时，方可标记为可立即开工。
+| [`plan-20261210-foundation-bootstrap.md`](plan-20261210-foundation-bootstrap.md) | `FB-01` | Workspace 骨架与 Core 错误/Lint 基座 | 无（DAG 起点） | R1–R5 双审均为 `FAIL`；R6 Hermes `PASS`，OpenCode `FAIL`（3 P1，已补正）。R7 双审 `PASS`：OpenCode 0 P0 / 0 P1 / 0 P2（368/368 实测），Hermes 0 P0 / 0 P1 / 0 P2（全量终端 shell 实测）。计划级 review 门 = PASS | `DEP-FB-01`（`plan-template.md v1.0` 已满足） | 是（FB-01 可开工） |
 
 ## 五、延后决策或实施项（DEFER-* 汇总）
 
 | ID | 延后内容 | 原因 | 重启条件 | 承接位置 |
 |---|---|---|---|---|
+| `DEFER-FB-01` | `MW-02` OCI 镜像拉取与内容寻址存储（延至后续日期计划，前置依赖 `MW-01`、`SB-01`）。 | 镜像引擎依赖工程基座与安全解析基线。 | `MW-01`、`SB-01` 满足后，由后续日期计划承接。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
+| `DEFER-FB-02` | `MW-03` 跨平台运行时契约扩展与适配器 trait（延至后续日期计划，参照 `rk8s-runtime-api` 评估）。 | 本期交付本地控制面，运行时适配器契约须单独评估。 | 后续计划承接 `DEP-FB-04` 并启动契约评估。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
+| `DEFER-FB-03` | `MW-04` / `MW-05` / `MW-06`（Linux 原生、macOS microVM (libkrun / Virtualization.framework)、Windows WSL2/WSLC 运行时）。 | 各平台后端由专项目标承接。 | 相应平台的后续计划启动时评估。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
+| `DEFER-FB-04` | `DC-01..03`（Docker Compose Spec 解析、拓扑编排与完整兼容性验证，仅在本计划由 `FB-08` 建 `COMPOSE_COMPATIBILITY.md` 骨架）。 | 本期只建立兼容性记录格式。 | 后续 Compose 计划承接解析、编排及兼容验证。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
+| `DEFER-FB-05` | `UI-01..UI-05`（GUI 框架 GPUI/Tauri/Iced 选型 ADR 与桌面视图）。 | GUI 选型与桌面视图由后续计划承接。 | 计划长期能力依赖：需前置完成 MW-01 工程基座与 MW-03 运行时契约扩展（至少确认可订阅事件流能力）；ADR 选型可先按 DEP-FB-04 规划，实施启动须同时满足 MW-01 与 MW-03。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
 
-仓库初始化时，生效中的 `DEFER-*` 共 0 项。
+当前生效中的 `DEFER-*` 共 5 项。
 
 ## 六、跨计划依赖（DEP-* 现行生效项）
 
+依赖的责任方、证据与失败处理以[日期计划的依赖登记表](plan-20261210-foundation-bootstrap.md#依赖登记表)为准。
+
 | DEP-ID | 方向 | 所属计划 / 类型 | 对象与判据 | 现状 |
 |---|---|---|---|---|
+| `DEP-FB-01` | `incoming` | 工程基座 / 治理 | `FB-01` 使用维护者 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的[模板 v1.0](plan-template.md)。 | 模板基线已满足，R7 计划级双审已通过。 |
+| `DEP-FB-02` | `incoming` | 工程基座 / CI 与发布 | 15 张消费卡依次为 `FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10`、`FB-35`、`FB-28`、`FB-22`、`FB-29`、`FB-19`、`FB-30`、`FB-23`、`FB-31`、`FB-04`。各卡开工前须核验 `libra-tools/midway` 的三端 runner 可用性、仓库权限、标签规则及工作流写权限，并记录证据；核验范围按卡的实际用途确定。仅同一身份、仓库、权限策略及可用 runner 的当次证据可以继承；沿用上游核验证据时须注明来源，并在当前开工前确认仍然有效，任何条件变化均须重新核验，不能以一次旧核验覆盖后续全部卡。 | 待核验。按 `ER-10` 限次限时重试（最多 5 次、30 分钟），仍未满足则阻塞受影响卡并交维护者处理。 |
+| `DEP-FB-03` | `incoming` | 工程基座 / 上游参考 | 已于 `2026-12-10` 核对 [rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926](https://github.com/rk8s-dev/rk8s/commit/c862eea340b63aef22435614793cc668aa77b926)。 | `reference-only` 上游基线参照，`MW-01` 不引入 `rk8s` 代码依赖，不阻塞卡内流转。 |
+| `DEP-FB-04` | `outgoing` | 工程基座 / 下游交接 | M2 后向 `MW-02`、`MW-03`、`DC-01`、`UI-01`、`SB-01..03` 移交冻结的 workspace、错误码、IPC v1、daemon、CLI JSON 与 `.env.test.example` 隔离契约。接收方负责认领。 | 移交项不阻塞 `FB-01` 入口启动。待全部卡落地后交付并记录移交闭环。若下游尚未建计划或尚未接手，保留交付证据，在[路线图](plan-long.md)及本表登记待认领，由后续计划接续。 |
 
-当前生效的阻塞性 `DEP-*` 共 0 项。
-
-**上游复用预登记（仅供立项参考）**　Midway 拟基于 `rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926` 复用 `rk8s-oci` 的 OCI 镜像原语，以 `rk8s-runtime-api` 为运行时契约扩展的起点，并参考 `rkforge` 的 Compose 原型与 sandbox 生命周期设计。实施开始前，须在首份日期计划中将预登记转为具体条目，用 `DEP-*` 记录所需上游能力与满足判据，用 `ADR-*` 记录复用边界和适配决策。
+当前生效中的 `DEP-*` 共 4 项（其中 upstream 复用预登记已收编为 `DEP-FB-03`）。
 
 ## 七、完成计划清单（已收口）
 
