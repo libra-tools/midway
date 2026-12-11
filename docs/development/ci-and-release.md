@@ -18,6 +18,18 @@ Midway 将持续集成（CI）、隔离的测试执行和发布前验证组织�
 
 这些步骤均不使用条件跳过或忽略失败；任一步骤失败都会使 `fmt-clippy` 作业失败，从而阻止不符合质量要求的变更通过 CI。
 
+## 三端测试矩阵
+
+工作流中的 `test` 作业通过矩阵在三个 GitHub Actions 运行环境执行：
+
+- `ubuntu-latest`：Linux 环境；
+- `macos-latest`：macOS 环境；
+- `windows-latest`：Windows 环境。
+
+矩阵设置 `fail-fast: false`，因此某个平台失败后，其余平台仍会继续运行，便于一次性收集完整的三端结果，而不会因首个失败提前取消其他平台。`test` 作业通过 `actions/checkout@v4` 获取代码，并使用 `dtolnay/rust-toolchain@stable` 配置 stable Rust 工具链。
+
+作业的 `defaults.run.shell` 统一设置为 `bash`，使后续所有 `run` 步骤在 Linux、macOS 和 Windows 上使用一致的 Bash 环境，降低跨平台脚本行为差异。
+
 ## 固定 cargo-nextest 版本
 
 测试运行器固定为 **`cargo-nextest 0.9.143`**（ER-14）。开发环境与 CI 应使用这一版本，避免运行器升级导致测试分组、重试行为或输出格式发生非预期变化。固定版本也是发布前验证可复现的基础。

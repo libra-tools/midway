@@ -1002,7 +1002,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** CI Format 与 Clippy 步骤。自 FB-03 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 15:28:17 UTC（基于 `SHA03=37efb834...`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` 权限/runner/workflow 无变更，本卡仅增 `contents: read` 的 `ubuntu-latest` 格式与 Clippy 步骤）；`baseline.sh absent .config/nextest.toml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 实施 `.github/workflows/ci.yml`（`fmt-clippy` 精确四步 `checkout`、`toolchain`、`fmt`、`clippy` 与只读权限）与 `docs/development/ci-and-release.md`（zh-CN），`midway-verifier` 独立复验 `ci_guard.py style`（AC-1..4 PASS）、`ci_guard.py events`（PASS）、`actionlint`（exit 0）、`workflow_common.py`（exit 0）、`cargo +nightly fmt --all --check`（exit 0）、`cargo clippy --all-targets --all-features -- -D warnings`（exit 0）、`version_surface_sync`（4/4 PASS）；`Cargo.lock` 留待 FB-04。2026-12-11 15:34:26 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA33`（不推送）。
+**Current evidence:** 2026-12-11 15:28:17 UTC（基于 `SHA03=37efb834...`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` 权限/runner/workflow 无变更，本卡仅增 `contents: read` 的 `ubuntu-latest` 格式与 Clippy 步骤）；`baseline.sh absent .config/nextest.toml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 实施 `.github/workflows/ci.yml`（`fmt-clippy` 精确四步 `checkout`、`toolchain`、`fmt`、`clippy` 与只读权限）与 `docs/development/ci-and-release.md`（zh-CN），`midway-verifier` 独立复验 `ci_guard.py style`（AC-1..4 PASS）、`ci_guard.py events`（PASS）、`actionlint`（exit 0）、`workflow_common.py`（exit 0）、`cargo +nightly fmt --all --check`（exit 0）、`cargo clippy --all-targets --all-features -- -D warnings`（exit 0）、`version_surface_sync`（4/4 PASS）；`Cargo.lock` 留待 FB-04。2026-12-11 15:35:05 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA33=1272db39bea680a5484bc18df5d91a801c0a6214d8d5208c1b13b10ae67dbdad`（parent=`SHA03`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-03,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -1029,26 +1029,26 @@ else:raise ValueError(mode)
 
 ### Task FB-18 CI 三端矩阵与 Bash 环境
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** CI 三端矩阵与 Bash 环境。自 FB-03 拆出。拆出 FB-21。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/ci.yml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 15:40:16 UTC（基于 `SHA33=1272db39bea680a5484bc18df5d91a801c0a6214d8d5208c1b13b10ae67dbdad`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、公有仓 `libra-tools/midway` 标准 GitHub 托管三端 runner `ubuntu-latest`/`macos-latest`/`windows-latest`）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 追加 `jobs.test` 三端矩阵、`fail-fast: false`、`defaults.run.shell: bash`、`checkout` 与 `dtolnay/rust-toolchain@stable` 并同步更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py matrix`（AC-1..6 PASS）、`ci_guard.py shell`（AC-7..8 PASS）、`ci_guard.py style/events` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:42:39 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA18`（不推送）。
 **Dependencies:** FB-33,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 `test.runs-on == '${{ matrix.os }}'`。
-- [ ] AC-2 `matrix.os` contains `'ubuntu-latest'`。
-- [ ] AC-3 `matrix.os` contains `'macos-latest'`。
-- [ ] AC-4 `matrix.os` contains `'windows-latest'`。
-- [ ] AC-5 `matrix.os` has exact length 3 (no extra runner)。
-- [ ] AC-6 `test.strategy.fail-fast == 'false'`。
-- [ ] AC-7 `test.defaults.run.shell == 'bash'`。
-- [ ] AC-8 Every `run` step in `test` uses `bash` (no non-bash shell override)。
+- [x] AC-1 `test.runs-on == '${{ matrix.os }}'`。
+- [x] AC-2 `matrix.os` contains `'ubuntu-latest'`。
+- [x] AC-3 `matrix.os` contains `'macos-latest'`。
+- [x] AC-4 `matrix.os` contains `'windows-latest'`。
+- [x] AC-5 `matrix.os` has exact length 3 (no extra runner)。
+- [x] AC-6 `test.strategy.fail-fast == 'false'`。
+- [x] AC-7 `test.defaults.run.shell == 'bash'`。
+- [x] AC-8 Every `run` step in `test` uses `bash` (no non-bash shell override)。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" matrix`（AC-1..6）
-- [ ] VER-2 [local:macos] `python3 "$checkdir/ci_guard.py" shell`（AC-7..8）
+- [x] VER-1 [local:macos] `python3 "$checkdir/ci_guard.py" matrix`（AC-1..6）
+- [x] VER-2 [local:macos] `python3 "$checkdir/ci_guard.py" shell`（AC-7..8）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2339,6 +2339,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-03 R2 | Hermes | FB-03 实施树 + DEP-FB-02 补证（基于 FB-02 SHA02 2b36c0c1...） | PASS | 0 / 0 | 0 | review-fb03-hermes-r2.md（R1 P1 已关闭），记账于 2026-12-11 15:22:39 UTC |
 | FB-33 R1 | OpenCode | FB-33 实施树（基于 FB-03 SHA03 37efb834...） | PASS | 0 / 0 | 0 | review-fb33-opencode-r1.md（style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:34:26 UTC |
 | FB-33 R1 | Hermes | FB-33 实施树（基于 FB-03 SHA03 37efb834...） | PASS | 0 / 0 | 0 | review-fb33-hermes-r1.md（style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:34:26 UTC |
+| FB-18 R1 | OpenCode | FB-18 实施树（基于 FB-33 SHA33 1272db39...） | PASS | 0 / 0 | 0 | review-fb18-opencode-r1.md（matrix/shell/style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:42:39 UTC |
+| FB-18 R1 | Hermes | FB-18 实施树（基于 FB-33 SHA33 1272db39...） | PASS | 0 / 0 | 0 | review-fb18-hermes-r1.md（matrix/shell/style/events/actionlint/workflow_common 实测），记账于 2026-12-11 15:42:39 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2357,6 +2359,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）已本地签名提交；FB-33 `in-progress / locally-accepted`（2026-12-11 15:34:26 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA33`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）已本地签名提交；FB-18 `in-progress / locally-accepted`（2026-12-11 15:42:39 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA18`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
