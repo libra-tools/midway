@@ -109,3 +109,28 @@ jobs:
           with p.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
           assert record==(digest+'  '+name+'\n').encode('ascii')
           PYHASH
+      - id: inspect_archive
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+           *windows*) 
+           # shellcheck disable=SC2016
+           pwsh -NoProfile -Command '$ErrorActionPreference="Stop"; $z=[IO.Compression.ZipFile]::OpenRead($env:ARCHIVE); try { $e=$z.Entries; if ($e.Count -ne 1 -or $e[0].FullName -cne "midway.exe" -or -not $e[0].Name -or ($e[0].ExternalAttributes -band 16) -or (($e[0].ExternalAttributes -shr 16 -band 61440) -notin 0,32768)) {exit 1} } finally {$z.Dispose()}' ;;
+           *) listing=$(tar -tvzf "$ARCHIVE"); [[ "$listing" == -* && "$listing" != *$'\n'* ]]; test "$(tar -tzf "$ARCHIVE")" = midway
+           python3 - "$ARCHIVE" <<'PYTAR'
+          import sys,tarfile
+          with tarfile.open(sys.argv[1],'r:gz') as archive:
+              entry,=archive.getmembers()
+              assert entry.name=='midway' and entry.isfile()
+          PYTAR
+           ;;
+          esac
+      - id: extract
+        run: 'mkdir verified && case "$TARGET" in *windows*) 7z e "$ARCHIVE" -overified -y ;; *) tar -xzf "$ARCHIVE" -C verified && test -x verified/midway ;; esac'
+      - id: verify_arch
+        run: |
+          case "$TARGET" in
+            *linux*) file verified/midway | grep -E 'ELF 64-bit.*x86-64' ;;
+            *apple*) test "$(lipo -archs verified/midway)" = arm64 ;;
+            *windows*) file verified/midway.exe | grep -E 'PE32[+].*x86-64' ;;
+          esac

@@ -144,6 +144,12 @@ source .env.test
 
 `integrity` 步骤使用 Python 执行严格的路径与摘要核验。归档名必须完整匹配正则 `[A-Za-z0-9][A-Za-z0-9._-]*`，且不得包含 `..`，从而拒绝不符合命名约束的路径。随后使用 `hashlib.file_digest` 对下载的归档计算 SHA-256，并将结果与摘要文件的原始字节进行精确比较；摘要文件必须严格等于小写十六进制摘要、两个空格、归档名和单个换行组成的 ASCII 内容，任何格式或内容偏差都会使验证失败。
 
+`inspect_archive` 步骤启用 `set -euo pipefail`，并根据 `TARGET` 核查归档成员。Windows 使用 PowerShell 和 .NET 以只读方式打开 ZIP，要求归档仅包含一个名为 `midway.exe` 的非目录成员，并检查其外部属性只允许未标记类型或普通文件类型，最后无论检查是否成功都释放归档句柄。Linux 和 macOS 先确认 `tar -tvzf` 的详细列表以普通文件标记开头且不包含多行，再确认成员名严格为 `midway`；随后通过 Python `tarfile` 再次要求归档只有一个成员，且该成员名为 `midway`、类型为普通文件。
+
+`extract` 步骤创建独立的 `verified` 目录。Windows 使用 `7z e` 将归档提取到该目录，Linux 和 macOS 使用 `tar -xzf` 提取，并通过 `test -x verified/midway` 确认提取出的可执行文件具有执行权限。
+
+`verify_arch` 步骤检查提取产物的原生架构：Linux 使用 `file` 和正则确认产物为 x86-64 的 64 位 ELF，macOS 使用 `lipo -archs` 确认架构严格为 `arm64`，Windows 使用 `file` 和正则确认产物为 x86-64 的 PE32+ 文件。
+
 ## Release 质量基线
 
 Release 应以同一套 CI 触发链路、固定版本的 `cargo-nextest`、`ci` profile 和隔离测试环境为验证基线。发布前应确认目标变更已在 `main` 的 CI 中通过，并在等价的 `.env.test` 环境下完成测试验证，从而使日常集成与发布检查保持一致。

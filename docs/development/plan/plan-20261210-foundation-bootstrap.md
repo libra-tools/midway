@@ -1332,7 +1332,7 @@ else:raise ValueError(mode)
 **Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** verify-release 三端矩阵、下载与严格摘要核验。自 FB-19 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-11 16:49:08 UTC（基于 `SHA19=342ddc94ad22fa5f586a6734a8ec8e98b38394bec235f6a6385def5a22a1e63b`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 中补齐三端 `matrix.include`、`TARGET`/`ARCHIVE` 环境变量、`download` 与严格 `integrity`（正则文件名检查 + `hashlib.file_digest` SHA-256 字节全等核验）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py verify_matrix`（AC-1..6 PASS）、`download`（AC-7 PASS）、`integrity`（AC-8 PASS）、`needs`/`assets`/`order` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、`ci-and-release.md` 格式与语义一致；`Cargo.lock` 留待 FB-04。2026-12-11 16:51:12 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA30`（不推送）。
+**Current evidence:** 2026-12-11 16:49:08 UTC（基于 `SHA19=342ddc94ad22fa5f586a6734a8ec8e98b38394bec235f6a6385def5a22a1e63b`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 中补齐三端 `matrix.include`、`TARGET`/`ARCHIVE` 环境变量、`download` 与严格 `integrity`（正则文件名检查 + `hashlib.file_digest` SHA-256 字节全等核验）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py verify_matrix`（AC-1..6 PASS）、`download`（AC-7 PASS）、`integrity`（AC-8 PASS）、`needs`/`assets`/`order` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、`ci-and-release.md` 格式与语义一致；`Cargo.lock` 留待 FB-04。2026-12-11 16:52:30 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38`（parent=`SHA19`、`family.sh child` PASS、不推送）。
 **Dependencies:** FB-19,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
@@ -1365,26 +1365,26 @@ else:raise ValueError(mode)
 
 ### Task FB-23 verify-release 归档成员核查、提取与原生架构检查
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
 **Description:** verify-release 归档成员核查、提取与原生架构检查。自 FB-19 拆出。拆出 FB-31。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent .github/workflows/release.yml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-11 16:57:35 UTC（基于 `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `inspect_archive`（Windows 单一 `midway.exe` 非目录 zip 核验、Unix 单一普通文件 `midway` tar 核验与精确空白格式）、`extract`（解包至 `verified/` 并校验 Unix `+x` 权限）与 `verify_arch`（三端架构核查），并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py inspect_archive`/`extract`/`arch`/`verify_matrix`/`download`/`integrity`/`needs`/`assets`/`order` 全 PASS、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、macOS 实机归档正反测试及 `ci-and-release.md` 语义格式均 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:59:19 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），交由 Claude Code 本地签名提交 `SHA23`（不推送）。
 **Dependencies:** FB-30,DEP-FB-02　**Full-suite trigger:** N/A（由 FB-04 承接）
 **Acceptance criteria:**
 
-- [ ] AC-1 Unix `inspect_archive` asserts exact 1 regular file `midway`。
-- [ ] AC-2 Windows `inspect_archive` asserts exact 1 non-dir zip entry `midway.exe`。
-- [ ] AC-3 `extract` unpacks into fresh `verified/` directory。
-- [ ] AC-4 `extract` asserts Unix `verified/midway` preserves `+x`。
-- [ ] AC-5 `verify_arch` Linux `ELF 64-bit.*x86-64`。
-- [ ] AC-6 `verify_arch` macOS `arm64`。
-- [ ] AC-7 `verify_arch` Windows `PE32+.*x86-64`。
+- [x] AC-1 Unix `inspect_archive` asserts exact 1 regular file `midway`。
+- [x] AC-2 Windows `inspect_archive` asserts exact 1 non-dir zip entry `midway.exe`。
+- [x] AC-3 `extract` unpacks into fresh `verified/` directory。
+- [x] AC-4 `extract` asserts Unix `verified/midway` preserves `+x`。
+- [x] AC-5 `verify_arch` Linux `ELF 64-bit.*x86-64`。
+- [x] AC-6 `verify_arch` macOS `arm64`。
+- [x] AC-7 `verify_arch` Windows `PE32+.*x86-64`。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" inspect_archive`（AC-1..2）
-- [ ] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" extract`（AC-3..4）
-- [ ] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" arch`（AC-5..7）
+- [x] VER-1 [local:macos] `python3 "$checkdir/rel_guard.py" inspect_archive`（AC-1..2）
+- [x] VER-2 [local:macos] `python3 "$checkdir/rel_guard.py" extract`（AC-3..4）
+- [x] VER-3 [local:macos] `python3 "$checkdir/rel_guard.py" arch`（AC-5..7）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2359,6 +2359,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-19 R1 | Hermes | FB-19 实施树（基于 FB-29 SHA29 fb243a32...） | PASS | 0 / 0 | 0 | review-fb19-hermes-r1.md（needs/assets/order/actionlint/workflow_common 实测），记账于 2026-12-11 16:42:25 UTC |
 | FB-30 R1 | OpenCode | FB-30 实施树（基于 FB-19 SHA19 342ddc94...） | PASS | 0 / 0 | 0 | review-fb30-opencode-r1.md（verify_matrix/download/integrity/needs/assets/order/actionlint/workflow_common 实测），记账于 2026-12-11 16:51:12 UTC |
 | FB-30 R1 | Hermes | FB-30 实施树（基于 FB-19 SHA19 342ddc94...） | PASS | 0 / 0 | 0 | review-fb30-hermes-r1.md（verify_matrix/download/integrity/needs/assets/order/actionlint/workflow_common 实测），记账于 2026-12-11 16:51:12 UTC |
+| FB-23 R1 | OpenCode | FB-23 实施树（基于 FB-30 SHA30 12794f90...） | PASS | 0 / 0 | 0 | review-fb23-opencode-r1.md（inspect_archive/extract/arch/verify_matrix/download/integrity/needs/actionlint/workflow_common 实测），记账于 2026-12-11 16:59:19 UTC |
+| FB-23 R1 | Hermes | FB-23 实施树（基于 FB-30 SHA30 12794f90...） | PASS | 0 / 0 | 0 | review-fb23-hermes-r1.md（inspect_archive/extract/arch/verify_matrix/download/integrity/needs/actionlint/workflow_common 实测），记账于 2026-12-11 16:59:19 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2377,6 +2379,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）、FB-29（`SHA29=fb243a32...`）、FB-19（`SHA19=342ddc94...`）已本地签名提交；FB-30 `in-progress / locally-accepted`（2026-12-11 16:51:12 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA30`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01（`SHA01=e6ffbc13...`）、FB-09（`SHA09=58e76a71...`）、FB-02（`SHA02=2b36c0c1...`）、FB-03（`SHA03=37efb834...`）、FB-33（`SHA33=1272db39...`）、FB-18（`SHA18=cf1e322a...`）、FB-21（`SHA21=0c50e713...`）、FB-34（`SHA34=b515891e...`）、FB-10（`SHA10=73533389...`）、FB-35（`SHA35=0ba6a853...`）、FB-28（`SHA28=f6b3e982...`）、FB-22（`SHA22=08baaf8c...`）、FB-29（`SHA29=fb243a32...`）、FB-19（`SHA19=342ddc94...`）、FB-30（`SHA30=12794f90...`）已本地签名提交；FB-23 `in-progress / locally-accepted`（2026-12-11 16:59:19 UTC；R1 双审 0/0/0 PASS，即将本地签名提交 `SHA23`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | 未发布 |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
