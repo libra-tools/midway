@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/midway-core", "crates/midway-cli", "crates/midway-daemon"]
+members = ["crates/midway-core", "crates/midway-cli", "crates/midway-daemon", "crates/midway-ipc"]
 
 [workspace.package]
-version = "0.1.6"
+version = "0.1.7"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/libra-tools/midway"
@@ -29,3 +29,4 @@ clap = { version = "4", features = ["derive"] }
 toml = "0.8"
 libc = "0.2.191"
 midway-daemon = { path = "crates/midway-daemon" }
+midway-ipc = { path = "crates/midway-ipc" }

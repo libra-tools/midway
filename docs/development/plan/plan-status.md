@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-12 07:10:53 UTC`
+> **最后快照：** `2026-12-12 07:36:48 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 38 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02`）：`FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）与 `FB-06`（`v0.1.5`，`CI4` `48941796056` 4/4 `success` 含 Ubuntu `150528309578` 36/36 PASS + `Release` `48941909424` 6/6 `success`、`release.sh D 0.1.5` exit 0）均已完成 D 组全绿并收口，合计 **23/38 已完成**（`FB-01..FB-31`、`FB-04`、`FIX-01`、`FIX-02`、`FB-05`、`FB-11`、`FB-06` 均 `done / complete`）；Phase 1 推进中 1 张（`FB-16` `v0.1.6`，`in-progress / remote-pending`，`midway-verifier` 10/10 & T-1 38/38 PASS，Windows/Linux `check` & `clippy` 均 exit 0，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布），待开工 14 张（`FB-24..FB-25` 对应 `v0.1.7..v0.1.17`，末三张 `FB-08`/`FB-26`/`FB-27` `no-release`）。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 已登记 38 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02`）：`FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）与 `FB-16`（`v0.1.6`，`CI4` `48945678050` 4/4 `success` 含 Windows `150540812753` 38/38 含 `named_pipe` 六用例原生 PASS + `Release` `48945781485` 6/6 `success`、`release.sh D 0.1.6` exit 0）均已完成 D 组全绿并收口，合计 **24/38 已完成**（`FB-01..FB-31`、`FB-04`、`FIX-01`、`FIX-02`、`FB-05`、`FB-11`、`FB-06`、`FB-16` 均 `done / complete`）；Phase 1 推进中 1 张（`FB-24` `v0.1.7`，`in-progress / remote-pending`，`midway-verifier` 10/10 & T-1 45/45 PASS，Windows/Linux `check` & `clippy` 均 exit 0，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布），待开工 13 张（`FB-36..FB-25` 对应 `v0.1.8..v0.1.17`，末三张 `FB-08`/`FB-26`/`FB-27` `no-release`）。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）与 `FB-06`（`v0.1.5`）均已 `done / complete`（23/38）；`FB-16`（`v0.1.6`）处于 `in-progress / remote-pending`；Phase 1 余 11 张发版卡对应 `v0.1.7..v0.1.17`，末三张 `no-release`。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）与 `FB-16`（`v0.1.6`）均已 `done / complete`（24/38）；`FB-24`（`v0.1.7`）处于 `in-progress / remote-pending`；Phase 1 余 10 张发版卡对应 `v0.1.8..v0.1.17`，末三张 `no-release`。 |
 
 当前日期计划 1 份（实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）、`FIX-01`（`ce2a9391...`，`v0.1.1`）、`FIX-02`（`c4b265fd...`，`v0.1.2`）、`FB-05`（`dbb38cc4...`，`v0.1.3`）、`FB-11`（`9e47aa90...`，`v0.1.4`）与 `FB-06`（`4071a6ce...`，`v0.1.5`）均已完成 D 组全绿并收口为 `done / complete`（23/38）。当前正执行 `FB-16`（`v0.1.6`，`in-progress / remote-pending`）；Phase 1 其余 14 张卡为 `pending / -`（发版版本为 `v0.1.7..v0.1.17`，末三张 `no-release`）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）、`FIX-01`（`ce2a9391...`，`v0.1.1`）、`FIX-02`（`c4b265fd...`，`v0.1.2`）、`FB-05`（`dbb38cc4...`，`v0.1.3`）、`FB-11`（`9e47aa90...`，`v0.1.4`）、`FB-06`（`4071a6ce...`，`v0.1.5`）与 `FB-16`（`b3ed5908...`，`v0.1.6`）均已完成 D 组全绿并收口为 `done / complete`（24/38）。当前正执行 `FB-24`（`v0.1.7`，`in-progress / remote-pending`）；Phase 1 其余 13 张卡为 `pending / -`（发版版本为 `v0.1.8..v0.1.17`，末三张 `no-release`）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份：已完成 23 张卡（`FB-01..FB-31`、`FB-04`、`FIX-01`、`FIX-02`、`FB-05`、`FB-11`、`FB-06` 均 `done / complete`）+ 执行中 1 张（`FB-16` `v0.1.6` `in-progress / remote-pending`）+ 待开工 14 张（`FB-24..FB-27`）= 38 张。`FB-16` 已由 Kimi Code 在 `crates/midway-daemon` 交付 Windows Named Pipe 本地传输与 DACL 校验（`\\.\pipe\` 严格本地路径验证、`O:<sid>D:P(A;;FA;;;<sid>)` 保护 SDDL、`CreateNamedPipeW` 与 `PIPE_REJECT_REMOTE_CLIENTS`、`GetSecurityInfo` owner+DACL `FILE_ALL_ACCESS` 实查、`GetEffectiveRightsFromAclW` 非 owner 权限验证、`#![cfg(windows)]` 六用例 `named_pipe`），协调员递增工作区至 `0.1.6` 并由 `midway-verifier` 独立验证 10/10 门禁（`version_surface_sync` 4/4、Windows/Linux `check` & `clippy` PASS、T-1 全量 38/38 PASS、隔离安装 `midway 0.1.6`），OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布；原生 Windows 6 用例执行待 `windows-latest` CI 验证。
+当前实施中计划 1 份：已完成 24 张卡（`FB-01..FB-31`、`FB-04`、`FIX-01`、`FIX-02`、`FB-05`、`FB-11`、`FB-06`、`FB-16` 均 `done / complete`）+ 执行中 1 张（`FB-24` `v0.1.7` `in-progress / remote-pending`）+ 待开工 13 张（`FB-36..FB-27`）= 38 张。`FB-24` 已由 Grok 4.7 新建 `crates/midway-ipc`（仅 `midway-ipc -> midway-core` 无环 DAG）交付 v1 4 字节大端长度前缀 JSON 信封编解码（`MAX_FRAME_BYTES=1_048_576` 超限及 `u32::MAX` 在 `alloc_payload` 前拒绝为 `MW-IPC-003`、`MAX_JSON_DEPTH=32` 迭代深度扫描在 `serde_json` 前拒绝为 `MW-IPC-006`、`schema_version="1"` / UTF-8 / JSON / 截断 / 尾随字节映射 `MW-IPC-004`、`payload.version: u32` 原样保留给 `FB-12`、七项无门控 `codec_envelope` 用例），协调员递增工作区至 `0.1.7` 并由 `midway-verifier` 独立验证 10/10 门禁（7 过滤逐一 PASS、`version_surface_sync` 4/4、Windows/Linux `check` & `clippy` PASS、T-1 全量 45/45 PASS、隔离安装 `midway 0.1.7`），OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布；Linux/Windows 往返 CI 用例待远端验证。
 
 ## 四、当前执行指针（next action）
 
@@ -43,7 +43,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 
 **Phase 0（18 张卡）** 中，`REL-01` 的十七张本地子卡各自完成本地 A/B、fmt、clippy 和 `ER-05` 独立评审，完成签名及 DCO 本地提交并登记 SHA 后解锁后继卡。子卡的 C/D 由唯一发布点 `FB-04` 汇总，集中推送并首发 `v0.1.0`。
 
-**Phase 1（18 张卡 + 前滚修复 `FIX-01`、`FIX-02`）** 已完成 `FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）与 `FB-06`（`v0.1.5`）C/D 全绿，当前执行 `FB-16`（`v0.1.6`）。余下十一张实现卡各自完成 C/D，逐卡发布 `v0.1.7` 至 `v0.1.17`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
+**Phase 1（18 张卡 + 前滚修复 `FIX-01`、`FIX-02`）** 已完成 `FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）与 `FB-16`（`v0.1.6`）C/D 全绿，当前执行 `FB-24`（`v0.1.7`）。余下十张实现卡各自完成 C/D，逐卡发布 `v0.1.8` 至 `v0.1.17`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
 
 | 任务卡 | 状态 | 类型 | 直接前置卡 | 发布版本 | 交付内容 | 拆分与收口 |
 |---|---|---|---|---|---|---|
@@ -70,8 +70,8 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `FB-05` | `done` | `implementation` | `FIX-02` | `v0.1.3` | 状态/配置 Schema 与核心加载逻辑 | 拆出 `FB-11`；`complete`（`dbb38cc4...`，`CI4` `48935656490` 4/4 + `Release` `48935850638` 6/6 全绿，`release.sh D 0.1.3` exit 0） |
 | `FB-11` | `done` | `implementation` | `FB-05` | `v0.1.4` | 跨平台目录解析、安全权限与 TOML 解析 | 自 `FB-05` 拆出；`complete`（`9e47aa90...`，`CI4` `48938265463` 4/4 + `Release` `48938362253` 6/6 全绿，`release.sh D 0.1.4` exit 0） |
 | `FB-06` | `done` | `implementation` | `FB-11` | `v0.1.5` | Unix UDS 本地 IPC 传输层 | 拆出 `FB-16`、`FB-12`；`complete`（`4071a6ce...`，`CI4` `48941796056` 4/4 含 Ubuntu `150528309578` 36/36 + `Release` `48941909424` 6/6 全绿，`release.sh D 0.1.5` exit 0） |
-| `FB-16` | `in-progress` | `implementation` | `FB-06` | `v0.1.6` | Windows Named Pipe 传输与 DACL 校验 | 自 `FB-06` 拆出；`remote-pending`（本地 `0.1.6` 10/10 & 38/38 PASS，Win/Linux `check`/`clippy` exit 0，R1 双审 0/0/0 PASS，正发布 `v0.1.6`） |
-| `FB-24` | `pending` | `implementation` | `FB-16` | `v0.1.7` | IPC 信封编解码与边界 | 自 `FB-12` 拆出、拆出 `FB-36` |
+| `FB-16` | `done` | `implementation` | `FB-06` | `v0.1.6` | Windows Named Pipe 传输与 DACL 校验 | 自 `FB-06` 拆出；`complete`（`b3ed5908...`，`CI4` `48945678050` 4/4 含 Windows `150540812753` 38/38 含 `named_pipe` 六用例 + `Release` `48945781485` 6/6 全绿，`release.sh D 0.1.6` exit 0） |
+| `FB-24` | `in-progress` | `implementation` | `FB-16` | `v0.1.7` | IPC 信封编解码与边界 | 自 `FB-12` 拆出、拆出 `FB-36`；`remote-pending`（本地 `0.1.7` 10/10 & 45/45 PASS，Win/Linux `check`/`clippy` exit 0，R1 双审 0/0/0 PASS，正发布 `v0.1.7`） |
 | `FB-36` | `pending` | `implementation` | `FB-24` | `v0.1.8` | IPC 畸形输入拒绝 | 自 `FB-24` 拆出 |
 | `FB-12` | `pending` | `implementation` | `FB-36` | `v0.1.9` | Daemon 请求分派与版本协商 | 自 `FB-06` 拆出、拆出 `FB-24`、`FB-32`、`FB-17` |
 | `FB-32` | `pending` | `implementation` | `FB-12` | `v0.1.10` | Daemon 事件广播与滞后通知（事件环上限 256 项） | 自 `FB-12` 拆出 |

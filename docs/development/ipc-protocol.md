@@ -1,6 +1,6 @@
 # Midway 本地 IPC 传输与协议边界
 
-本文记录当前用户控制面的本地 IPC 传输约束。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输；信封编解码与请求分派分别属于后续独立任务。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
+本文记录当前用户控制面的本地 IPC 传输约束与 v1 帧格式。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输，FB-24 交付长度前缀信封编解码。请求分派属于后续独立任务。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
 
 ## 传输边界
 
@@ -42,7 +42,7 @@ socket 端点来自 `MidwayPaths::socket_path`，并通过 `ensure_isolated_writ
 
 ## 同步字节流
 
-UDS 使用双向字节流，后续协议卡可在 `Read`/`Write` 之上实现长度前缀帧，而本卡不提前定义请求分派或异步运行时。`no_tcp` 测试完成真实客户端/服务端双向字节交换并检查源码，证明本卡只构造本地 UDS。
+UDS 使用双向字节流。长度前缀帧格式见下文「帧与信封」。本传输层不定义请求分派或异步运行时。`no_tcp` 测试完成真实客户端/服务端双向字节交换并检查源码，证明本卡只构造本地 UDS。
 
 ## 测试矩阵
 
@@ -90,3 +90,25 @@ Windows 端点直接使用 `MidwayPaths::socket_path` 中的 Win32 设备命名�
 `PIPE_REJECT_REMOTE_CLIENTS` 在创建时固定传入，listener 记录该策略。`GetNamedPipeInfo` 只用于验证真实句柄是 `PIPE_SERVER_END` 且不是 `PIPE_TYPE_MESSAGE`，不用于读取远程拒绝标志。`local` 测试先验证远程 UNC 路径被生产校验拒绝，再用原生 `CreateFileW` 证明 localhost 与 127.0.0.1 形式无法打开活动管道，最后通过 `\\.\pipe\...` 对同一 listener 成功完成 owner 实连。
 
 `crates/midway-daemon/tests/named_pipe.rs` 以 `#![cfg(windows)]` 隔离整个目标，在 Unix 上形成空且无警告的测试目标。六个用例 `owner`、`dacl`、`connect`、`other`、`roundtrip`、`local` 均在 `windows-latest` 原生执行，使用唯一管道名，不修改进程环境变量。
+
+## 帧与信封
+
+`midway-ipc` 定义 v1 线帧。一帧是 4 字节大端无符号长度，后接恰好该长度的 UTF-8 JSON。长度只计算 JSON 正文，不含这 4 个前缀字节。没有换行分帧。
+
+`MAX_FRAME_BYTES` 为 `1_048_576`（1 MiB）。声明长度大于该值（含 `u32::MAX`）时，编解码器在分配任何载荷缓冲区之前返回 `MW-IPC-003`。声明长度恰为 `1_048_576` 仍在上限之内。
+
+JSON 容器深度上限为 `32`。对象 `{` 与数组 `[` 各计一层；字符串内部的括号不计。深度达到 33 及以上时，在 `serde_json` 解析该值之前返回 `MW-IPC-006`。该判断不依赖 `serde_json` 默认的 128 层递归上限。
+
+信封字段顺序固定为 `schema_version`（字符串 `"1"`）、`request_id`（字符串）、`payload`。`payload` 使用内部标签 `kind`，取值为 `Hello`、`Status` 或 `SubscribeEvents`，并带整数 `version`。冻结的 Hello 夹具正文为 89 字节，前缀为 `00 00 00 59`：
+
+```json
+{"schema_version":"1","request_id":"req-envelope","payload":{"kind":"Hello","version":1}}
+```
+
+| 条件 | 类型化错误 | 公开错误码 |
+| --- | --- | --- |
+| 声明长度超过 1_048_576 | `IpcCodecError::FrameTooLarge` | `MW-IPC-003` |
+| JSON 容器深度超过 32 | `IpcCodecError::NestingTooDeep` | `MW-IPC-006` |
+| 帧被截断、UTF-8 非法、JSON 非法、`schema_version` 不是 `"1"`，或长度内还有非空白尾随字节 | `Truncated`、`InvalidUtf8`、`InvalidJson`、`UnknownSchema`、`TrailingBytes` | `MW-IPC-004` |
+
+`schema_version` 不是字符串 `"1"` 时属于无效数据模式，返回 `MW-IPC-004`。Hello、Status、SubscribeEvents 的 `version` 在编解码层原样保留，包括超出 `[1, 1]` 的整数；守护进程在后续分派中对此回答 `MW-IPC-001` 和支持区间 `[1, 1]`。CLI `--json` 使用的 `ok` / `data` / `error` 信封是另一种类型，不是这一帧。

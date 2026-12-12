@@ -10,3 +10,4 @@
 | config_paths | linux, macos, windows | .env.test | `explicit`、`mac_path`、`linux_path`、`windows_path` 验证路径选择，`unsafe_perms` 验证 Unix 权限与文件类型（ER-02 精确过滤 `test(=unsafe_perms)`），`parse`、`invalid` 验证 TOML 加载及错误码 | crates/midway-core/src/paths/mod.rs, crates/midway-core/src/config/toml.rs |
 | uds | linux, macos | cfg(unix)；各平台原生测试 | 验证 UDS 0600 权限、原生 UID/GID 对端认证、未知/异用户拒绝、路径容量与纯本地字节流 | crates/midway-daemon/src/transport/mod.rs, crates/midway-daemon/src/transport/unix.rs |
 | named_pipe | windows | cfg(windows)；windows-latest 原生测试 | 验证 Named Pipe 当前用户 owner、owner-only DACL、异 SID 拒绝、本地连接、双向字节流与远程拒绝 | crates/midway-daemon/src/transport/mod.rs, crates/midway-daemon/src/transport/windows.rs |
+| codec_envelope | linux, macos, windows | .env.test | 验证 IPC 四字节大端信封与冻结字节夹具一致、超过 1 MiB 的长度在分配前拒绝、JSON 深度超过 32 拒绝，并在三端完成编解码往返 | crates/midway-ipc/src/codec.rs |

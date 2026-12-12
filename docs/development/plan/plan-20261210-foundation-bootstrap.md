@@ -1,6 +1,6 @@
 # Midway MW-01 工程基座计划（2026-12-10）
 
-制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）与 `FB-06`（`v0.1.5`）均已完成 D 组全绿并收口，合计 23/38；现正推进 Phase 1 `FB-16` `v0.1.6`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
+制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）与 `FB-16`（`v0.1.6`）均已完成 D 组全绿并收口，合计 24/38；现正推进 Phase 1 `FB-24` `v0.1.7`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
 ### 使用规则
 
 每次推进任务卡，须在同一变更同步[计划执行台账](plan-status.md)的任务状态、版本或提交和 UTC 时间。日期计划已登记于[长期路线图](plan-long.md)。
@@ -1663,28 +1663,28 @@ else:raise ValueError(mode)
 
 ### Task FB-16 Windows Named Pipe 传输与 DACL 校验
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** windows
 **Description:** 只注册 cfg(windows) 后端。创建时传入 SECURITY_ATTRIBUTES，从真实句柄用 GetSecurityInfo 核对 owner/DACL，再执行实际连接与拒绝测试。 自 FB-06 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-12 07:10:53 UTC（基于 `HEAD=4071a6ce30c9d2be34725dc5f236147bfd0cc5ce7fa766b24de0500699d449fc`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.5`）。由 Kimi Code 按写集更新 `crates/midway-daemon/Cargo.toml`（仅在 `[target.'cfg(windows)'.dependencies]` 接入离线 `windows-sys 0.61.2`）、`crates/midway-daemon/src/transport/mod.rs`、`docs/development/ipc-protocol.md`、`tests/INDEX.md` 并新建 `crates/midway-daemon/src/transport/windows.rs` 与 `crates/midway-daemon/tests/named_pipe.rs`（`#![cfg(windows)]` 六用例：`owner`、`dacl`、`connect`、`other`、`roundtrip`、`local`）（`report-fb16-kimi.md`）。协调员清理 `/tmp/midway-fb16-*`，递增根 `Cargo.toml` 至 `0.1.6` 并通过 `cargo build` 刷新 `Cargo.lock`（备妥 `notes-v0.1.6.md`）。`midway-verifier` 独立验证 10/10 门禁全部 PASS（`verify-fb16.md`）：`Cargo.toml` 与 `cargo metadata` 三包均为 `0.1.6`（`windows-sys` 未写入根 `Cargo.toml`）、精确 8 文件写集、`.env.test` 未修改、`version_surface_sync` 4/4 PASS、`x86_64-pc-windows-msvc` 与 `x86_64-unknown-linux-gnu` 的 `check --all-targets` 及 `clippy --all-targets -- -D warnings` 均 exit 0、`windows.rs`/`named_pipe.rs` 四项 Win32 约束与零 `TcpListener`/`AF_INET`/`AF_INET6` 源码审计 PASS、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、`cargo clippy --all-targets --all-features -- -D warnings` exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 38/38 PASS（11 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.6` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.6"}}`。现正由 Claude Code 提交发布（OpenCode & Hermes R1 独立双审均 PASS，0 P0 / 0 P1 / 0 P2：`review-fb16-opencode-r1.md`、`review-fb16-hermes-r1.md`）；原生 Windows 6 用例及远端 D 组待 `windows-latest` CI 验证。
+**Current evidence:** 2026-12-12 07:10:53 UTC（基于 `HEAD=4071a6ce30c9d2be34725dc5f236147bfd0cc5ce7fa766b24de0500699d449fc`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.5`）。由 Kimi Code 按写集更新 `crates/midway-daemon/Cargo.toml`（仅在 `[target.'cfg(windows)'.dependencies]` 接入离线 `windows-sys 0.61.2`）、`crates/midway-daemon/src/transport/mod.rs`、`docs/development/ipc-protocol.md`、`tests/INDEX.md` 并新建 `crates/midway-daemon/src/transport/windows.rs` 与 `crates/midway-daemon/tests/named_pipe.rs`（`#![cfg(windows)]` 六用例：`owner`、`dacl`、`connect`、`other`、`roundtrip`、`local`）（`report-fb16-kimi.md`）。协调员清理 `/tmp/midway-fb16-*`，递增根 `Cargo.toml` 至 `0.1.6` 并通过 `cargo build` 刷新 `Cargo.lock`（备妥 `notes-v0.1.6.md`）。`midway-verifier` 独立验证 10/10 门禁全部 PASS（`verify-fb16.md`）：`Cargo.toml` 与 `cargo metadata` 三包均为 `0.1.6`（`windows-sys` 未写入根 `Cargo.toml`）、精确 8 文件写集、`.env.test` 未修改、`version_surface_sync` 4/4 PASS、`x86_64-pc-windows-msvc` 与 `x86_64-unknown-linux-gnu` 的 `check --all-targets` 及 `clippy --all-targets -- -D warnings` 均 exit 0、`windows.rs`/`named_pipe.rs` 四项 Win32 约束与零 `TcpListener`/`AF_INET`/`AF_INET6` 源码审计 PASS、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、`cargo clippy --all-targets --all-features -- -D warnings` exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 38/38 PASS（11 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.6` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.6"}}`。R1 双审已由 OpenCode 与 Hermes 并行 PASS（0 P0 / 0 P1 / 0 P2：`review-fb16-opencode-r1.md`、`review-fb16-hermes-r1.md`）。2026-12-12 07:11:59Z 由 Claude Code 提交推送 11 文件（`LOCAL_SHA=REMOTE_SHA=b3ed59083dcf34f86ddfa19b306472c7c234d2108ab80496c76a07e487a451be`、带 DCO 与 PGP 签名、`c8_parity.sh` 74 entries `local=remote=ef07f8876bb0b4dbeb26d787f0c1ef356292a326dbb57e794b88269c367121a1`）并创建 `v0.1.6` tag/Release（peel=`b3ed5908...`，`publish-fb16.md`；`v0.1.0..v0.1.5` 不变）。远端 D 组全绿证据：`ci.yml` run `48945678050`（`push` `main`、`headSha=b3ed5908...`）4/4 `success`（`test (macos-latest)` `150540812457`、`fmt-clippy` `150540812712`、`test (ubuntu-latest)` `150540812726`、`test (windows-latest)` `150540812753`），已直接查验 `windows-latest`（`150540812753`）日志 38/38 PASS（`midway-daemon::named_pipe` 六用例 `connect`、`dacl`、`local`、`other`、`owner`、`roundtrip` 全部原生 PASS）；`release.yml` run `48945781485`（`push` `v0.1.6`、`headSha=b3ed5908...`）6/6 `success`（`release`: Windows `150541153423`、Ubuntu `150541153737`、macOS `150541153753`；`verify-release`: Ubuntu `150541638459`、Windows `150541638466`、macOS `150541638492`）；`release.sh D 0.1.6` exit 0，6 份资产验证完成（`midway-v0.1.6-aarch64-apple-darwin.tar.gz` 373496B `sha256:3fcb316c...` & `.sha256` 108B、`midway-v0.1.6-x86_64-pc-windows-msvc.zip` 259198B `sha256:5c9c9f9c...` & `.sha256` 107B、`midway-v0.1.6-x86_64-unknown-linux-gnu.tar.gz` 445343B `sha256:6039dea7...` & `.sha256` 112B）。
 **Dependencies:** FB-06　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
-- [ ] AC-1 真实管道 owner SID 等于当前用户。
-- [ ] AC-2 生效 DACL 等于 owner-only 授权表。
-- [ ] AC-3 owner 实连成功。
-- [ ] AC-4 不同 SID 访问被拒。
-- [ ] AC-5 原生管道消息可往返。
-- [ ] AC-6 远程管道连接被拒绝。
+- [x] AC-1 真实管道 owner SID 等于当前用户（Windows `ci.yml` `150540812753` `owner` PASS）。
+- [x] AC-2 生效 DACL 等于 owner-only 授权表（Windows `ci.yml` `150540812753` `dacl` PASS）。
+- [x] AC-3 owner 实连成功（Windows `ci.yml` `150540812753` `connect` PASS）。
+- [x] AC-4 不同 SID 访问被拒（Windows `ci.yml` `150540812753` `other` PASS）。
+- [x] AC-5 原生管道消息可往返（Windows `ci.yml` `150540812753` `roundtrip` PASS）。
+- [x] AC-6 远程管道连接被拒绝（Windows `ci.yml` `150540812753` `local` PASS）。
 
 **Verification:**
 
-- [ ] VER-1 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=owner)'` (new)
-- [ ] VER-2 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=dacl)'` (new)
-- [ ] VER-3 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=connect)'` (new)
-- [ ] VER-4 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=other)'` (new)
-- [ ] VER-5 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=roundtrip)'` (new)
-- [ ] VER-6 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=local)'` (new)
+- [x] VER-1 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=owner)'` (new)
+- [x] VER-2 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=dacl)'` (new)
+- [x] VER-3 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=connect)'` (new)
+- [x] VER-4 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=other)'` (new)
+- [x] VER-5 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=roundtrip)'` (new)
+- [x] VER-6 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test named_pipe -E 'test(=local)'` (new)
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -1700,28 +1700,28 @@ else:raise ValueError(mode)
 
 ### Task FB-24 IPC 信封编解码与边界
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
 **Description:** IPC 信封编解码与边界。自 FB-12 拆出。拆出 FB-36。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-12 07:36:48 UTC（基于 `HEAD=b3ed59083dcf34f86ddfa19b306472c7c234d2108ab80496c76a07e487a451be`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.6`）。由 Grok 4.7 按写集新建 `crates/midway-ipc`（`Cargo.toml`、`src/lib.rs`、`src/codec.rs`、`tests/codec_envelope.rs` 7 项非 ignore/非平台隔离顶层用例），接入根 `Cargo.toml`（仅 `midway-ipc -> midway-core` 无环 DAG）并更新 `docs/development/ipc-protocol.md` 与 `tests/INDEX.md`（`report-fb24-grok.md`）。协调员递增根 `Cargo.toml` 至 `0.1.7` 并通过 `cargo build` 刷新 `Cargo.lock`，修正 `notes-v0.1.7.md` 第 7 行措辞使仅陈述已验证工作。`midway-verifier` 独立验证 10/10 门禁全部 PASS（`verify-fb24.md`）：四包均 `0.1.7`、精确 8 文件写集、`.env.test` clean、`version_surface_sync` 4/4 PASS、`codec_envelope` 7 条精确过滤（`envelope`、`bound_reject`、`bound_prealloc`、`depth`、`mac_roundtrip`、`linux_roundtrip`、`windows_roundtrip`）逐一 exit 0、89/93 字节夹具与 `MAX_FRAME_BYTES=1_048_576`/`MAX_JSON_DEPTH=32`/预分配零调用/`Deserializer::end()`/固定 `MidwayError` 描述/保留 `payload.version: u32`（不在编解码层生成 `MW-IPC-001`）源码审计 PASS、`x86_64-pc-windows-msvc` 与 `x86_64-unknown-linux-gnu` 的 `check --all-targets` 及 `clippy --all-targets -- -D warnings` 均 exit 0、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、host `clippy` exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 45/45 PASS（13 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.7` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.7"}}`。现正由 Claude Code 提交发布（OpenCode & Hermes R1 独立双审均 PASS，0 P0 / 0 P1 / 0 P2：`review-fb24-opencode-r1.md`、`review-fb24-hermes-r1.md`）；`ubuntu-latest` `linux_roundtrip`、`windows-latest` `windows_roundtrip` 与远端 D 组待验证。
 **Dependencies:** FB-16　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
-- [ ] AC-1 线协议信封的编解码结果与冻结的字节夹具一致。
-- [ ] AC-2 长度前缀超过 1 MiB（1_048_576 字节）时返回有类型的 IpcCodec 错误。
-- [ ] AC-3 超限前缀在分配载荷缓冲区前被拒绝（以载荷分配次数为零取证）。
-- [ ] AC-4 JSON 嵌套深度超过限制时返回有类型的 IpcCodec 错误。
-- [ ] AC-5 macOS 编解码往返测试退出 0。
-- [ ] AC-6 Linux 编解码往返测试退出 0。
-- [ ] AC-7 Windows 编解码往返测试退出 0。
+- [x] AC-1 线协议信封的编解码结果与冻结的字节夹具一致。
+- [x] AC-2 长度前缀超过 1 MiB（1_048_576 字节）时返回有类型的 IpcCodec 错误。
+- [x] AC-3 超限前缀在分配载荷缓冲区前被拒绝（以载荷分配次数为零取证）。
+- [x] AC-4 JSON 嵌套深度超过限制时返回有类型的 IpcCodec 错误。
+- [x] AC-5 macOS 编解码往返测试退出 0。
+- [ ] AC-6 Linux 编解码往返测试退出 0（待 `ubuntu-latest` CI `v0.1.7` D 组原生验证）。
+- [ ] AC-7 Windows 编解码往返测试退出 0（待 `windows-latest` CI `v0.1.7` D 组原生验证）。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=envelope)'` (new)
-- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=bound_reject)'` (new)
-- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=bound_prealloc)'` (new)
-- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=depth)'` (new)
-- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=mac_roundtrip)'` (new)
+- [x] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=envelope)'` (new)
+- [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=bound_reject)'` (new)
+- [x] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=bound_prealloc)'` (new)
+- [x] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=depth)'` (new)
+- [x] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=mac_roundtrip)'` (new)
 - [ ] VER-6 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=linux_roundtrip)'` (new)
 - [ ] VER-7 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-ipc --test codec_envelope -E 'test(=windows_roundtrip)'` (new)
 
@@ -2467,6 +2467,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-06 R1 | Hermes | FB-06 最终候选树（`v0.1.5`，12 文件）及 `notes-v0.1.5.md` | PASS | 0 / 0 | 0 | review-fb06-hermes-r1.md（`uds` 6/6 macOS、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/`clippy`/跨端 `check` exit 0、32 链/47 表校验与 `notes-v0.1.5.md` 边界一致），记账于 2026-12-12 06:28:13 UTC |
 | FB-16 R1 | OpenCode | FB-16 最终候选树（`v0.1.6`，11 文件）及 `notes-v0.1.6.md` | PASS | 0 / 0 | 0 | review-fb16-opencode-r1.md（Win/Linux `check` & `clippy` exit 0、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/host `clippy` exit 0、T-1 38/38、四项 Win32 安全约束、`FB-06` D 组闭环与 23/38+1 台账及 `notes-v0.1.6.md` 边界一致），记账于 2026-12-12 07:10:53 UTC |
 | FB-16 R1 | Hermes | FB-16 最终候选树（`v0.1.6`，11 文件）及 `notes-v0.1.6.md` | PASS | 0 / 0 | 0 | review-fb16-hermes-r1.md（Win/Linux `check` & `clippy` exit 0、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/host `clippy` exit 0、T-1 38/38、32 链/47 表校验、`FB-06` D 组与 `AC/VER` 未勾选状态及 `notes-v0.1.6.md` 边界一致），记账于 2026-12-12 07:10:53 UTC |
+| FB-24 R1 | OpenCode | FB-24 最终候选树（`v0.1.7`，11 文件）及 `notes-v0.1.7.md` | PASS | 0 / 0 | 0 | review-fb24-opencode-r1.md（`codec_envelope` 7/7、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/host `clippy` exit 0、Win/Linux `check` & `clippy` exit 0、T-1 45/45、pre-alloc/depth-32/无环 DAG/`FB-16` D 组闭环与 `notes-v0.1.7.md` 一致），记账于 2026-12-12 07:36:48 UTC |
+| FB-24 R1 | Hermes | FB-24 最终候选树（`v0.1.7`，11 文件）及 `notes-v0.1.7.md` | PASS | 0 / 0 | 0 | review-fb24-hermes-r1.md（`codec_envelope` 7/7、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/host `clippy`/跨端 `check`/`clippy` exit 0、T-1 45/45、32 链/48 表校验、`FB-16` D 组与 `AC-6/7`/`VER-6/7` 未勾选状态一致），记账于 2026-12-12 07:36:48 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2485,6 +2487,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）均已 `done / complete`（23/38）；`FB-16`（`v0.1.6`）`in-progress / remote-pending`（`midway-verifier` 10/10 PASS，T-1 全量 38/38 PASS，`x86_64-pc-windows-msvc`/`x86_64-unknown-linux-gnu` `check` & `clippy` 均 exit 0，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布） |
-| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）、`v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6）、`v0.1.4`（`9e47aa90...`、CI `48938265463` 4/4 + Release `48938362253` 6/6 + 6 资产全绿）与 `v0.1.5`（`4071a6ce...`、CI `48941796056` 4/4 含 Ubuntu `150528309578` 36/36 + Release `48941909424` 6/6 + 6 资产全绿）均已闭环；现正推进 `v0.1.6`（`FB-16`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）均已 `done / complete`（24/38）；`FB-24`（`v0.1.7`）`in-progress / remote-pending`（`midway-verifier` 10/10 PASS，T-1 全量 45/45 PASS，`x86_64-pc-windows-msvc`/`x86_64-unknown-linux-gnu` `check` & `clippy` 均 exit 0，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布） |
+| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）、`v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6）、`v0.1.4`（`9e47aa90...`、CI `48938265463` 4/4 + Release `48938362253` 6/6 + 6 资产全绿）、`v0.1.5`（`4071a6ce...`、CI `48941796056` 4/4 含 Ubuntu `150528309578` 36/36 + Release `48941909424` 6/6 + 6 资产全绿）与 `v0.1.6`（`b3ed5908...`、CI `48945678050` 4/4 含 Windows `150540812753` 38/38 + Release `48945781485` 6/6 + 6 资产全绿）均已闭环；现正推进 `v0.1.7`（`FB-24`） |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |

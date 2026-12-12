@@ -1,0 +1,15 @@
+[package]
+name = "midway-ipc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+midway-core = { path = "../midway-core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
