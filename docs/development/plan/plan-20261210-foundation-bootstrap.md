@@ -1,6 +1,6 @@
 # Midway MW-01 工程基座计划（2026-12-10）
 
-制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿，已解除 `FIX-01`、`FB-04` 与 Phase 0 17 张子卡阻塞；`FB-05`（`v0.1.3`）已完成 `CI4`（`48935656490`）与 `Release`（`48935850638`）6/6 全绿并收口（合计 21/38）；现正推进 Phase 1 `FB-11` `v0.1.4`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
+制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`（`v0.1.3`）与 `FB-11`（`v0.1.4`）均已完成 D 组全绿并收口，合计 22/38；现正推进 Phase 1 `FB-06` `v0.1.5`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
 ### 使用规则
 
 每次推进任务卡，须在同一变更同步[计划执行台账](plan-status.md)的任务状态、版本或提交和 UTC 时间。日期计划已登记于[长期路线图](plan-long.md)。
@@ -1583,17 +1583,17 @@ else:raise ValueError(mode)
 
 ### Task FB-11 跨平台目录解析、安全权限与 TOML 解析
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 仅消费 FB-05 的 schema；使用临时 HOME/XDG/APPDATA。平台特有路径分别用具名平台测试。 自 FB-05 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-12 05:38:54 UTC（基于 `HEAD=dbb38cc431da0335d2acd989b9cf66b6e091d9ac37808da77ca04b027f948ff2`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.3`）；按已批复 `ER-02` 定点修订 `VER-5` 为 `test(=unsafe_perms)`。由 Codex 按写集实现 `crates/midway-core/Cargo.toml`（接入 `toml.workspace = true`）、`crates/midway-core/src/paths/mod.rs`（`ConfigPlatform`、`config_path`/`config_path_for_platform`/`config_root_for_platform` 及 Unix 目录/文件 `0o077`/符号链接/常规文件安全校验）、`crates/midway-core/src/config/mod.rs`、`crates/midway-core/src/config/toml.rs`（`parse_toml`/`load_toml`）、`crates/midway-core/tests/config_paths.rs`（7 项非 ignore 测试）、`docs/development/architecture.md`、`docs/error-codes.md`、`tests/INDEX.md`（`report-fb11-codex.md`）。协调员递增 `Cargo.toml` 至 `0.1.4` 并通过 `cargo build` 刷新 `Cargo.lock`（备妥 `notes-v0.1.4.md`）。`midway-verifier` 独立验证 10/10 门禁全部 PASS（`verify-fb11.md`）：`Cargo.toml` 与 `cargo metadata` 版本均 `0.1.4`、`version_surface_sync` 4/4 PASS、`config_paths` 7 条精确过滤（`explicit`、`mac_path`、`linux_path`、`windows_path`、`unsafe_perms`、`parse`、`invalid`）逐一 exit 0、无 `#[ignore]`/无函数级平台 `#[cfg]`/`std::env::set_var`、`x86_64-pc-windows-msvc` check & clippy 与 `x86_64-unknown-linux-gnu` check 均 exit 0、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、`cargo clippy --all-targets --all-features -- -D warnings` exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 32/32 PASS（8 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.4` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.4"}}`。现正由 Claude Code 提交发布（OpenCode & Hermes R2 双审均 PASS，0 P0 / 0 P1 / 0 P2：`review-fb11-opencode-r2.md`、`review-fb11-hermes-r2.md`）；远端 D 组待验证。
+**Current evidence:** 2026-12-12 05:38:54 UTC（基于 `HEAD=dbb38cc431da0335d2acd989b9cf66b6e091d9ac37808da77ca04b027f948ff2`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.3`）；按已批复 `ER-02` 定点修订 `VER-5` 为 `test(=unsafe_perms)`。由 Codex 按写集实现 `crates/midway-core/Cargo.toml`（接入 `toml.workspace = true`）、`crates/midway-core/src/paths/mod.rs`（`ConfigPlatform`、`config_path`/`config_path_for_platform`/`config_root_for_platform` 及 Unix 目录/文件 `0o077`/符号链接/常规文件安全校验）、`crates/midway-core/src/config/mod.rs`、`crates/midway-core/src/config/toml.rs`（`parse_toml`/`load_toml`）、`crates/midway-core/tests/config_paths.rs`（7 项非 ignore 测试）、`docs/development/architecture.md`、`docs/error-codes.md`、`tests/INDEX.md`（`report-fb11-codex.md`）。协调员递增 `Cargo.toml` 至 `0.1.4` 并通过 `cargo build` 刷新 `Cargo.lock`（备妥 `notes-v0.1.4.md`）。`midway-verifier` 独立验证 10/10 门禁全部 PASS（`verify-fb11.md`）：`Cargo.toml` 与 `cargo metadata` 版本均 `0.1.4`、`version_surface_sync` 4/4 PASS、`config_paths` 7 条精确过滤（`explicit`、`mac_path`、`linux_path`、`windows_path`、`unsafe_perms`、`parse`、`invalid`）逐一 exit 0、无 `#[ignore]`/无函数级平台 `#[cfg]`/`std::env::set_var`、`x86_64-pc-windows-msvc` check & clippy 与 `x86_64-unknown-linux-gnu` check 均 exit 0、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、`cargo clippy --all-targets --all-features -- -D warnings` exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 32/32 PASS（8 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.4` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.4"}}`。R1 仅 `notes-v0.1.4.md:4` 措辞 1 P2，修正并登记 `FB-11 R1` 后 OpenCode & Hermes R2 双审均 PASS（0 P0 / 0 P1 / 0 P2：`review-fb11-opencode-r2.md`、`review-fb11-hermes-r2.md`）。2026-12-12 05:49:13Z 由 Claude Code 提交推送 13 文件（`LOCAL_SHA=REMOTE_SHA=9e47aa90081f3e156afd509777dec5e1b4fe28638569abae36ed5a2cd042b8a0`、带 DCO 与 PGP 签名、`c8_parity.sh` 62 entries `local=remote=f1e392d0fd5e6b2bfbf995c12a647d5f33099b27479cd6904cd71e35fcea804c`）并创建 `v0.1.4` tag/Release（peel=`9e47aa90...`，`publish-fb11.md`；`v0.1.0..v0.1.3` 不变）。远端 D 组全绿证据：`ci.yml` run `48938265463`（`push` `main`、`headSha=9e47aa90...`）4/4 `success`（`fmt-clippy` `150516755146`、`test (windows-latest)` `150516755354`、`test (ubuntu-latest)` `150516755406`、`test (macos-latest)` `150516755418`），已直接查验 `ubuntu-latest`（`150516755406`）含 `linux_path` 32/32 PASS 与 `windows-latest`（`150516755354`）含 `windows_path` 32/32 PASS；`release.yml` run `48938362253`（`push` `v0.1.4`、`headSha=9e47aa90...`）6/6 `success`（`release`: Linux `150517061487`、macOS `150517061768`、Windows `150517061798`；`verify-release`: macOS `150517636006`、Linux `150517636050`、Windows `150517636062`）；`release.sh D 0.1.4` exit 0，6 份资产验证完成（`midway-v0.1.4-aarch64-apple-darwin.tar.gz` 373507B `.sha256` 108B、`midway-v0.1.4-x86_64-pc-windows-msvc.zip` 259203B `.sha256` 107B、`midway-v0.1.4-x86_64-unknown-linux-gnu.tar.gz` 445345B `.sha256` 112B）。
 **Dependencies:** FB-05　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
 - [x] AC-1 显式配置路径优先。
 - [x] AC-2 macOS 根目录按用户作用域解析。
-- [x] AC-3 Linux 根目录遵循 XDG（本地注入查表实测 PASS，Ubuntu 原生 CI 待 `v0.1.4` D 组验证）。
-- [x] AC-4 Windows 用户配置根位于 APPDATA（本地注入查表实测 PASS，Windows 原生 CI 待 `v0.1.4` D 组验证）。
+- [x] AC-3 Linux 根目录遵循 XDG（Ubuntu `ci.yml` `150516755406` `linux_path` PASS）。
+- [x] AC-4 Windows 用户配置根位于 APPDATA（Windows `ci.yml` `150516755354` `windows_path` PASS）。
 - [x] AC-5 不安全配置权限被拒绝。
 - [x] AC-6 有效 TOML 可读取。
 - [x] AC-7 坏 TOML 返回 MW-CFG-001。
@@ -1602,8 +1602,8 @@ else:raise ValueError(mode)
 
 - [x] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=explicit)'` (new)
 - [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=mac_path)'` (new)
-- [ ] VER-3 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=linux_path)'` (new)
-- [ ] VER-4 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=windows_path)'` (new)
+- [x] VER-3 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=linux_path)'` (new)
+- [x] VER-4 [D:ci.yml/test/windows-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=windows_path)'` (new)
 - [x] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=unsafe_perms)'` (new)
 - [x] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=parse)'` (new)
 - [x] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test config_paths -E 'test(=invalid)'` (new)
@@ -1622,32 +1622,32 @@ else:raise ValueError(mode)
 
 ### Task FB-06 Unix UDS 本地 IPC 传输层
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos
 **Description:** 只交付 cfg(unix) 的传输，不引入 Windows 实现。按运行时原生可用性分别在 Linux/macOS 执行。 拆出 FB-16,FB-12。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent Cargo.toml`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-12 06:20:08 UTC（基于 `HEAD=9e47aa90081f3e156afd509777dec5e1b4fe28638569abae36ed5a2cd042b8a0`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.4`）。由 Pi 按写集创建 `crates/midway-daemon`（`Cargo.toml`、`src/lib.rs`、`src/transport/mod.rs`、`src/transport/unix.rs`、`tests/uds.rs` 8 用例 `#![cfg(unix)]`）与 `docs/development/ipc-protocol.md` 并更新根 `Cargo.toml`（接入 `crates/midway-daemon` 与离线 `libc = "0.2.191"`）及 `tests/INDEX.md`（`report-fb06-pi.md`）。协调员递增 `Cargo.toml` 至 `0.1.5` 并通过 `cargo build` 刷新 `Cargo.lock`（备妥 `notes-v0.1.5.md`）。`midway-verifier` 首次复核发现 `unix.rs` 重复绑定未处理 `EADDRINUSE` (`AddrInUse`)；协调员已修复 `AlreadyExists | AddrInUse -> MW-IPC-005` 并在 `mac_mode`/`linux_mode` 补充重复绑定冲突及 `0600` 保留断言。随后 `midway-verifier` 独立重验 11/11 门禁全部 PASS（`verify-fb06.md`）：`Cargo.toml` 与 `cargo metadata` 三包均为 `0.1.5`、`version_surface_sync` 4/4 PASS、`uds` 6 条 macOS 过滤（`mac_mode`、`mac_same`、`mac_other`、`mac_unknown`、`long_path`、`no_tcp`）逐一 exit 0、`/tmp` 链接 `libmidway_daemon.rlib` 重复绑定探针返回 `MW-IPC-005`、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、`cargo clippy --all-targets --all-features -- -D warnings` exit 0、`x86_64-pc-windows-msvc` 与 `x86_64-unknown-linux-gnu` 的 `check` & `clippy` 均 exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 38/38 PASS（10 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.5` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.5"}}`。现正由 Claude Code 提交发布（OpenCode & Hermes R1 双审均 PASS，0 P0 / 0 P1 / 0 P2：`review-fb06-opencode-r1.md`、`review-fb06-hermes-r1.md`）；Ubuntu 原生 `linux_mode`/`linux_peer` 及远端 D 组待验证。
 **Dependencies:** FB-11　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
-- [ ] AC-1 macOS socket 权限为 0600。
-- [ ] AC-2 LOCAL_PEERCRED 同用户获准。
-- [ ] AC-3 异用户被拒绝。
-- [ ] AC-4 未知对端身份返回 MW-IPC-005。
-- [ ] AC-5 Linux socket 权限为 0600。
-- [ ] AC-6 SO_PEERCRED 同用户获准。
-- [ ] AC-7 超长 socket 路径返回 MW-CFG-002。
-- [ ] AC-8 创建 TCP listener 数为零。
+- [x] AC-1 macOS socket 权限为 0600。
+- [x] AC-2 LOCAL_PEERCRED 同用户获准。
+- [x] AC-3 异用户被拒绝。
+- [x] AC-4 未知对端身份返回 MW-IPC-005。
+- [ ] AC-5 Linux socket 权限为 0600（待 `ubuntu-latest` CI `v0.1.5` D 组原生验证）。
+- [ ] AC-6 SO_PEERCRED 同用户获准（待 `ubuntu-latest` CI `v0.1.5` D 组原生验证）。
+- [x] AC-7 超长 socket 路径返回 MW-CFG-002。
+- [x] AC-8 创建 TCP listener 数为零。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_mode)'` (new)
-- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_same)'` (new)
-- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_other)'` (new)
-- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_unknown)'` (new)
+- [x] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_mode)'` (new)
+- [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_same)'` (new)
+- [x] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_other)'` (new)
+- [x] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=mac_unknown)'` (new)
 - [ ] VER-5 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=linux_mode)'` (new)
 - [ ] VER-6 [D:ci.yml/test/ubuntu-latest] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=linux_peer)'` (new)
-- [ ] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=long_path)'` (new)
-- [ ] VER-8 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=no_tcp)'` (new)
+- [x] VER-7 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=long_path)'` (new)
+- [x] VER-8 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-daemon --test uds -E 'test(=no_tcp)'` (new)
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2463,6 +2463,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-11 R1 | Hermes | FB-11 候选树（`v0.1.4`，13 文件）及 `notes-v0.1.4.md` | FAIL | 0 / 0 | 1（`notes-v0.1.4.md:4` 声称 Unix ownership 校验） | review-fb11-hermes-r1.md；已删除 `notes-v0.1.4.md:4` 中的 `ownership` 误述并送 R2（代码/测试/台账 0 缺陷），记账于 2026-12-12 05:45:15 UTC |
 | FB-11 R2 | OpenCode | FB-11 R1 修正后最终树（`v0.1.4`，13 文件）及 `notes-v0.1.4.md` | PASS | 0 / 0 | 0 | review-fb11-opencode-r2.md（R1 P2 关闭、`version_surface_sync` 4/4、`config_paths` 7/7、6 文档 32 链/4 表通过），记账于 2026-12-12 05:48:25 UTC |
 | FB-11 R2 | Hermes | FB-11 R1 修正后最终树（`v0.1.4`，13 文件）及 `notes-v0.1.4.md` | PASS | 0 / 0 | 0 | review-fb11-hermes-r2.md（P2-01 关闭、源码/Cargo 摘要未变、`version_surface_sync` 4/4、`config_paths` 7/7 实测通过），记账于 2026-12-12 05:48:25 UTC |
+| FB-06 R1 | OpenCode | FB-06 最终候选树（`v0.1.5`，12 文件）及 `notes-v0.1.5.md` | PASS | 0 / 0 | 0 | review-fb06-opencode-r1.md（`uds` 6/6 macOS、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/`clippy` exit 0、Win/Linux `check` exit 0、`AddrInUse` `MW-IPC-005`、`FB-11` D 组闭环与 22/38+1 台账一致），记账于 2026-12-12 06:28:13 UTC |
+| FB-06 R1 | Hermes | FB-06 最终候选树（`v0.1.5`，12 文件）及 `notes-v0.1.5.md` | PASS | 0 / 0 | 0 | review-fb06-hermes-r1.md（`uds` 6/6 macOS、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/`clippy`/跨端 `check` exit 0、32 链/47 表校验与 `notes-v0.1.5.md` 边界一致），记账于 2026-12-12 06:28:13 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2481,6 +2483,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`（`v0.1.3`）均已 `done / complete`（21/38）；`FB-11`（`v0.1.4`）`in-progress / remote-pending`（`midway-verifier` 10/10 PASS，T-1 全量 32/32 PASS，`x86_64-pc-windows-msvc`/`x86_64-unknown-linux-gnu` check 均 exit 0，OpenCode & Hermes R2 双审 0/0/0 PASS，正由 Claude Code 提交发布） |
-| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）与 `v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6 + 6 资产全绿）均已闭环；现正推进 `v0.1.4`（`FB-11`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）均已 `done / complete`（22/38）；`FB-06`（`v0.1.5`）`in-progress / remote-pending`（`midway-verifier` 11/11 PASS，T-1 全量 38/38 PASS，`x86_64-pc-windows-msvc`/`x86_64-unknown-linux-gnu` check & clippy 均 exit 0，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布） |
+| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）、`v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6）与 `v0.1.4`（`9e47aa90...`、CI `48938265463` 4/4 + Release `48938362253` 6/6 + 6 资产全绿）均已闭环；现正推进 `v0.1.5`（`FB-06`） |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |

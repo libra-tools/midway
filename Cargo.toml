@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/midway-core", "crates/midway-cli"]
+members = ["crates/midway-core", "crates/midway-cli", "crates/midway-daemon"]
 
 [workspace.package]
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/libra-tools/midway"
@@ -27,3 +27,5 @@ tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
 tempfile = "3"
 clap = { version = "4", features = ["derive"] }
 toml = "0.8"
+libc = "0.2.191"
+midway-daemon = { path = "crates/midway-daemon" }

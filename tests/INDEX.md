@@ -8,3 +8,4 @@
 | cli_version | linux, macos, windows | .env.test | 验证版本 JSON 信封 schema_version 及无效参数退出码 2 与错误码 MW-CLI-001 | crates/midway-cli/src/main.rs, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | schema_load | linux, macos, windows | .env.test | 验证配置默认值、新状态版本、未知版本拒绝、结构错误映射及配置序列化往返 | crates/midway-core/src/config/mod.rs, crates/midway-core/src/state/mod.rs |
 | config_paths | linux, macos, windows | .env.test | `explicit`、`mac_path`、`linux_path`、`windows_path` 验证路径选择，`unsafe_perms` 验证 Unix 权限与文件类型（ER-02 精确过滤 `test(=unsafe_perms)`），`parse`、`invalid` 验证 TOML 加载及错误码 | crates/midway-core/src/paths/mod.rs, crates/midway-core/src/config/toml.rs |
+| uds | linux, macos | cfg(unix)；各平台原生测试 | 验证 UDS 0600 权限、原生 UID/GID 对端认证、未知/异用户拒绝、路径容量与纯本地字节流 | crates/midway-daemon/src/transport/mod.rs, crates/midway-daemon/src/transport/unix.rs |

@@ -227,7 +227,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "midway"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "clap",
  "midway-core",
@@ -239,7 +239,7 @@ dependencies = [
 
 [[package]]
 name = "midway-core"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -248,6 +248,16 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "midway-daemon"
+version = "0.1.5"
+dependencies = [
+ "libc",
+ "midway-core",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]
