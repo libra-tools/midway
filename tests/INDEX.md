@@ -6,3 +6,4 @@
 | error_catalog | linux, macos, windows | .env.test | 验证错误码唯一性、登记表一致性、RedactedString 脱敏及 tracing 脱敏 | crates/midway-core/src/error/catalog.rs, crates/midway-core/src/redaction/mod.rs, crates/midway-core/src/telemetry/mod.rs |
 | version_surface_sync | linux, macos, windows | .env.test / MIDWAY_BOOTSTRAP_EXPECT / GITHUB_REF_NAME | 验证根版本引导锁定、workspace 继承、CLI 人读与 JSON 版本输出同步 | Cargo.toml, crates/midway-cli/Cargo.toml, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | cli_version | linux, macos, windows | .env.test | 验证版本 JSON 信封 schema_version 及无效参数退出码 2 与错误码 MW-CLI-001 | crates/midway-cli/src/main.rs, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
+| schema_load | linux, macos, windows | .env.test | 验证配置默认值、新状态版本、未知版本拒绝、结构错误映射及配置序列化往返 | crates/midway-core/src/config/mod.rs, crates/midway-core/src/state/mod.rs |

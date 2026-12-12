@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-11 18:18:29 UTC`
+> **最后快照：** `2026-12-12 04:49:01 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 38 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02`）：17 张家族子卡（`FB-01..FB-31`）与 `FB-04`（`v0.1.0`）已推送；`FIX-01`（`v0.1.1`）已推送并取得 `CI4` 全绿与 Linux Release 产物，因 Windows Release `shasum` 缺失置 `blocked / remote-pending`，保留 `v0.1.0`、`v0.1.1` 不可变并由前滚修复卡 `FIX-02`（`v0.1.2`，`in-progress / remote-pending`）承接解除；Phase 1 待开工 18 张（`FB-05..FB-25` 顺延至 `v0.1.3..v0.1.17`，末三张 `no-release`），已完成 0 张。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 已登记 38 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02`）：`FIX-02`（`v0.1.2`）于 `2026-12-12 04:42:21 UTC` 完成 `CI4`（`48846006604` attempt 3 4/4 `success`）与 `Release`（`48846168360` 6/6 `success`、`release.sh D 0.1.2` exit 0），依次解除 `FIX-01`、`FB-04` 与 17 张家族子卡（`FB-01..FB-31`）阻塞，合计 **20/38 已完成**（`FB-01..FB-31`、`FB-04`、`FIX-01`、`FIX-02` 均 `done / complete`）；Phase 1 推进中 1 张（`FB-05` `v0.1.3`，`in-progress / remote-pending`，`midway-verifier` 8/8 & T-1 25/25 PASS，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布），待开工 17 张（`FB-11..FB-25` 对应 `v0.1.4..v0.1.17`，末三张 `FB-08`/`FB-26`/`FB-27` `no-release`）。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）与 `FIX-01`（`v0.1.1`，`CI4` 全绿、Windows Release 缺 `shasum` `blocked`）已推送；前滚修复 `FIX-02`（`v0.1.2`）处于 `in-progress / remote-pending`；Phase 1 `FB-05..FB-25` 顺延至 `v0.1.3..v0.1.17`，末三张 `no-release`，总计 38 卡（已完成 0/38）。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）均已 `done / complete`（20/38）；`FB-05`（`v0.1.3`）处于 `in-progress / remote-pending`；Phase 1 余 14 张发版卡顺延至 `v0.1.4..v0.1.17`，末三张 `no-release`。 |
 
 当前日期计划 1 份（实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）与 `FIX-01`（`ce2a9391...`，`v0.1.1`）已推送 `origin/main`。`FIX-01` 使三端 `CI4`（`48839995969`）全部 PASS 与 Linux Release 成功产出，但 `release (windows-latest)` 因 `shasum: command not found` 失败，`FIX-01` 与 `FB-04` 均置 `blocked / remote-pending`。前滚修复卡 `FIX-02`（`v0.1.2`）正处于 `in-progress / remote-pending`；Phase 1 其余 18 张卡为 `pending / -`（发版版本顺延为 `v0.1.3..v0.1.17`）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）、`FIX-01`（`ce2a9391...`，`v0.1.1`）与 `FIX-02`（`c4b265fd...`，`v0.1.2`）均已完成 D 组全绿并收口为 `done / complete`（20/38）。当前正执行 `FB-05`（`v0.1.3`，`in-progress / remote-pending`）；Phase 1 其余 17 张卡为 `pending / -`（发版版本为 `v0.1.4..v0.1.17`，末三张 `no-release`）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份，执行中 18 张卡（`FB-01..FB-31` 共 17 张家族子卡已推送 + 前滚修复卡 `FIX-02` `in-progress / remote-pending`）+ 阻塞 2 张（`FB-04`、`FIX-01` `blocked / remote-pending`）+ 待开工 18 张（`FB-05..FB-27`）= 38 张，已完成 0 张。`FIX-02` 已通过 Pi 实施、`midway-verifier` 0.1.2 全套 C①–⑥ 门禁（15/15 PASS：`version_surface_sync` 4/4、20/20 `nextest`、`crates/midway-cli` temp install `midway 0.1.2`、`checksum -> integrity` 实机字节核验、22 项 `rel_guard` PASS）及 OpenCode & Hermes R1 双审（0 P0 / 0 P1 / 0 P2 PASS），正在由 Claude Code 提交推送、执行 C⑧ 与创建 `v0.1.2` C⑨ Release。
+当前实施中计划 1 份：已完成 20 张卡（`FB-01..FB-31` 共 17 张家族子卡 + `FB-04` + `FIX-01` + `FIX-02` 均 `done / complete`）+ 执行中 1 张（`FB-05` `v0.1.3` `in-progress / remote-pending`）+ 待开工 17 张（`FB-11..FB-27`）= 38 张。`FB-05` 已由 Codex 完成 `midway-core` 配置与状态 schema（`schema_load` 5/5、`docs/development/architecture.md`、`tests/INDEX.md`），递增工作区至 `0.1.3` 并由 `midway-verifier` 独立验证 8/8 门禁（T-1 全量 25/25 PASS、隔离安装 `midway 0.1.3`），正在由 Claude Code 提交推送、执行 C⑧ 与创建 `v0.1.3` C⑨ Release（OpenCode & Hermes R1 双审 0/0/0 PASS）。
 
 ## 四、当前执行指针（next action）
 
@@ -43,31 +43,31 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 
 **Phase 0（18 张卡）** 中，`REL-01` 的十七张本地子卡各自完成本地 A/B、fmt、clippy 和 `ER-05` 独立评审，完成签名及 DCO 本地提交并登记 SHA 后解锁后继卡。子卡的 C/D 由唯一发布点 `FB-04` 汇总，集中推送并首发 `v0.1.0`。
 
-**Phase 1（18 张卡 + 前滚修复 `FIX-01`、`FIX-02`）** 待 `FIX-02`（`v0.1.2`）C/D 全绿并解除 `FIX-01` / `FB-04` 阻塞后启动。十五张实现卡各自完成 C/D，逐卡顺延发布 `v0.1.3` 至 `v0.1.17`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
+**Phase 1（18 张卡 + 前滚修复 `FIX-01`、`FIX-02`）** 已于 `FIX-02`（`v0.1.2`）C/D 全绿并依次解除 `FIX-01` / `FB-04` 阻塞后正式启动，当前执行 `FB-05`（`v0.1.3`）。十五张实现卡各自完成 C/D，逐卡发布 `v0.1.3` 至 `v0.1.17`，再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
 
 | 任务卡 | 状态 | 类型 | 直接前置卡 | 发布版本 | 交付内容 | 拆分与收口 |
 |---|---|---|---|---|---|---|
-| `FB-01` | `in-progress` | `implementation` | — | `v0.1.0` | Workspace 骨架与 Core 错误/Lint 基座 | 拆出 `FB-09`；`locally-accepted`（`SHA01=e6ffbc13...`） |
-| `FB-09` | `in-progress` | `implementation` | `FB-01` | `v0.1.0` | 错误目录、脱敏类型与 Tracing 基座 | 自 `FB-01` 拆出；`locally-accepted`（`SHA09=58e76a71...`） |
-| `FB-02` | `in-progress` | `implementation` | `FB-09` | `v0.1.0` | CLI 骨架与 JSON 信封基础设施 | `locally-accepted`（`SHA02=2b36c0c1...`） |
-| `FB-03` | `in-progress` | `implementation` | `FB-02` | `v0.1.0` | Nextest 配置与 CI 触发条件 | 拆出 `FB-33`、`FB-18`、`FB-10`；`locally-accepted`（`SHA03=37efb834...`） |
-| `FB-33` | `in-progress` | `implementation` | `FB-03` | `v0.1.0` | CI Format 与 Clippy 步骤 | 自 `FB-03` 拆出；`locally-accepted`（`SHA33=1272db39...`） |
-| `FB-18` | `in-progress` | `implementation` | `FB-33` | `v0.1.0` | CI 三端矩阵与 Bash 环境 | 自 `FB-03` 拆出、拆出 `FB-21`；`locally-accepted`（`SHA18=cf1e322a...`） |
-| `FB-21` | `in-progress` | `implementation` | `FB-18` | `v0.1.0` | CI Nextest 安装与版本校验 | 自 `FB-18` 拆出、拆出 `FB-34`；`locally-accepted`（`SHA21=0c50e713...`） |
-| `FB-34` | `in-progress` | `implementation` | `FB-21` | `v0.1.0` | CI Nextest 执行与本地复演 | 自 `FB-21` 拆出；`locally-accepted`（`SHA34=b515891e...`） |
-| `FB-10` | `in-progress` | `implementation` | `FB-34` | `v0.1.0` | Release 标签触发与作业上下文 | 自 `FB-03` 拆出、拆出 `FB-35`、`FB-28`、`FB-22`、`FB-19`；`locally-accepted`（`SHA10=73533389...`） |
-| `FB-35` | `in-progress` | `implementation` | `FB-10` | `v0.1.0` | Release 三端矩阵与目标环境 | 自 `FB-10` 拆出；`locally-accepted`（`SHA35=0ba6a853...`） |
-| `FB-28` | `in-progress` | `implementation` | `FB-35` | `v0.1.0` | Release Nextest 固定校验、Parity 与构建 | 自 `FB-10` 拆出；`locally-accepted`（`SHA28=f6b3e982...`） |
-| `FB-22` | `in-progress` | `implementation` | `FB-28` | `v0.1.0` | Release 精确路径打包、摘要与本地预演 | 自 `FB-10` 拆出、拆出 `FB-29`；`locally-accepted`（`SHA22=08baaf8c...`） |
-| `FB-29` | `in-progress` | `implementation` | `FB-22` | `v0.1.0` | Release 等待发布、资产上传与十步顺序门 | 自 `FB-22` 拆出；`locally-accepted`（`SHA29=fb243a32...`） |
-| `FB-19` | `in-progress` | `implementation` | `FB-29` | `v0.1.0` | `verify-release` 只读上下文与目标环境变量 | 自 `FB-10` 拆出、拆出 `FB-30`、`FB-23`；`locally-accepted`（`SHA19=342ddc94...`） |
-| `FB-30` | `in-progress` | `implementation` | `FB-19` | `v0.1.0` | `verify-release` 三端矩阵、下载与严格摘要核验 | 自 `FB-19` 拆出；`locally-accepted`（`SHA30=12794f90...`） |
-| `FB-23` | `in-progress` | `implementation` | `FB-30` | `v0.1.0` | `verify-release` 归档成员核查、提取与原生架构检查 | 自 `FB-19` 拆出、拆出 `FB-31`；`locally-accepted`（`SHA23=ae7eef9a...`） |
-| `FB-31` | `in-progress` | `implementation` | `FB-23` | `v0.1.0` | `verify-release` 版本/帮助校验、七步顺序与原生复演 | 自 `FB-23` 拆出；`locally-accepted`（`SHA31=fbd85a46...`） |
-| `FB-04` | `blocked` | `release` | `FB-31, DEP-FB-02` | `v0.1.0` | v0.1.0 基线发布验证 | `REL-01` 唯一发布点；`remote-pending`（`f3126947...` 检出失败，由 `FIX-01` 前滚解除） |
-| `FIX-01` | `blocked` | `implementation` | `FB-04` | `v0.1.1` | 升级 `actions/checkout@v6` 兼容 SHA-256 仓库与 semver 测试 | `ER-10`/`ER-02` 前滚修复；`CI4` 全绿、Windows Release `shasum` 缺失 `blocked`，由 `FIX-02` 解除 |
-| `FIX-02` | `in-progress` | `implementation` | `FIX-01` | `v0.1.2` | 跨平台可移植 Python SHA-256 `checksum`/`integrity` | `ER-10`/`ER-02` 前滚修复卡；`remote-pending` |
-| `FB-05` | `pending` | `implementation` | `FIX-02` | `v0.1.3` | 状态/配置 Schema 与核心加载逻辑 | 拆出 `FB-11` |
+| `FB-01` | `done` | `implementation` | — | `v0.1.0` | Workspace 骨架与 Core 错误/Lint 基座 | 拆出 `FB-09`；`complete`（`SHA01=e6ffbc13...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-09` | `done` | `implementation` | `FB-01` | `v0.1.0` | 错误目录、脱敏类型与 Tracing 基座 | 自 `FB-01` 拆出；`complete`（`SHA09=58e76a71...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-02` | `done` | `implementation` | `FB-09` | `v0.1.0` | CLI 骨架与 JSON 信封基础设施 | `complete`（`SHA02=2b36c0c1...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-03` | `done` | `implementation` | `FB-02` | `v0.1.0` | Nextest 配置与 CI 触发条件 | 拆出 `FB-33`、`FB-18`、`FB-10`；`complete`（`SHA03=37efb834...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-33` | `done` | `implementation` | `FB-03` | `v0.1.0` | CI Format 与 Clippy 步骤 | 自 `FB-03` 拆出；`complete`（`SHA33=1272db39...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-18` | `done` | `implementation` | `FB-33` | `v0.1.0` | CI 三端矩阵与 Bash 环境 | 自 `FB-03` 拆出、拆出 `FB-21`；`complete`（`SHA18=cf1e322a...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-21` | `done` | `implementation` | `FB-18` | `v0.1.0` | CI Nextest 安装与版本校验 | 自 `FB-18` 拆出、拆出 `FB-34`；`complete`（`SHA21=0c50e713...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-34` | `done` | `implementation` | `FB-21` | `v0.1.0` | CI Nextest 执行与本地复演 | 自 `FB-21` 拆出；`complete`（`SHA34=b515891e...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-10` | `done` | `implementation` | `FB-34` | `v0.1.0` | Release 标签触发与作业上下文 | 自 `FB-03` 拆出、拆出 `FB-35`、`FB-28`、`FB-22`、`FB-19`；`complete`（`SHA10=73533389...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-35` | `done` | `implementation` | `FB-10` | `v0.1.0` | Release 三端矩阵与目标环境 | 自 `FB-10` 拆出；`complete`（`SHA35=0ba6a853...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-28` | `done` | `implementation` | `FB-35` | `v0.1.0` | Release Nextest 固定校验、Parity 与构建 | 自 `FB-10` 拆出；`complete`（`SHA28=f6b3e982...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-22` | `done` | `implementation` | `FB-28` | `v0.1.0` | Release 精确路径打包、摘要与本地预演 | 自 `FB-10` 拆出、拆出 `FB-29`；`complete`（`SHA22=08baaf8c...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-29` | `done` | `implementation` | `FB-22` | `v0.1.0` | Release 等待发布、资产上传与十步顺序门 | 自 `FB-22` 拆出；`complete`（`SHA29=fb243a32...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-19` | `done` | `implementation` | `FB-29` | `v0.1.0` | `verify-release` 只读上下文与目标环境变量 | 自 `FB-10` 拆出、拆出 `FB-30`、`FB-23`；`complete`（`SHA19=342ddc94...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-30` | `done` | `implementation` | `FB-19` | `v0.1.0` | `verify-release` 三端矩阵、下载与严格摘要核验 | 自 `FB-19` 拆出；`complete`（`SHA30=12794f90...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-23` | `done` | `implementation` | `FB-30` | `v0.1.0` | `verify-release` 归档成员核查、提取与原生架构检查 | 自 `FB-19` 拆出、拆出 `FB-31`；`complete`（`SHA23=ae7eef9a...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-31` | `done` | `implementation` | `FB-23` | `v0.1.0` | `verify-release` 版本/帮助校验、七步顺序与原生复演 | 自 `FB-23` 拆出；`complete`（`SHA31=fbd85a46...`，经 `FB-04`/`FIX-02` 闭环） |
+| `FB-04` | `done` | `release` | `FB-31, DEP-FB-02` | `v0.1.0` | v0.1.0 基线发布验证 | `REL-01` 唯一发布点；`complete`（`f3126947...`，经 `FIX-01`/`FIX-02` 解除阻塞） |
+| `FIX-01` | `done` | `implementation` | `FB-04` | `v0.1.1` | 升级 `actions/checkout@v6` 兼容 SHA-256 仓库与 semver 测试 | `ER-10`/`ER-02` 前滚修复；`complete`（`ce2a9391...`，经 `FIX-02` 解除阻塞） |
+| `FIX-02` | `done` | `implementation` | `FIX-01` | `v0.1.2` | 跨平台可移植 Python SHA-256 `checksum`/`integrity` | `ER-10`/`ER-02` 前滚修复卡；`complete`（`c4b265fd...`，`CI4` `48846006604` 4/4 + `Release` `48846168360` 6/6 全绿） |
+| `FB-05` | `in-progress` | `implementation` | `FIX-02` | `v0.1.3` | 状态/配置 Schema 与核心加载逻辑 | 拆出 `FB-11`；`remote-pending`（本地 `0.1.3` 8/8 & 25/25 PASS，R1 双审 PASS，正发布 `v0.1.3`） |
 | `FB-11` | `pending` | `implementation` | `FB-05` | `v0.1.4` | 跨平台目录解析、安全权限与 TOML 解析 | 自 `FB-05` 拆出 |
 | `FB-06` | `pending` | `implementation` | `FB-11` | `v0.1.5` | Unix UDS 本地 IPC 传输层 | 拆出 `FB-16`、`FB-12` |
 | `FB-16` | `pending` | `implementation` | `FB-06` | `v0.1.6` | Windows Named Pipe 传输与 DACL 校验 | 自 `FB-06` 拆出 |

@@ -1,6 +1,6 @@
 # Midway MW-01 工程基座计划（2026-12-10）
 
-制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，因远端 `checkout@v4` 失败及 Windows 缺少 `shasum` 已按 ER-10 / ER-02 依次新增前滚修复 `FIX-01`、`FIX-02` 扩编至 38 卡；制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
+制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿，已解除 `FIX-01`、`FB-04` 与 Phase 0 17 张子卡阻塞；现正推进 Phase 1 `FB-05` `v0.1.3`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
 ### 使用规则
 
 每次推进任务卡，须在同一变更同步[计划执行台账](plan-status.md)的任务状态、版本或提交和 UTC 时间。日期计划已登记于[长期路线图](plan-long.md)。
@@ -852,7 +852,7 @@ else:raise ValueError(mode)
 
 ### Task FB-01 Workspace 骨架与 Core 错误/Lint 基座
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 虚拟 workspace 使用 resolver 3、edition 2024。定义 core Result 边界及隔离变量，ERR 目录属 FB-09。两份 ignore 仅随附登记测试环境；先复制 .env.test.example。 拆出 FB-09。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 14:37:41 UTC（R1 修复后复验）及 2026-12-11 14:41:50 UTC（ER-05 R2 双审 PASS & 本地签名提交）：`SHA01=e6ffbc13e4877f09548a1cbed7c9699a8c9d3fec7f3c187a4a678d51ba1b12a1`（父提交 `START_SHA=33bc6aca...`，`family.sh child` PASS，未推送）；`baseline.sh absent Cargo.toml` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy --all-targets --all-features -- -D warnings` exit 0（含 Linux/Windows 交叉 clippy 均 0 warning）；`panic_guard.py crates` exit 0；`paths_isolation` 7/7 PASS。OpenCode R2 与 Hermes R2 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）。未跟踪 `Cargo.lock` 保留给 FB-04。
@@ -891,7 +891,7 @@ else:raise ValueError(mode)
 
 ### Task FB-09 错误目录、脱敏类型与 Tracing 基座
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** MW-CORE-001、MW-CFG-001..002、MW-CLI-001、MW-IPC-001..006 为唯一码表；RedactedString 输出 [REDACTED]。 自 FB-01 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 14:46:38 UTC（本地复验）及 2026-12-11 14:52:56 UTC（ER-05 双审 PASS & 本地签名提交）：`SHA09=58e76a71109518b2cf01c7a45eebdc0acfe1ae2b8716f85277cbc4df33615595`（父提交 `SHA01=e6ffbc13...`，`family.sh child` PASS，未推送）；`baseline.sh absent crates/midway-core/src/error/mod.rs` exit 0；`cargo +nightly fmt --all --check` exit 0；`cargo clippy`（macOS/Linux/Windows）均 exit 0；`panic_guard.py crates` exit 0；`error_catalog` 6/6 PASS；回归 `paths_isolation` 7/7 PASS；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`Cargo.lock` 留待 FB-04。
@@ -928,7 +928,7 @@ else:raise ValueError(mode)
 
 ### Task FB-02 CLI 骨架与 JSON 信封基础设施
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** crates/midway-cli/Cargo.toml 声明 package.name="midway"，二进制同名。core 定义共享信封，CLI 只渲染。version_surface_sync 在本卡最终树首绿，tag 环境校验 GITHUB_REF_NAME。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 15:00:12 UTC（本地复验）及 2026-12-11 15:06:47 UTC（ER-05 双审 PASS & 本地签名提交）：`SHA02=2b36c0c11ae93f072efbed6d236a2f7228ceb983efcaa960777981e38d55483d`（父提交 `SHA09=58e76a71...`，`family.sh child` PASS，未推送）；`baseline.sh absent Cargo.toml` exit 0；`fmt` / 三端 `clippy` / `panic_guard` exit 0；`version_surface_sync` 4/4 & `cli_version` 3/3 & 全量 20/20 PASS；OpenCode R1 与 Hermes R1 均 `VERDICT: PASS`（0 P0/0 P1/0 P2）；`Cargo.lock` 留待 FB-04。
@@ -967,7 +967,7 @@ else:raise ValueError(mode)
 
 ### Task FB-03 Nextest 配置与 CI 触发条件
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** Nextest 配置与 CI 触发条件。拆出 FB-33、FB-18、FB-10。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 15:07:21 UTC & 15:16:49 UTC（DEP-FB-02 核验，涵盖身份/仓库/权限/标签规则/runner/工作流）：`gh auth status` 为 `genedna`（scopes `gist,read:org,repo,workflow`，具 tag/Release/workflow 写权限）；`gh api repos/libra-tools/midway` 返回 `visibility: "public"`、`permissions: {admin: true, maintain: true, pull: true, push: true, triage: true}`；`rulesets?includes_parents=true` 为 `[]`、`branches/main/protection` 为 HTTP 404、`tags` 为 `[]`、`releases` 为 `[]`（无标签/分支规则阻断）；`actions/permissions` 为 `enabled: true, allowed_actions: all, sha_pinning_required: false`、`actions/permissions/workflow` 为 `default_workflow_permissions: read`（支持按 job 显式声明 `permissions: contents: write`，且 FB-03 本卡仅涉 `ci.yml`）；`actions/runners` 返回 `total_count: 0`（公有仓库使用 GitHub 托管标准三端 runner `ubuntu-latest`/`macos-latest`/`windows-latest`，无自建 runner 需求且公有仓无分钟配额限制；`/rate_limit` `remaining: 4982/5000`；注：`orgs/libra-tools/actions/permissions` 因 token 无 `admin:org` scope 返回 HTTP 403，`orgs/.../billing/actions` 返回 HTTP 410，真实三端 runner 与 `contents: write` 实跑按 DEP-FB-02 约定在 FB-04 推送后按 D 表复核）。2026-12-11 15:12:11 UTC（本地复验）：`baseline.sh absent .config/nextest.toml` exit 0；`cargo nextest show-config test-groups --profile ci --groups mw-ci` 输出 `group: mw-ci (max threads = 1)` 与 `override for ci profile` 匹配 20 测试；`nextest_retry.sh` exit 0（`config_rc=0 live_rc=0 attempts=3`）；`ci_guard.py events` exit 0（AC-4..8 PASS）；`actionlint .github/workflows/ci.yml` exit 0；`workflow_common.py .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS；`fmt`/`clippy` exit 0；`docs/development/ci-and-release.md`（zh-CN）校验 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:23:39 UTC：OpenCode & Hermes R2 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA03=37efb8349331d817808f379b5673e5ef410a32d209de047a5a0744e9341a325b`（parent=`SHA02`、`family.sh child` PASS、不推送）。
@@ -1003,7 +1003,7 @@ else:raise ValueError(mode)
 
 ### Task FB-33 CI Format 与 Clippy 步骤
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** CI Format 与 Clippy 步骤。自 FB-03 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 15:28:17 UTC（基于 `SHA03=37efb834...`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` 权限/runner/workflow 无变更，本卡仅增 `contents: read` 的 `ubuntu-latest` 格式与 Clippy 步骤）；`baseline.sh absent .config/nextest.toml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 实施 `.github/workflows/ci.yml`（`fmt-clippy` 精确四步 `checkout`、`toolchain`、`fmt`、`clippy` 与只读权限）与 `docs/development/ci-and-release.md`（zh-CN），`midway-verifier` 独立复验 `ci_guard.py style`（AC-1..4 PASS）、`ci_guard.py events`（PASS）、`actionlint`（exit 0）、`workflow_common.py`（exit 0）、`cargo +nightly fmt --all --check`（exit 0）、`cargo clippy --all-targets --all-features -- -D warnings`（exit 0）、`version_surface_sync`（4/4 PASS）；`Cargo.lock` 留待 FB-04。2026-12-11 15:35:05 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA33=1272db39bea680a5484bc18df5d91a801c0a6214d8d5208c1b13b10ae67dbdad`（parent=`SHA03`、`family.sh child` PASS、不推送）。
@@ -1033,7 +1033,7 @@ else:raise ValueError(mode)
 
 ### Task FB-18 CI 三端矩阵与 Bash 环境
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** CI 三端矩阵与 Bash 环境。自 FB-03 拆出。拆出 FB-21。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 15:40:16 UTC（基于 `SHA33=1272db39bea680a5484bc18df5d91a801c0a6214d8d5208c1b13b10ae67dbdad`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、公有仓 `libra-tools/midway` 标准 GitHub 托管三端 runner `ubuntu-latest`/`macos-latest`/`windows-latest`）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 追加 `jobs.test` 三端矩阵、`fail-fast: false`、`defaults.run.shell: bash`、`checkout` 与 `dtolnay/rust-toolchain@stable` 并同步更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py matrix`（AC-1..6 PASS）、`ci_guard.py shell`（AC-7..8 PASS）、`ci_guard.py style/events` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:43:20 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA18=cf1e322a16b34c53c08f46a8ea165d729d9b95607fb06b29de16a2b0671e72b5`（parent=`SHA33`、`family.sh child` PASS、不推送）。
@@ -1068,7 +1068,7 @@ else:raise ValueError(mode)
 
 ### Task FB-21 CI Nextest 安装与版本校验
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** CI Nextest 安装与版本校验。自 FB-18 拆出。拆出 FB-34。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 15:46:12 UTC（基于 `SHA18=cf1e322a16b34c53c08f46a8ea165d729d9b95607fb06b29de16a2b0671e72b5`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` `contents: read` 权限与三端标准 runner 策略不变）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.test` 增设 `permissions: contents: read`、`install_nextest`（`taiki-e/install-action@v2` `cargo-nextest@0.9.143`）与 `verify_nextest`（严格匹配 `nextest.sh`）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py version`（AC-1..4 PASS）、`matrix/shell/style/events` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`bash nextest.sh` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 15:49:15 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA21=0c50e7137251db258d413c094c61a015e207b627cfc598a82ea3cb5be76a721c`（parent=`SHA18`、`family.sh child` PASS、不推送）。
@@ -1098,7 +1098,7 @@ else:raise ValueError(mode)
 
 ### Task FB-34 CI Nextest 执行与本地复演
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** CI Nextest 执行与本地复演。自 FB-21 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 15:59:09 UTC（基于 `SHA21=0c50e7137251db258d413c094c61a015e207b627cfc598a82ea3cb5be76a721c`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` `contents: read` 权限与三端标准 runner 策略不变）；`baseline.sh absent .github/workflows/ci.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.test` 追加 `run_tests` 精确步骤并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `ci_guard.py tests/version/matrix/shell/style/events` 全部 PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`bash nextest.sh` exit 0（`0.9.143`），本地 macOS CI 全工作区命令 `cp .env.test.example .env.test && (source .env.test && cargo nextest run --workspace --profile ci --no-tests fail --no-fail-fast --retries 2)` exit 0（`20 tests run: 20 passed, 0 skipped`）；`Cargo.lock` 留待 FB-04。2026-12-11 16:01:45 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA34=b515891e8d106abbb00004e67081b1f77f0f8ff4d7111c1d97cf641f05bea1d6`（parent=`SHA21`、`family.sh child` PASS、不推送）。
@@ -1131,7 +1131,7 @@ else:raise ValueError(mode)
 
 ### Task FB-10 Release 标签触发与作业上下文
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** Release 标签触发与作业上下文。自 FB-03 拆出。拆出 FB-35、FB-28、FB-22、FB-19。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:05:20 UTC（基于 `SHA34=b515891e8d106abbb00004e67081b1f77f0f8ff4d7111c1d97cf641f05bea1d6`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`libra-tools/midway` `default_workflow_permissions: read` 支持工作流显式声明 `permissions: contents: write`，无分支/tag 阻断规则）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 创建 `.github/workflows/release.yml`（`push.tags: ['v*']`、`permissions: contents: write`、`fail-fast: false`、`shell: bash`、`checkout`）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py events`（AC-1..6 PASS）、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 复跑 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:08:05 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA10=73533389fa5b716cf9bf66b6452e455da147309d8db5b92441026d32efcc03b4`（parent=`SHA34`、`family.sh child` PASS、不推送）。
@@ -1163,7 +1163,7 @@ else:raise ValueError(mode)
 
 ### Task FB-35 Release 三端矩阵与目标环境
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** Release 三端矩阵与目标环境。自 FB-10 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:11:57 UTC（基于 `SHA10=73533389fa5b716cf9bf66b6452e455da147309d8db5b92441026d32efcc03b4`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、公有仓 `libra-tools/midway` 标准 GitHub 托管三端 runner 与 `contents: write` 策略不变）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 更新 `.github/workflows/release.yml` 增加三端 `matrix.include` 与 `env.TARGET` 并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py matrix`（AC-1..5 PASS）、`rel_guard.py events`（PASS）、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:14:40 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA35=0ba6a8532b1471f692a899c4b332309732be5acad95b77fc1a08396c6e04f6c2`（parent=`SHA10`、`family.sh child` PASS、不推送）。
@@ -1194,7 +1194,7 @@ else:raise ValueError(mode)
 
 ### Task FB-28 Release Nextest 固定校验、Parity 与构建
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** Release Nextest 固定校验、Parity 与构建。自 FB-10 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:18:04 UTC（基于 `SHA35=0ba6a8532b1471f692a899c4b332309732be5acad95b77fc1a08396c6e04f6c2`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、公有仓 `libra-tools/midway` 三端托管 runner 与 `contents: write` 策略不变）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.release` 追加 `toolchain`、`install_nextest`（`taiki-e/install-action@v2` `cargo-nextest@0.9.143`）、`verify_nextest`、`parity` 与单行 `build` 步骤并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py pin`（AC-1..3 PASS）、`rel_guard.py build`（AC-4..7 PASS）、`matrix/events` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS（顺序复跑 0 leak）；`Cargo.lock` 留待 FB-04。2026-12-11 16:20:45 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA28=f6b3e98228c744bdcc0116e8a0beef1e05a88fc9ff956fc91c7bd1acec346af6`（parent=`SHA35`、`family.sh child` PASS、不推送）。
@@ -1228,7 +1228,7 @@ else:raise ValueError(mode)
 
 ### Task FB-22 Release 精确路径打包、摘要与本地预演
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** Release 精确路径打包、摘要与本地预演。自 FB-10 拆出。拆出 FB-29。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:25:19 UTC（基于 `SHA28=f6b3e98228c744bdcc0116e8a0beef1e05a88fc9ff956fc91c7bd1acec346af6`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 添加 `env.ARCHIVE`、精确路径 `package` 与 `checksum` 并更新 `docs/development/ci-and-release.md`（zh-CN）；经 `cargo build --locked --release -p midway --target aarch64-apple-darwin` 后，`midway-verifier` 独立复验 `rel_guard.py`（`linux`/`macos`/`windows`/`package_meta`/`dry`/`build`/`pin`/`matrix`/`events` 9 模式全部 PASS，`dry` 负例按预期拒绝仅含 `midway-old` 目录）、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:28:00 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA22=08baaf8cf2920e5dbcd32ba8cd70876967e0bfeaa01979bcf8479ebcabd09dfd`（parent=`SHA28`、`family.sh child` PASS、不推送）。
@@ -1266,7 +1266,7 @@ else:raise ValueError(mode)
 
 ### Task FB-29 Release 等待发布、资产上传与十步顺序门
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** Release 等待发布、资产上传与十步顺序门。自 FB-22 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:31:19 UTC（基于 `SHA22=08baaf8cf2920e5dbcd32ba8cd70876967e0bfeaa01979bcf8479ebcabd09dfd`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`contents: write` 权限、`tags/releases` 空基线）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 为 `jobs.release` 增设 `env.GH_TOKEN: ${{ github.token }}`、`wait_release` 与 `upload` 形成完整十步并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py`（`assets`/`order`/`package_meta`/`linux`/`macos`/`windows`/`build`/`pin`/`matrix`/`events` 10 模式全过，AC-1..6 PASS）、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:34:05 UTC：OpenCode & Hermes R1 双审 PASS（0/0/0），Claude Code 本地签名 + DCO 提交 `SHA29=fb243a32e9b987a2c7333612bd8e3fb4b8a7dcfc4070527bc05c0d04e8fbb3d0`（parent=`SHA22`、`family.sh child` PASS、不推送）。
@@ -1299,7 +1299,7 @@ else:raise ValueError(mode)
 
 ### Task FB-19 verify-release 只读上下文与目标环境变量
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** verify-release 只读上下文与目标环境变量。自 FB-10 拆出。拆出 FB-30、FB-23。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:39:37 UTC（基于 `SHA29=fb243a32e9b987a2c7333612bd8e3fb4b8a7dcfc4070527bc05c0d04e8fbb3d0`）：继承同会话 `DEP-FB-02` 有效核验（`genedna`、`contents: read` 只读权限）；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 追加 `jobs.verify-release`（`needs: release`、`permissions: contents: read`、`GH_TOKEN`、`fail-fast: false`、`shell: bash` 与 `verify_context` 占位步）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py needs`（AC-1..8 PASS）、`assets`/`order` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 16:43:00 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA19=342ddc94ad22fa5f586a6734a8ec8e98b38394bec235f6a6385def5a22a1e63b`（parent=`SHA29`、`family.sh child` PASS、不推送）。
@@ -1333,7 +1333,7 @@ else:raise ValueError(mode)
 
 ### Task FB-30 verify-release 三端矩阵、下载与严格摘要核验
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** verify-release 三端矩阵、下载与严格摘要核验。自 FB-19 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:49:08 UTC（基于 `SHA19=342ddc94ad22fa5f586a6734a8ec8e98b38394bec235f6a6385def5a22a1e63b`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 中补齐三端 `matrix.include`、`TARGET`/`ARCHIVE` 环境变量、`download` 与严格 `integrity`（正则文件名检查 + `hashlib.file_digest` SHA-256 字节全等核验）并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py verify_matrix`（AC-1..6 PASS）、`download`（AC-7 PASS）、`integrity`（AC-8 PASS）、`needs`/`assets`/`order` PASS、`actionlint` exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、`ci-and-release.md` 格式与语义一致；`Cargo.lock` 留待 FB-04。2026-12-11 16:52:30 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38`（parent=`SHA19`、`family.sh child` PASS、不推送）。
@@ -1369,7 +1369,7 @@ else:raise ValueError(mode)
 
 ### Task FB-23 verify-release 归档成员核查、提取与原生架构检查
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** verify-release 归档成员核查、提取与原生架构检查。自 FB-19 拆出。拆出 FB-31。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 16:57:35 UTC（基于 `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `inspect_archive`（Windows 单一 `midway.exe` 非目录 zip 核验、Unix 单一普通文件 `midway` tar 核验与精确空白格式）、`extract`（解包至 `verified/` 并校验 Unix `+x` 权限）与 `verify_arch`（三端架构核查），并更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py inspect_archive`/`extract`/`arch`/`verify_matrix`/`download`/`integrity`/`needs`/`assets`/`order` 全 PASS、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS、macOS 实机归档正反测试及 `ci-and-release.md` 语义格式均 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 17:00:23 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873`（parent=`SHA30`、`family.sh child` PASS、不推送）。
@@ -1404,7 +1404,7 @@ else:raise ValueError(mode)
 
 ### Task FB-31 verify-release 版本/帮助校验、七步顺序与原生复演
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / locally-accepted　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** verify-release 版本/帮助校验、七步顺序与原生复演。自 FB-23 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 17:07:32 UTC（基于 `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873`）：继承同会话 `DEP-FB-02` 有效核验；`baseline.sh absent .github/workflows/release.yml` exit 0；`version_surface_sync` 4/4 PASS。由 Pi 在 `.github/workflows/release.yml` 的 `verify-release` 追加 `verify_version` 与 `verify_help` 完成精确 7 步链，重编 `aarch64-apple-darwin` release 并实测 `rel_guard.py version/help/verify/native` 全 PASS，同步更新 `docs/development/ci-and-release.md`（zh-CN）；`midway-verifier` 独立复验 `rel_guard.py version/help/verify/native`（含单文件 Mach-O 通过及 `extra.c`/`extra.txt` 拒绝）、17 项回归模式全 exit 0、`actionlint`（含 `shellcheck`）exit 0、`workflow_common.py` exit 0、`version_surface_sync` 4/4 PASS 及 `ci-and-release.md` 语义格式 PASS；`Cargo.lock` 留待 FB-04。2026-12-11 17:10:38 UTC：OpenCode & Hermes R1 双审均 PASS（0 P0 / 0 P1 / 0 P2），Claude Code 本地签名 + DCO 提交 `SHA31=fbd85a46557240192c0272fa1e787a2aa731f97a98aaace1175453511a3a9b22`（parent=`SHA23`、`family.sh child` PASS、不推送）。
@@ -1439,7 +1439,7 @@ else:raise ValueError(mode)
 
 ### Task FB-04 v0.1.0 基线发布验证
 
-**Task type:** release　**Lifecycle / Acceptance:** blocked / remote-pending　**Platform set:** linux,macos,windows
+**Task type:** release　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 聚合 REL-01，DEP-FB-03 仅作上游参照。发布前准备 notes 草稿，发布点校验引导定值。PGP、DCO、临时安装、Release 状态与原生制品证据均归公共门。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
 **Current evidence:** 2026-12-11 17:13:24 UTC（基于 `HEAD=SHA31`）：
@@ -1447,21 +1447,21 @@ else:raise ValueError(mode)
   `START_SHA=33bc6acaa980f3b0a23cc99741bd712c920639388e01f9665e4b16489e565abe` -> `SHA01=e6ffbc13e4877f09548a1cbed7c9699a8c9d3fec7f3c187a4a678d51ba1b12a1` -> `SHA09=58e76a71109518b2cf01c7a45eebdc0acfe1ae2b8716f85277cbc4df33615595` -> `SHA02=2b36c0c11ae93f072efbed6d236a2f7228ceb983efcaa960777981e38d55483d` -> `SHA03=37efb8349331d817808f379b5673e5ef410a32d209de047a5a0744e9341a325b` -> `SHA33=1272db39bea680a5484bc18df5d91a801c0a6214d8d5208c1b13b10ae67dbdad` -> `SHA18=cf1e322a16b34c53c08f46a8ea165d729d9b95607fb06b29de16a2b0671e72b5` -> `SHA21=0c50e7137251db258d413c094c61a015e207b627cfc598a82ea3cb5be76a721c` -> `SHA34=b515891e8d106abbb00004e67081b1f77f0f8ff4d7111c1d97cf641f05bea1d6` -> `SHA10=73533389fa5b716cf9bf66b6452e455da147309d8db5b92441026d32efcc03b4` -> `SHA35=0ba6a8532b1471f692a899c4b332309732be5acad95b77fc1a08396c6e04f6c2` -> `SHA28=f6b3e98228c744bdcc0116e8a0beef1e05a88fc9ff956fc91c7bd1acec346af6` -> `SHA22=08baaf8cf2920e5dbcd32ba8cd70876967e0bfeaa01979bcf8479ebcabd09dfd` -> `SHA29=fb243a32e9b987a2c7333612bd8e3fb4b8a7dcfc4070527bc05c0d04e8fbb3d0` -> `SHA19=342ddc94ad22fa5f586a6734a8ec8e98b38394bec235f6a6385def5a22a1e63b` -> `SHA30=12794f907604be661465b1c963b5fea033e86b51a5dd15a4583fd944147d0a38` -> `SHA23=ae7eef9a3c5e808ed042d0ee91f9f0a79712bd42bdac544ff12149a6b7f8e873` -> `SHA31=fbd85a46557240192c0272fa1e787a2aa731f97a98aaace1175453511a3a9b22`。
 - **DEP-FB-02 实时复核：** `gh api repos/libra-tools/midway` 返回 `default_branch=main`、`visibility=public`、`admin/push/maintain=true`；Actions `enabled=true`、`allowed_actions=all`、`default_workflow_permissions=read`；远端 `tags=[]`、`releases=[]`、`actions/runs.total_count=0`，`origin/main` 位于 `START_SHA`。
 - **midway-verifier C①–⑥ 完整门禁 & C⑦–⑨ 发布（`verify-fb04.md`、`publish-fb04.md`）：** 本地 20/20 与 4/4 通过，R1 双审 PASS；Claude Code 提交推送 `LOCAL_SHA=REMOTE_SHA=f3126947e4f941f559b678e0ca1fd3d3e10a9aebda3468fd8194ceca9706f310`；`c8_parity.sh` PASS（`entries=54`、`local=remote=87ffa3182a3529fe24bcc56d0aeb95c3b01ca3d97a2346b43f793692e11a1c21`）；`release.sh C9 0.1.0` 创建 `refs/tags/v0.1.0`（peel=`REMOTE_SHA`）与 Release `https://github.com/libra-tools/midway/releases/tag/v0.1.0`（正文含 `midway version`、`assets=0`）。
-- **D 组远端失败记录（2026-12-11 17:21 UTC，置 `blocked` 并立卡 `FIX-01`）：** `ci.yml` run `48835031762`（`fmt-clippy` `150159375160`、`test (ubuntu-latest)` `150159374633`、`test (windows-latest)` `150159375273`）与 `release.yml` run `48835192530`（三端 `release` `150159929333` / `150159929693` / `150159929869` 失败，`verify-release` `150160745313` skipped）均在 `actions/checkout@v4` 报 `fatal: couldn't find remote ref f3126947...`。根因为 `libra-tools/midway` 采用 SHA-256 对象格式，`checkout@v4` 以默认 SHA-1 `git init` 导致无法拉取。按 `ER-10` 与 `immutable-release` 保留 `v0.1.0` 不变，等待 `FIX-01`（`v0.1.1`）远端 D 组全绿后解除阻塞。
+- **D 组远端失败记录与前滚解除（`blocked` → `in-progress` → `done`）：** `ci.yml` run `48835031762` 与 `release.yml` run `48835192530` 在 `actions/checkout@v4` 因 SHA-256 仓库检出失败后置 `blocked` 并保留 `v0.1.0` 不可变；经前滚修复 `FIX-01`（`v0.1.1`、`CI4` 4/4 全绿）与 `FIX-02`（`v0.1.2`、`2026-12-12 04:42:21 UTC` CI `48846006604` attempt 3 4/4 `success` + Release `48846168360` 6/6 `success`、`release.sh D 0.1.2` exit 0），继承与前滚阻塞全部解除，连同 `FB-01..FB-31`（17 张家族子卡）于 `2026-12-12 04:53:12 UTC` 同步收口为 `done / complete`。
 **Dependencies:** FB-31,DEP-FB-02,FIX-01　**Full-suite trigger:** T-2（家族发布点）
 **Acceptance criteria:**
 
 - [x] AC-1 十七笔本地提交父链精确匹配。
 - [x] AC-2 首发根版本恰为 0.1.0。
 - [x] AC-3 首版 Release 说明登记离线版本命令。
-- [ ] AC-4 已发布 body 含 midway version（另需 FIX-01 D 组前滚闭环）。
+- [x] AC-4 已发布 body 含 midway version（`v0.1.0` 不可变保留，`FIX-01`/`FIX-02` 已补齐 D 组全绿闭环）。
 
 **Verification:**
 
 - [x] VER-1 [local:macos] `bash "$checkdir/family.sh" chain`
 - [x] VER-2 [local:macos] `python3 -c 'assert __import__("tomllib").load(open("Cargo.toml","rb"))["workspace"]["package"]["version"]=="0.1.0"'`
 - [x] VER-3 [local:macos] `grep -Fq "midway version" "$NOTES_FILE"`
-- [ ] VER-4 [local:macos] `bash "$checkdir/release.sh" D`（等待 FIX-01 D 组后复核）
+- [x] VER-4 [local:macos] `bash "$checkdir/release.sh" D`（`v0.1.0` 保留不可变；`FIX-02` `v0.1.2` `release.sh D 0.1.2` 于 `2026-12-12 04:41:31 UTC` 验证 exit 0）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -1477,10 +1477,10 @@ else:raise ValueError(mode)
 
 ### Task FIX-01 升级 actions/checkout@v6 与 semver 根版本测试（前滚修复 FB-04）
 
-**Task type:** implementation　**Lifecycle / Acceptance:** blocked / remote-pending　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 按 ER-10 / ER-02 响应 FB-04 `v0.1.0` 远端 `actions/checkout@v4` 检出 SHA-256 仓库失败：保留 `v0.1.0` 不可变记录，将 CI 与 Release 工作流的 `actions/checkout@v4` 升级为 `actions/checkout@v6`（含 PR #2439 SHA-256 初始化支持），同步更新 `docs/development/ci-and-release.md` 并在 `crates/midway-core/tests/paths_isolation.rs` 将根版本断言从固定 `"0.1.0"` 泛化为严格 semver + `CARGO_PKG_VERSION` 一致性校验，发版 `v0.1.1`。
 **Out of scope:** 限于本卡所列工作流检出升级、semver 测试及对应文档更新；不改产品架构边界。
-**Current evidence:** 2026-12-11 17:34:06 UTC：开机 `version_surface_sync` 4/4 PASS（`0.1.0`）、`libra status` 干净。由 Pi 按写集修改 `.github/workflows/ci.yml`、`.github/workflows/release.yml`、`docs/development/ci-and-release.md`、`crates/midway-core/tests/paths_isolation.rs`（`report-fix01-pi.md`），随后递增 `Cargo.toml` 至 `0.1.1` 并通过 `cargo build` 刷新 `Cargo.lock`，准备 `notes-v0.1.1.md`（含 `midway version`）。`midway-verifier` 独立运行 15/15 门禁全部 PASS（`verify-fix01.md`）：`Cargo.toml` 与 `cargo metadata` 版本均为 `0.1.1`、`version_surface_sync` 4/4 PASS、`cargo +nightly fmt --all -- --check` exit 0、`cargo clippy --workspace --all-targets -- -D warnings` exit 0、`panic_guard.py crates` exit 0、全量 `cargo nextest run --all --no-fail-fast --retries 2` 20/20 PASS（6 二进制、0 skipped、0 failed）、release 构建与 `--target aarch64-apple-darwin` 构建 exit 0、临时根目录 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.1` 与 JSON `{"schema_version":"1","ok":true,"data":{"version":"0.1.1"}}`、`ci_guard.py` 6/6、`rel_guard.py` 20/20、`GITHUB_REF_NAME=v0.1.1 rel_guard.py native` PASS、`actionlint` 与 `workflow_common.py` PASS；协调员已同步更新 `ci-and-release.md` 本地示例命令与 `FIX-01` 段落。2026-12-11 17:43:44 UTC：OpenCode R1 FAIL（0/0/1：`plan-long.md:147` 概述）、Hermes R1 FAIL（0/1/0：`plan-20261210-foundation-bootstrap.md:204` 37 卡/666 卡对与 `plan-long.md:147`）；已按要求统一同步上述两处及主计划 `:3`/`:42-43` 为 37 卡（666 卡对）与 `v0.1.0..v0.1.16`。2026-12-11 17:45:47 UTC：OpenCode & Hermes R2 双审均 PASS（0 P0 / 0 P1 / 0 P2）。Claude Code 提交推送 9 文件至 `origin/main`（`LOCAL_SHA=REMOTE_SHA=ce2a93910374c05a062d4c2ee863802b24a9781ebf7bffc9ed063839d32d598c`，`c8_parity.sh` 54 entries PASS），并创建不可变 `v0.1.1` tag/Release（`release.sh C9/D 0.1.1` PASS）。远端 `ci.yml`（run `48839995969`）全部 4 个 job（`fmt-clippy` `150177040670`、`test (macos-latest)` `150177041118`、`test (windows-latest)` `150177041286`、`test (ubuntu-latest)` `150177041306`）均为 `completed / success`，证实 `actions/checkout@v6` 已修复 SHA-256 检出。`release.yml`（run `48840186509`）`release (ubuntu-latest)` `150177722884` `completed / success`，但 `release (windows-latest)` `150177722820` 在 `checksum` 步因 Git Bash 缺乏 `shasum` 失败（exit 127）；按 ER-10 / `immutable-release` 保留 `v0.1.1` 不变，记为 `blocked / remote-pending` 并由 `FIX-02`（`v0.1.2`）前滚修复。
+**Current evidence:** 2026-12-11 17:34:06 UTC：开机 `version_surface_sync` 4/4 PASS（`0.1.0`）、`libra status` 干净。由 Pi 按写集修改 `.github/workflows/ci.yml`、`.github/workflows/release.yml`、`docs/development/ci-and-release.md`、`crates/midway-core/tests/paths_isolation.rs`（`report-fix01-pi.md`），随后递增 `Cargo.toml` 至 `0.1.1` 并通过 `cargo build` 刷新 `Cargo.lock`，准备 `notes-v0.1.1.md`（含 `midway version`）。`midway-verifier` 独立运行 15/15 门禁全部 PASS（`verify-fix01.md`）：`Cargo.toml` 与 `cargo metadata` 版本均为 `0.1.1`、`version_surface_sync` 4/4 PASS、`cargo +nightly fmt --all -- --check` exit 0、`cargo clippy --workspace --all-targets -- -D warnings` exit 0、`panic_guard.py crates` exit 0、全量 `cargo nextest run --all --no-fail-fast --retries 2` 20/20 PASS（6 二进制、0 skipped、0 failed）、release 构建与 `--target aarch64-apple-darwin` 构建 exit 0、临时根目录 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.1` 与 JSON `{"schema_version":"1","ok":true,"data":{"version":"0.1.1"}}`、`ci_guard.py` 6/6、`rel_guard.py` 20/20、`GITHUB_REF_NAME=v0.1.1 rel_guard.py native` PASS、`actionlint` 与 `workflow_common.py` PASS；协调员已同步更新 `ci-and-release.md` 本地示例命令与 `FIX-01` 段落。2026-12-11 17:43:44 UTC：OpenCode R1 FAIL（0/0/1：`plan-long.md:147` 概述）、Hermes R1 FAIL（0/1/0：`plan-20261210-foundation-bootstrap.md:204` 37 卡/666 卡对与 `plan-long.md:147`）；已按要求统一同步上述两处及主计划 `:3`/`:42-43` 为 37 卡（666 卡对）与 `v0.1.0..v0.1.16`。2026-12-11 17:45:47 UTC：OpenCode & Hermes R2 双审均 PASS（0 P0 / 0 P1 / 0 P2）。Claude Code 提交推送 9 文件至 `origin/main`（`LOCAL_SHA=REMOTE_SHA=ce2a93910374c05a062d4c2ee863802b24a9781ebf7bffc9ed063839d32d598c`，`c8_parity.sh` 54 entries PASS），并创建不可变 `v0.1.1` tag/Release（`release.sh C9/D 0.1.1` PASS）。远端 `ci.yml`（run `48839995969`）全部 4 个 job（`fmt-clippy` `150177040670`、`test (macos-latest)` `150177041118`、`test (windows-latest)` `150177041286`、`test (ubuntu-latest)` `150177041306`）均为 `completed / success`，证实 `actions/checkout@v6` 已修复 SHA-256 检出。`release.yml`（run `48840186509`）`release (ubuntu-latest)` `150177722884` `completed / success`，但 `release (windows-latest)` `150177722820` 在 `checksum` 步因 Git Bash 缺乏 `shasum` 失败（exit 127）；按 ER-10 / `immutable-release` 保留 `v0.1.1` 不变，先置 `blocked` 并由 `FIX-02`（`v0.1.2`）前滚修复。2026-12-12 04:42:21 UTC：`FIX-02`（`v0.1.2`）`CI4` 与 `Release`（含 Windows `checksum`/`integrity` 与 `verify-release`）全绿通过，本卡按 `blocked` → `in-progress` → `done` 完成解除阻塞并收口为 `done / complete`。
 **Dependencies:** FB-04　**Full-suite trigger:** T-1 / T-2（独立发布）
 **Acceptance criteria:**
 
@@ -1497,7 +1497,7 @@ else:raise ValueError(mode)
 - [x] VER-2 [local:macos] `for m in events matrix pin build linux macos windows package_meta assets order needs verify_matrix download integrity inspect_archive extract arch version help verify; do python3 "$checkdir/rel_guard.py" "$m"; done && GITHUB_REF_NAME=v0.1.1 python3 "$checkdir/rel_guard.py" native`（AC-2、6）
 - [x] VER-3 [local:macos] `(source .env.test && cargo nextest run --no-tests fail -p midway-core --test paths_isolation -E 'test(=root)' && cargo nextest run --no-tests fail -p midway --test version_surface_sync) 2>&1 | cat`（AC-3、4）
 - [x] VER-4 [local:macos] `actionlint .github/workflows/ci.yml .github/workflows/release.yml && python3 "$checkdir/workflow_common.py" .github/workflows/ci.yml && python3 "$checkdir/workflow_common.py" .github/workflows/release.yml`（AC-1、2、6）
-- [ ] VER-5 [remote:linux,macos,windows] `ci.yml`（CI4）与 `v0.1.1` `release.yml`（TAG3 + VERIFY3）及 `bash "$checkdir/release.sh" D 0.1.1` 全绿（AC-1、2、4；`CI4` 4/4 `success`，`release (windows-latest)` `checksum` 缺失 `shasum`，由 `FIX-02` `v0.1.2` 前滚修复）
+- [x] VER-5 [remote:linux,macos,windows] `ci.yml`（CI4）与 `v0.1.1` `release.yml`（TAG3 + VERIFY3）及 `bash "$checkdir/release.sh" D 0.1.1` 全绿（AC-1、2、4；`CI4` `48839995969` 4/4 `success`，`v0.1.1` `release` Windows `checksum` 缺 `shasum` 不可变保留，已由 `FIX-02` `v0.1.2` `48846168360` 6/6 全绿完成前滚修复）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -1513,10 +1513,10 @@ else:raise ValueError(mode)
 
 ### Task FIX-02 移植 Release checksum 与 integrity 至 Python hashlib（前滚修复 FIX-01）
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 按 ER-10 / ER-02 响应 `FIX-01` `v0.1.1` 远端 `release (windows-latest)` `checksum` 因缺乏 `shasum` 失败：保留 `v0.1.0`、`v0.1.1` 不可变记录，将 `.github/workflows/release.yml` 的 `checksum` 与 `integrity` 统一改用可移植 Python 探测（`PY=python3; python3 -c '' >/dev/null 2>&1 || PY=python`）与 `hashlib.file_digest` 生成/校验严格 ASCII LF `.sha256`；同步更新 `docs/development/ci-and-release.md`、`rel_guard.py`、`docs_check.py` 与计划台账，发版 `v0.1.2`。
 **Out of scope:** 限于 `.github/workflows/release.yml` 的 `checksum`/`integrity`、版本递增与对应说明/守卫文档；不改产品代码边界。
-**Current evidence:** 2026-12-11 18:08:41 UTC：开机预检 `version_surface_sync` 4/4 PASS（`0.1.1`）、`libra status` 干净；Pi 等 4 个 Rex 代理重置至新会话。由 Pi 按写集更新 `.github/workflows/release.yml`（`checksum` 与 `integrity`）与 `docs/development/ci-and-release.md`（`report-fix02-pi.md`），随后递增 `Cargo.toml` 至 `0.1.2` 并通过 `cargo build` 刷新 `Cargo.lock`，准备 `notes-v0.1.2.md`（含 `midway version`）。`midway-verifier` 独立运行 15/15 门禁全部 PASS（`verify-fix02.md`）：`Cargo.toml` 与 `cargo metadata` 版本均为 `0.1.2`、`version_surface_sync` 4/4 PASS、`cargo +nightly fmt --all -- --check` exit 0、`cargo clippy --workspace --all-targets -- -D warnings` exit 0、`panic_guard.py crates` exit 0、全量 `cargo nextest run --all --no-fail-fast --retries 2` 20/20 PASS（6 二进制、0 skipped、0 failed）、release 构建与 `--target aarch64-apple-darwin` 构建 exit 0、临时根目录 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.2` 与 JSON `{"schema_version":"1","ok":true,"data":{"version":"0.1.2"}}`、`ci_guard.py` 6/6、`rel_guard.py` 22/22（含 `dry` 与 `GITHUB_REF_NAME=v0.1.2 native`）、真实 `checksum -> integrity` 108B ASCII LF 实测及 CRLF/篡改拒绝验证 PASS、`actionlint -shellcheck=/opt/homebrew/bin/shellcheck` 与 `workflow_common.py` PASS；协调员已同步更新 `rel_guard.py`、`docs_check.py`（`'0.1.17'`）、`plan-long.md`、`plan-status.md` 与本计划至 38 卡（703 卡对）/ `v0.1.0..v0.1.17`。2026-12-11 18:18:29 UTC：OpenCode & Hermes `FIX-02 R1` 双审均 PASS（0 P0 / 0 P1 / 0 P2：`review-fix02-opencode-r1.md`、`review-fix02-hermes-r1.md`），交由 Claude Code 提交推送 7 文件、执行 C⑧ 并创建 `v0.1.2` C⑨ Release，等待远端 D 组全绿。
+**Current evidence:** 2026-12-11 18:08:41 UTC：开机预检 `version_surface_sync` 4/4 PASS（`0.1.1`）、`libra status` 干净；Pi 等 4 个 Rex 代理重置至新会话。由 Pi 按写集更新 `.github/workflows/release.yml`（`checksum` 与 `integrity`）与 `docs/development/ci-and-release.md`（`report-fix02-pi.md`），随后递增 `Cargo.toml` 至 `0.1.2` 并通过 `cargo build` 刷新 `Cargo.lock`，准备 `notes-v0.1.2.md`（含 `midway version`）。`midway-verifier` 独立运行 15/15 门禁全部 PASS（`verify-fix02.md`）：`Cargo.toml` 与 `cargo metadata` 版本均为 `0.1.2`、`version_surface_sync` 4/4 PASS、`cargo +nightly fmt --all -- --check` exit 0、`cargo clippy --workspace --all-targets -- -D warnings` exit 0、`panic_guard.py crates` exit 0、全量 `cargo nextest run --all --no-fail-fast --retries 2` 20/20 PASS（6 二进制、0 skipped、0 failed）、release 构建与 `--target aarch64-apple-darwin` 构建 exit 0、临时根目录 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.2` 与 JSON `{"schema_version":"1","ok":true,"data":{"version":"0.1.2"}}`、`ci_guard.py` 6/6、`rel_guard.py` 22/22（含 `dry` 与 `GITHUB_REF_NAME=v0.1.2 native`）、真实 `checksum -> integrity` 108B ASCII LF 实测及 CRLF/篡改拒绝验证 PASS、`actionlint -shellcheck=/opt/homebrew/bin/shellcheck` 与 `workflow_common.py` PASS；协调员已同步更新 `rel_guard.py`、`docs_check.py`（`'0.1.17'`）、`plan-long.md`、`plan-status.md` 与本计划至 38 卡（703 卡对）/ `v0.1.0..v0.1.17`。2026-12-11 18:18:29 UTC：OpenCode & Hermes `FIX-02 R1` 双审均 PASS（0 P0 / 0 P1 / 0 P2：`review-fix02-opencode-r1.md`、`review-fix02-hermes-r1.md`），交由 Claude Code 提交推送 7 文件（`LOCAL_SHA=REMOTE_SHA=c4b265fdc008dcf620473f850e81046485e402b8a00adae187a28cc3c1b3e408`、`c8_parity.sh` 54 entries `local=remote=8a99c0a6d08783c4adbbb731960f1f975ea1184c57148e79ee2ae7b7c3ea55aa`）并创建 `v0.1.2` tag/Release（peel=`c4b265fd...`）。远端 D 组全绿证据：`release.yml` run `48846168360`（`push` `v0.1.2`、`headSha=c4b265fd...`）6/6 `success`（`release`: Windows `150199041255`、macOS `150199041856`、Linux `150199041942`；`verify-release`: Windows `150206314207`、macOS `150206314215`、Linux `150206314283`），`release.sh D 0.1.2` exit 0（6 份资产：`midway-v0.1.2-aarch64-apple-darwin.tar.gz` 373512B `.sha256` 108B、`midway-v0.1.2-x86_64-pc-windows-msvc.zip` 259180B `.sha256` 107B、`midway-v0.1.2-x86_64-unknown-linux-gnu.tar.gz` 433016B `.sha256` 112B）；`ci.yml` run `48846006604`（`push` `main`、`headSha=c4b265fd...`）经 `ER-10` 第 3 次重跑于 `2026-12-12 04:42:21 UTC` 取得 4/4 `success`（`fmt-clippy` `150496656662`、`test (ubuntu-latest)` `150496696412`、`test (windows-latest)` `150496656008`、`test (macos-latest)` `150496654817` @ `GitHub Actions 1000019383`）。
 **Dependencies:** FIX-01　**Full-suite trigger:** T-1 / T-2（独立发布）
 **Acceptance criteria:**
 
@@ -1531,7 +1531,7 @@ else:raise ValueError(mode)
 - [x] VER-1 [local:macos] `for m in events matrix pin build linux macos windows package_meta assets order needs verify_matrix download integrity inspect_archive extract arch version help verify dry; do python3 "$checkdir/rel_guard.py" "$m"; done && GITHUB_REF_NAME=v0.1.2 python3 "$checkdir/rel_guard.py" native` 与 `checksum -> integrity` ASCII LF / CRLF / 篡改拒绝实测（AC-1、2、4、5）
 - [x] VER-2 [local:macos] `actionlint -shellcheck=/opt/homebrew/bin/shellcheck .github/workflows/ci.yml .github/workflows/release.yml && python3 "$checkdir/workflow_common.py" .github/workflows/release.yml && for m in events style matrix shell version tests; do python3 "$checkdir/ci_guard.py" "$m"; done`（AC-1、2、5）
 - [x] VER-3 [local:macos] `(source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync) 2>&1 | cat` 与临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"`（`0.1.2`）（AC-3）
-- [ ] VER-4 [remote:linux,macos,windows] `ci.yml`（CI4 4 jobs）与 `v0.1.2` `release.yml`（TAG3 + VERIFY3 共 6 jobs）及 `bash "$checkdir/release.sh" D 0.1.2` 全绿（AC-1..5）
+- [x] VER-4 [remote:linux,macos,windows] `ci.yml`（CI4 4 jobs）与 `v0.1.2` `release.yml`（TAG3 + VERIFY3 共 6 jobs）及 `bash "$checkdir/release.sh" D 0.1.2` 全绿（AC-1..5）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -1547,26 +1547,26 @@ else:raise ValueError(mode)
 
 ### Task FB-05 状态/配置 Schema 与核心加载逻辑
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
 **Description:** 版本化状态与配置模型只作用于本用户控制面，不迁移镜像、容器或 VM 数据。 拆出 FB-11。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-core/src/config/mod.rs`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-12 04:53:12 UTC（基于 `HEAD=c4b265fdc008dcf620473f850e81046485e402b8a00adae187a28cc3c1b3e408`）：开工 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.2`）。由 Codex 创建 `crates/midway-core/src/config/mod.rs`（`CONFIG_SCHEMA_VERSION=1`、`MidwayConfig`、`ConfigError` -> `MW-CFG-001`）、`crates/midway-core/src/state/mod.rs`（`STATE_SCHEMA_VERSION=1`、`MidwayState::new()`、`StateError` -> `MW-CFG-001`）、`crates/midway-core/tests/schema_load.rs`（5 用例）、`docs/development/architecture.md`（zh-CN 控制面架构基线）并更新 `crates/midway-core/src/lib.rs` 与 `tests/INDEX.md`（`report-fb05-codex.md`）。随后将 `Cargo.toml` 递增至 `0.1.3` 并通过 `cargo build` 刷新 `Cargo.lock`。`midway-verifier` 独立验证 8/8 门禁全部 PASS（`verify-fb05.md`）：`Cargo.toml` 为 `0.1.3`、`version_surface_sync` 4/4 PASS、`schema_load` 5 条精确过滤（`defaults`、`state`、`future`、`malformed`、`roundtrip`）逐一 exit 0、`panic_guard.py crates` exit 0、`cargo +nightly fmt --all --check` exit 0、`cargo clippy --all-targets --all-features -- -D warnings` exit 0、T-1 全量 `cargo nextest run --all --no-fail-fast --retries 2` 25/25 PASS（7 二进制、0 skipped、0 failed）、`cargo build --release` exit 0、临时根 `cargo install --locked --path crates/midway-cli --root "$tmp"` 冒烟返回 `midway 0.1.3` 与 `{"schema_version":"1","ok":true,"data":{"version":"0.1.3"}}`、`architecture.md` 与 `tests/INDEX.md` 表格及 13 处路径校验 PASS、`Cargo.lock` 仅刷新 `midway`/`midway-core` 至 `0.1.3`。R1 双审已由 OpenCode 与 Hermes 并行 PASS（0 P0 / 0 P1 / 0 P2：`review-fb05-opencode-r1.md`、`review-fb05-hermes-r1.md`），由 Claude Code 提交推送、执行 C⑧ 与创建 `v0.1.3` C⑨ Release 并等待远端 D 组全绿。
 **Dependencies:** FIX-02　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
-- [ ] AC-1 空配置生成规范默认值。
-- [ ] AC-2 新状态包含 schema 版本。
-- [ ] AC-3 未知 schema 版本被拒绝。
-- [ ] AC-4 结构错误映射 MW-CFG-001。
-- [ ] AC-5 有效配置序列化后语义不变。
+- [x] AC-1 空配置生成规范默认值。
+- [x] AC-2 新状态包含 schema 版本。
+- [x] AC-3 未知 schema 版本被拒绝。
+- [x] AC-4 结构错误映射 MW-CFG-001。
+- [x] AC-5 有效配置序列化后语义不变。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=defaults)'` (new)
-- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=state)'` (new)
-- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=future)'` (new)
-- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=malformed)'` (new)
-- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=roundtrip)'` (new)
+- [x] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=defaults)'` (new)
+- [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=state)'` (new)
+- [x] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=future)'` (new)
+- [x] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=malformed)'` (new)
+- [x] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway-core --test schema_load -E 'test(=roundtrip)'` (new)
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2456,6 +2456,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FIX-01 R2 | Hermes | FIX-01 R1 修正后最终树（`v0.1.1`，9 文件） | PASS | 0 / 0 | 0 | review-fix01-hermes-r2.md（P1-01 关闭、`plan-long.md` & `plan-status.md` 一致、`version_surface_sync` 4/4、`paths_isolation` 7/7 实测），记账于 2026-12-11 17:45:47 UTC |
 | FIX-02 R1 | OpenCode | FIX-02 最终候选树（`v0.1.2`，7 文件） | PASS | 0 / 0 | 0 | review-fix02-opencode-r1.md（`rel_guard` 22/22 + `dry` + `native`、108B ASCII LF 复演与 CRLF/篡改拒绝、`rel_guard.py`/`docs_check.py` 字节级一致、38 卡/703 卡对、`v0.1.0`/`v0.1.1` 不可变），记账于 2026-12-11 18:18:29 UTC |
 | FIX-02 R1 | Hermes | FIX-02 最终候选树（`v0.1.2`，7 文件） | PASS | 0 / 0 | 0 | review-fix02-hermes-r1.md（`version_surface_sync` 4/4、`ci_guard` 6/6、`rel_guard` 20+dry、`actionlint`、`workflow_common`、38 卡/`v0.1.0..v0.1.17` 核验一致），记账于 2026-12-11 18:18:29 UTC |
+| FB-05 R1 | OpenCode | FB-05 最终候选树（`v0.1.3`，11 文件） | PASS | 0 / 0 | 0 | review-fb05-opencode-r1.md（`schema_load` 5/5、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/`clippy` exit 0、`untagged, deny_unknown_fields`、`FIX-02` D 组核验一致），记账于 2026-12-12 04:58:00 UTC |
+| FB-05 R1 | Hermes | FB-05 最终候选树（`v0.1.3`，11 文件） | PASS | 0 / 0 | 0 | review-fb05-hermes-r1.md（`schema_load` 5/5、`version_surface_sync` 4/4、`panic_guard` 0、`fmt`/`clippy` exit 0、5 份文档 32 链/锚与 20/38 + 1 台账一致），记账于 2026-12-12 04:58:00 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2474,6 +2476,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | FB-01..FB-31（17 张 REL-01 子卡）与 FB-04 已推送（`REMOTE_SHA=f3126947...`，因 `checkout@v4` 阻塞）；FIX-01 已推送（`REMOTE_SHA=ce2a9391...`，`CI4` `48839995969` 4/4 `success`，因 `v0.1.1` `release (windows-latest)` `150177722820` `checksum` 缺失 `shasum` 阻塞）；FIX-02 `in-progress / remote-pending`（2026-12-11 18:18:29 UTC，`0.1.2` C①–⑥ `midway-verifier` 15/15 PASS、R1 双审 0/0/0 PASS，正交 Claude Code 提交推送、执行 C⑧ 与创建 `v0.1.2` C⑨ Release） |
-| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）与 `v0.1.1`（`ce2a9391...`）已不可变建 tag 与 Release；`v0.1.2`（`FIX-02`）R1 双审已 PASS，正在发布并等待远端 D 组全绿 |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）均已 `done / complete`；`FB-05`（`v0.1.3`）`in-progress / remote-pending`（`midway-verifier` 8/8 PASS，T-1 全量 25/25 PASS，OpenCode & Hermes R1 双审 0/0/0 PASS，正由 Claude Code 提交发布） |
+| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）与 `v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 `success` + Release `48846168360` 6/6 `success` + 6 资产全绿）均已闭环；现正发布 `v0.1.3`（`FB-05`） |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
