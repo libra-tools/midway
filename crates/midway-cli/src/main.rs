@@ -8,9 +8,7 @@ use clap::error::ErrorKind;
 use clap::{Parser, Subcommand};
 use midway_core::{Envelope, ErrorCode, MidwayError};
 
-mod cmd {
-    pub(crate) mod version;
-}
+mod cmd;
 
 #[derive(Debug, Parser)]
 #[command(name = "midway", version, about = "Midway local control plane CLI")]
@@ -27,6 +25,8 @@ struct Cli {
 enum Commands {
     /// Display Midway CLI version information.
     Version(cmd::version::VersionArgs),
+    /// Control the local Midway daemon.
+    Daemon(cmd::DaemonArgs),
 }
 
 fn main() -> ExitCode {
@@ -38,17 +38,19 @@ fn run() -> ExitCode {
         Ok(cli) => cli,
         Err(err) => return handle_clap_error(&err),
     };
-
+    let json = cli.json;
     let output = match cli.command {
-        Commands::Version(_) => cmd::version::run(cli.json),
+        Commands::Version(_) => cmd::version::run(json).map(cmd::CommandOutput::Line),
+        Commands::Daemon(args) => cmd::run(json, args),
     };
 
     match output {
-        Ok(line) => match write_stdout_line(&line) {
+        Ok(cmd::CommandOutput::Line(line)) => match write_stdout_line(&line) {
             Ok(()) => ExitCode::SUCCESS,
-            Err(err) => emit_error(&err, cli.json),
+            Err(err) => emit_error(&err, json),
         },
-        Err(err) => emit_error(&err, cli.json),
+        Ok(cmd::CommandOutput::Rendered) => ExitCode::SUCCESS,
+        Err(err) => emit_error(&err, json),
     }
 }
 
