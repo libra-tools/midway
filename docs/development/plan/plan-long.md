@@ -144,7 +144,7 @@ flowchart LR
 
 ### MW-01 工程基座、Workspace、控制面契约、错误码与 CI
 
-已进入实施，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 38 张卡（`FB-01..FB-36`、`FIX-01` 与 `FIX-02`）承接，计划发布 `v0.1.0..v0.1.17`（其中 `v0.1.1`、`v0.1.2` 为 `FIX-01`、`FIX-02` 前滚修复），随后三张 no-release 卡交付文档及审计。OpenCode 与 Hermes R7 双审 PASS 后启动实施，Phase 0、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）、`FB-24`（`v0.1.7`）与 `FB-36`（`v0.1.8`）均已完成 D 组全绿并收口（26/38），正执行 Phase 1 `FB-12`（`v0.1.9`）。
+已进入实施，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 38 张卡（`FB-01..FB-36`、`FIX-01` 与 `FIX-02`）承接，计划发布 `v0.1.0..v0.1.17`（其中 `v0.1.1`、`v0.1.2` 为 `FIX-01`、`FIX-02` 前滚修复），随后三张 no-release 卡交付文档及审计。OpenCode 与 Hermes R7 双审 PASS 后启动实施，Phase 0、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）、`FB-24`（`v0.1.7`）、`FB-36`（`v0.1.8`）与 `FB-12`（`v0.1.9`）均已完成 D 组全绿并收口（27/38），正执行 Phase 1 `FB-32`（`v0.1.10`）。
 
 - **开发者问题**　脚本和 GUI 如何识别同一次失败？
 - **目标能力**　建立 Rust workspace、版本化 IPC、结构化事件和 CLI JSON，维护 docs/error-codes.md 与 CI。
@@ -322,6 +322,6 @@ flowchart LR
 
 | 日期与 Issue 计划 | 主要归属 | 当前状态 | 说明 |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 实施中 | REL-01 的 FB-01..31、FB-04（`v0.1.0`）、FIX-01（`v0.1.1`）、FIX-02（`v0.1.2`）、FB-05（`v0.1.3`）、FB-11（`v0.1.4`）、FB-06（`v0.1.5`）、FB-16（`v0.1.6`）、FB-24（`v0.1.7`）与 FB-36（`v0.1.8`）已完成 D 组全绿并收口（26/38），正执行 Phase 1 `FB-12`（`v0.1.9`）；FB-32..25 依次发布 `v0.1.10..v0.1.17`，FB-08、26、27 `no-release`。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 实施中 | REL-01 的 FB-01..31、FB-04（`v0.1.0`）、FIX-01（`v0.1.1`）、FIX-02（`v0.1.2`）、FB-05（`v0.1.3`）、FB-11（`v0.1.4`）、FB-06（`v0.1.5`）、FB-16（`v0.1.6`）、FB-24（`v0.1.7`）、FB-36（`v0.1.8`）与 FB-12（`v0.1.9`）已完成 D 组全绿并收口（27/38），正执行 Phase 1 `FB-32`（`v0.1.10`）；FB-17..25 依次发布 `v0.1.11..v0.1.17`，FB-08、26、27 `no-release`。 |
 
 日期计划或 Issue 计划启动、切片合入或版本发布时，同步核对本表、能力总览和执行台账。跨多个编号的计划应列出各自覆盖的判据。已引用的编号永久保留，替代或封存时登记去向与依据。上游换版或平台架构变化时重新核对固定版本、接口缺口和受影响的验收样例。[计划状态台账](plan-status.md)

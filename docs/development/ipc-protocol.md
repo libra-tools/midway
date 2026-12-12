@@ -1,6 +1,6 @@
 # Midway 本地 IPC 传输与协议边界
 
-本文记录当前用户控制面的本地 IPC 传输约束与 v1 帧格式。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输，FB-24 交付长度前缀信封编解码。FB-12 交付请求分派与协议版本协商。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
+本文记录当前用户控制面的本地 IPC 传输约束与 v1 帧格式。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输，FB-24 交付长度前缀信封编解码。FB-12 交付请求分派与协议版本协商，FB-32 交付事件订阅与回放。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
 
 ## 传输边界
 
@@ -121,7 +121,7 @@ JSON 容器深度上限为 `32`。对象 `{` 与数组 `[` 各计一层；字符
 
 ## 请求分派与版本协商
 
-守护进程只在通过对端认证的本地连接上读取上一节的长度前缀帧。`DaemonRequest` 是 `IpcRequest` 的线兼容超集：`Hello` 与 `Status` 只携带整数 `version`；`SubscribeEvents` 另外携带可选的 `since`。`since` 缺省，并且在为空时不写入 JSON。因此今天的 Hello、Status、SubscribeEvents 帧可以按 `DaemonRequest` 解码；以后带 `since` 的订阅帧也不需要修改 `midway-ipc` 的编解码器。
+守护进程只在通过对端认证的本地连接上读取上一节的长度前缀帧。`DaemonRequest` 是 `IpcRequest` 的线兼容超集：`Hello` 与 `Status` 只携带整数 `version`；`SubscribeEvents` 另外携带可选的 `since`。`since` 缺省，并且在为空时不写入 JSON。已有客户端发送的三种请求都可按 `DaemonRequest` 解码。客户端可在订阅请求中指定 `since` 以回放事件。
 
 支持的协议版本是闭区间 `[1, 1]`。常量是 `MIN_PROTOCOL_VERSION = 1` 与 `MAX_PROTOCOL_VERSION = 1`。分派在进入任何业务处理之前检查请求里的 `version`，包括作为第一帧的 `Status` 和 `SubscribeEvents`。选中的协议版本是整数 `1`。
 
@@ -141,4 +141,28 @@ Windows 并发服务为每份管道设置 `MAX_PIPE_INSTANCES = WORKER_SLOTS + 1
 
 关闭时，监听线程和工作线程共用的停止标志置位。两个平台的 `ActiveSet` 都在同一把锁内关闭登记并取出活动连接，此后无法再登记或启动工作线程。Unix 对活动连接调用 `shutdown(Shutdown::Both)`，并通过一次本地连接唤醒 `accept`。Windows 将手动复位的停止事件置为有信号状态并保持到关闭结束，对活动管道调用 `CancelIoEx`。连接、读取和写入操作各自使用独立的完成事件，同时等待停止事件；会话读写还等待本会话的取消事件。停止或取消优先于完成，即使关闭发生在检查标志之后、提交 I/O 之前，等待也会立即醒来。工作线程取消待完成的操作后，通过 `GetOverlappedResult` 等待内核完成，再释放缓冲区和操作结构。Windows 监听线程也直接由停止事件唤醒。服务端写入完成后数据已进入管道缓冲区，刷新操作无需等待客户端读取。
 
-`SubscribeEvents` 通过版本检查后，订阅钩子接管双向字节流、`request_id`、`since` 和停止信号，并负责写回复。未安装钩子时关闭连接。FB-32 可通过 `SessionIo::try_clone_reader` 独立等待对端 EOF，同时用原会话写事件；Windows 上两个方向的重叠 I/O 可以同时进行。`SessionIo::shutdown_io` 唤醒本会话的读写，包括克隆的读取器。守护进程取消活动连接后、汇合线程前调用 `SubscribeHandler::on_server_shutdown`，供订阅方唤醒等待事件的工作线程。就绪标志在监听线程开始等待前置位，`Status.ready` 读取该标志。生命周期的关闭钩子在线程汇合后运行。
+`SubscribeEvents` 通过版本检查后，订阅钩子接管双向字节流、`request_id`、`since` 和停止信号，并负责写回复。未安装钩子时关闭连接。事件订阅通过 `SessionIo::try_clone_reader` 独立等待对端 EOF，同时用原会话写事件。Windows 上两个方向的重叠 I/O 可以同时进行。`SessionIo::shutdown_io` 唤醒本会话的读写，包括克隆的读取器。守护进程取消活动连接后、汇合线程前调用 `SubscribeHandler::on_server_shutdown`，供订阅方唤醒等待事件的工作线程。就绪标志在监听线程开始等待前置位，`Status.ready` 读取该标志。生命周期的关闭钩子在线程汇合后运行。
+
+## 事件订阅与回放
+
+服务端在 `ServeOptions::with_subscribe_handler` 中安装该实例共享的 `Arc<EventBroker>`。客户端在一条专用连接上发送 `SubscribeEvents`。省略 `since` 时，服务端在同一把锁内登记订阅并记录此刻的最新序号，然后发送 `Subscribed` 确认。此后发布的事件都在订阅范围内。指定 `since: N` 时，客户端请求序号严格大于 N 的事件。N 为 0 表示从第一条开始，N 大于当前最新序号时，订阅会等待序号超过 N。
+
+以下示例中，客户端已处理序号 40，服务端最早仍保留序号 44。请求的 JSON 正文为
+
+```json
+{"schema_version":"1","request_id":"events-1","payload":{"kind":"SubscribeEvents","version":1,"since":40}}
+```
+
+服务端依次发出以下三个信封。每个信封都有独立的四字节大端长度前缀，并沿用请求的 `request_id`。示例按行展示各帧的 JSON 正文。
+
+```jsonl
+{"schema_version":"1","request_id":"events-1","payload":{"kind":"Subscribed","protocol_version":1}}
+{"schema_version":"1","request_id":"events-1","payload":{"kind":"Lagged","missed":3,"next_seq":44}}
+{"schema_version":"1","request_id":"events-1","payload":{"kind":"Event","seq":44,"name":"started","detail":"[REDACTED]"}}
+```
+
+- `Subscribed` 是成功流的第一帧。版本不受支持时，第一帧为上一节的 `Unsupported`，服务端不会登记订阅。
+- `Event.seq` 在每个守护进程实例内从 1 开始，每次成功发布增加 1。并发发布者共用这一序列。每个订阅按序读取，`name` 为公开事件名称，敏感字段 `detail` 在进入事件环前已替换为 `[REDACTED]`。
+- 事件环最多保留最近 256 条事件。设订阅下一条应读序号为 E，环内最早可读序号为 O。当 E < O 时，先发送 `Lagged`，其中 `missed = O - E`、`next_seq = O`。通知本身不占用事件序号。随后从 O 继续读取。如果期间再次发生覆盖，会先收到下一条滞后通知。
+
+没有可读事件时，订阅线程在条件变量上等待。发布者更新事件环后唤醒订阅线程，帧编码和连接写入均在锁外完成。客户端关闭订阅连接即可退订。即使没有新事件，读取线程也会通过 EOF 或读取错误唤醒订阅线程。守护进程关闭时同样会唤醒空闲订阅，并在释放工作槽前结束会话 I/O、等待该会话的读取线程退出。
