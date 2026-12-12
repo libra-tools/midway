@@ -1,10 +1,10 @@
 # Midway 本地 IPC 传输与协议边界
 
-本文记录当前用户控制面的本地 IPC 传输约束。FB-06 只交付 Unix Domain Socket（UDS）同步传输；Windows Named Pipe 属于后续 FB-16，信封编解码与请求分派分别属于后续独立任务。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
+本文记录当前用户控制面的本地 IPC 传输约束。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输；信封编解码与请求分派分别属于后续独立任务。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
 
 ## 传输边界
 
-`midway-daemon` 的 `transport` 模块提供平台无关错误映射，并在 Unix 上导出 `unix` 后端。`UdsListener` 负责绑定与接受连接，`UdsStream` 负责客户端连接、保存已认证对端身份，并实现标准库的 `Read` 与 `Write` 委托。每次 `accept` 和 `connect` 都必须先通过原生身份认证才能返回流。
+`midway-daemon` 的 `transport` 模块提供平台无关错误映射，并分别在 Unix 和 Windows 上导出 `unix`、`windows` 后端。`UdsListener` 负责绑定与接受连接，`UdsStream` 负责客户端连接、保存已认证对端身份，并实现标准库的 `Read` 与 `Write` 委托。每次 UDS `accept` 和 `connect` 都必须先通过原生身份认证才能返回流。Windows 由 `NamedPipeListener` 与 `NamedPipeStream` 提供对应的本地同步字节流。
 
 | 内部错误 | 公开错误码 | 适用条件 |
 | --- | --- | --- |
@@ -58,3 +58,35 @@ UDS 使用双向字节流，后续协议卡可在 `Read`/`Write` 之上实现长
 | `linux_peer` | Linux | `SO_PEERCRED` 正 PID、同 UID/GID 接受及异 UID/GID 拒绝 |
 | `long_path` | Unix | 256 字节组件与嵌入 NUL 在创建父目录前返回 `MW-CFG-002` |
 | `no_tcp` | Unix | 真实 UDS 双向流量、socket 文件类型及禁止网络构造的源码守卫 |
+
+## Windows Named Pipe 本地端点
+
+Windows 端点直接使用 `MidwayPaths::socket_path` 中的 Win32 设备命名空间路径，不调用 `ensure_isolated_write_target`，因为 `\\.\pipe\...` 不属于 `MIDWAY_HOME` 文件系统树。生产校验只接受精确前缀 `\\.\pipe\`，其后的叶名称必须非空、不超过 240 个 UTF-16 代码单元，且不得包含反斜杠、正斜杠、NUL、`..` 或首尾空白。`\\localhost\pipe\...`、`\\127.0.0.1\pipe\...` 及其他远程 UNC 路径在调用 Win32 之前返回 `MW-CFG-002`。
+
+`NamedPipeListener::create` 从当前进程令牌的 `TokenUser` 取得当前用户 SID，使用对齐缓冲区保存 SID，并构造 `O:<owner-sid>D:P(A;;FA;;;<owner-sid>)` 安全描述符。`D:P` 阻止继承 ACE，`FA` 对应 Named Pipe 内核文件对象的 `FILE_ALL_ACCESS`（`0x001F_01FF`）。显式 `SECURITY_ATTRIBUTES` 禁止句柄继承，并随 `CreateNamedPipeW` 传入；创建参数固定为：
+
+- `PIPE_ACCESS_DUPLEX | FILE_FLAG_FIRST_PIPE_INSTANCE`；
+- `PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS`；
+- 单实例、有界输入输出缓冲区和有限等待时间。
+
+创建重复实例时，`ERROR_ACCESS_DENIED`、`ERROR_ALREADY_EXISTS` 或 `ERROR_PIPE_BUSY` 映射为 `MW-IPC-005`。客户端的 `ERROR_ACCESS_DENIED` 同样表示权限拒绝，`ERROR_FILE_NOT_FOUND` 映射为 `MW-IPC-002`，`ERROR_PIPE_BUSY` 仅通过有界 `WaitNamedPipeW` 等待。
+
+## 真实句柄 owner 与 DACL 校验
+
+创建成功后立即对真实服务端句柄调用 `GetSecurityInfo(..., SE_KERNEL_OBJECT, OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, ...)`。安全描述符由 `LocalFree` 的 RAII 包装释放，SID 与 ACL 仅在该描述符存活期间借用。校验必须同时满足：
+
+1. owner SID 与当前进程令牌用户 SID 经 `EqualSid` 比较相同；
+2. DACL 非空且 `AclSizeInformation.AceCount == 1`；
+3. 唯一 ACE 为 `ACCESS_ALLOWED_ACE_TYPE`，`AceFlags == 0`；
+4. 内核返回的 ACE mask 恰为 `FILE_ALL_ACCESS`，不是创建前的泛型 `GENERIC_ALL`；
+5. ACE SID 与 owner SID 相同。
+
+任一不符均返回 `MW-IPC-005` 并关闭句柄。`other` 测试通过 `GetEffectiveRightsFromAclW` 对真实 DACL 分别计算 `WinAnonymousSid`（`S-1-5-7`）与 `WinWorldSid`（`S-1-1-0`）的有效权限，两者都必须为零，并通过生产 `authorize_sid` 返回 `MW-IPC-005`，无需创建第二个操作系统账户。
+
+## 本地连接与双向字节流
+
+服务端通过 `ConnectNamedPipe` 接受连接，并将 `ERROR_PIPE_CONNECTED` 视为客户端已连接的成功状态。客户端只连接通过严格校验的 `\\.\pipe\...` 路径。`ReadFile`、`WriteFile` 与 `FlushFileBuffers` 实现标准 `Read`/`Write`，处理部分写入和断流 EOF，供后续长度前缀协议使用。
+
+`PIPE_REJECT_REMOTE_CLIENTS` 在创建时固定传入，listener 记录该策略。`GetNamedPipeInfo` 只用于验证真实句柄是 `PIPE_SERVER_END` 且不是 `PIPE_TYPE_MESSAGE`，不用于读取远程拒绝标志。`local` 测试先验证远程 UNC 路径被生产校验拒绝，再用原生 `CreateFileW` 证明 localhost 与 127.0.0.1 形式无法打开活动管道，最后通过 `\\.\pipe\...` 对同一 listener 成功完成 owner 实连。
+
+`crates/midway-daemon/tests/named_pipe.rs` 以 `#![cfg(windows)]` 隔离整个目标，在 Unix 上形成空且无警告的测试目标。六个用例 `owner`、`dacl`、`connect`、`other`、`roundtrip`、`local` 均在 `windows-latest` 原生执行，使用唯一管道名，不修改进程环境变量。

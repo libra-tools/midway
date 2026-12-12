@@ -6,6 +6,8 @@ use midway_core::{ErrorCode, MidwayError};
 
 #[cfg(unix)]
 pub mod unix;
+#[cfg(windows)]
+pub mod windows;
 
 /// Errors produced while creating or authenticating local IPC transports.
 #[derive(Debug, thiserror::Error)]
@@ -45,12 +47,12 @@ pub enum TransportError {
 }
 
 impl TransportError {
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     pub(crate) fn unsafe_path(reason: &'static str) -> Self {
         Self::UnsafePath { reason }
     }
 
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     pub(crate) fn peer_denied(reason: &'static str) -> Self {
         Self::PeerDenied {
             reason,
@@ -58,7 +60,7 @@ impl TransportError {
         }
     }
 
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     pub(crate) fn peer_denied_io(reason: &'static str, source: io::Error) -> Self {
         Self::PeerDenied {
             reason,
@@ -66,12 +68,12 @@ impl TransportError {
         }
     }
 
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     pub(crate) fn unreachable(source: io::Error) -> Self {
         Self::Unreachable { source }
     }
 
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     pub(crate) fn io(source: io::Error) -> Self {
         Self::Io { source }
     }
