@@ -210,6 +210,10 @@ fn ensure_json_depth(input: &str) -> Result<(), IpcCodecError> {
                     return Err(IpcCodecError::InvalidJson);
                 }
                 depth -= 1;
+                // The envelope ends here. Deserializer::end checks its suffix.
+                if depth == 0 {
+                    break;
+                }
             }
             _ => {}
         }

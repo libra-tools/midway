@@ -109,6 +109,12 @@ JSON 容器深度上限为 `32`。对象 `{` 与数组 `[` 各计一层；字符
 | --- | --- | --- |
 | 声明长度超过 1_048_576 | `IpcCodecError::FrameTooLarge` | `MW-IPC-003` |
 | JSON 容器深度超过 32 | `IpcCodecError::NestingTooDeep` | `MW-IPC-006` |
-| 帧被截断、UTF-8 非法、JSON 非法、`schema_version` 不是 `"1"`，或长度内还有非空白尾随字节 | `Truncated`、`InvalidUtf8`、`InvalidJson`、`UnknownSchema`、`TrailingBytes` | `MW-IPC-004` |
+| 长度前缀不足 4 字节，或在读满声明的正文长度前遇到 EOF | `IpcCodecError::Truncated` | `MW-IPC-004` |
+| 声明范围内的正文含非法 UTF-8 字节序列 | `IpcCodecError::InvalidUtf8` | `MW-IPC-004` |
+| 正文含 JSON 语法错误，或 JSON 值不符合信封结构 | `IpcCodecError::InvalidJson` | `MW-IPC-004` |
+| 信封的 `schema_version` 字符串取值未知，例如 `"2"` | `IpcCodecError::UnknownSchema` | `MW-IPC-004` |
+| 完整信封之后、声明长度以内还有 JSON 空白以外的字符 | `IpcCodecError::TrailingBytes` | `MW-IPC-004` |
 
-`schema_version` 不是字符串 `"1"` 时属于无效数据模式，返回 `MW-IPC-004`。Hello、Status、SubscribeEvents 的 `version` 在编解码层原样保留，包括超出 `[1, 1]` 的整数；守护进程在后续分派中对此回答 `MW-IPC-001` 和支持区间 `[1, 1]`。CLI `--json` 使用的 `ok` / `data` / `error` 信封是另一种类型，不是这一帧。
+帧内允许尾随 JSON 空白（空格、制表符、回车、换行）。读取器只消费当前帧的声明长度，后续字节留给下一次读取。上述五类错误对外均使用错误目录中的固定消息。
+
+信封的 `schema_version` 决定数据模式，未知值返回 `MW-IPC-004`。载荷的 `version` 用于协议协商。编解码器会原样保留 Hello、Status、SubscribeEvents 的 `u32` 版本。例如，`schema_version` 为 `"1"` 且 Hello 的 `version` 为 `99` 时解码成功。FB-12 的守护进程分派负责对超出支持区间的版本返回 `MW-IPC-001`，并告知支持区间 `[1, 1]`。CLI `--json` 使用独立的 `ok` / `data` / `error` 信封。
