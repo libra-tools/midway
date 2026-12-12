@@ -12,3 +12,4 @@
 | named_pipe | windows | cfg(windows)；windows-latest 原生测试 | 验证 Named Pipe 当前用户 owner、owner-only DACL、异 SID 拒绝、本地连接、双向字节流与远程拒绝 | crates/midway-daemon/src/transport/mod.rs, crates/midway-daemon/src/transport/windows.rs |
 | codec_envelope | linux, macos, windows | .env.test | 验证 IPC 四字节大端信封与冻结字节夹具一致、超过 1 MiB 的长度在分配前拒绝、JSON 深度超过 32 拒绝，并在三端完成编解码往返 | crates/midway-ipc/src/codec.rs |
 | codec_malformed | linux, macos, windows | .env.test | 验证截断帧、非法 UTF-8、非法 JSON、未知 schema_version 与帧内尾随非空白字节均返回 MW-IPC-004 | crates/midway-ipc/src/codec.rs |
+| daemon_dispatch | linux, macos, windows | .env.test | 验证 Hello、Status、协议版本 1、超出 [1, 1] 的 MW-IPC-001 与结构化边界，以及半帧暂停时另一连接仍可完成 Status | crates/midway-daemon/src/server.rs |

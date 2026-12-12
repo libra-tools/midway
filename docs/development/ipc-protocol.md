@@ -1,6 +1,6 @@
 # Midway 本地 IPC 传输与协议边界
 
-本文记录当前用户控制面的本地 IPC 传输约束与 v1 帧格式。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输，FB-24 交付长度前缀信封编解码。请求分派属于后续独立任务。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
+本文记录当前用户控制面的本地 IPC 传输约束与 v1 帧格式。FB-06 交付 Unix Domain Socket（UDS）同步传输，FB-16 交付 Windows Named Pipe 同步传输，FB-24 交付长度前缀信封编解码。FB-12 交付请求分派与协议版本协商。本期不创建任何网络监听器，也不访问镜像、容器或虚拟机后端。
 
 ## 传输边界
 
@@ -118,3 +118,27 @@ JSON 容器深度上限为 `32`。对象 `{` 与数组 `[` 各计一层；字符
 帧内允许尾随 JSON 空白（空格、制表符、回车、换行）。读取器只消费当前帧的声明长度，后续字节留给下一次读取。上述五类错误对外均使用错误目录中的固定消息。
 
 信封的 `schema_version` 决定数据模式，未知值返回 `MW-IPC-004`。载荷的 `version` 用于协议协商。编解码器会原样保留 Hello、Status、SubscribeEvents 的 `u32` 版本。例如，`schema_version` 为 `"1"` 且 Hello 的 `version` 为 `99` 时解码成功。FB-12 的守护进程分派负责对超出支持区间的版本返回 `MW-IPC-001`，并告知支持区间 `[1, 1]`。CLI `--json` 使用独立的 `ok` / `data` / `error` 信封。
+
+## 请求分派与版本协商
+
+守护进程只在通过对端认证的本地连接上读取上一节的长度前缀帧。`DaemonRequest` 是 `IpcRequest` 的线兼容超集：`Hello` 与 `Status` 只携带整数 `version`；`SubscribeEvents` 另外携带可选的 `since`。`since` 缺省，并且在为空时不写入 JSON。因此今天的 Hello、Status、SubscribeEvents 帧可以按 `DaemonRequest` 解码；以后带 `since` 的订阅帧也不需要修改 `midway-ipc` 的编解码器。
+
+支持的协议版本是闭区间 `[1, 1]`。常量是 `MIN_PROTOCOL_VERSION = 1` 与 `MAX_PROTOCOL_VERSION = 1`。分派在进入任何业务处理之前检查请求里的 `version`，包括作为第一帧的 `Status` 和 `SubscribeEvents`。选中的协议版本是整数 `1`。
+
+`Hello` 的成功回复与请求使用同一个 `request_id`，载荷为 `{"kind":"Hello","protocol_version":1}`。`Status` 在同一次请求和同一次回复里完成协商，返回 `protocol_version`、守护进程 `pid`、实际绑定的 `endpoint`，以及该实例当前的 `ready`。这四个字段都来自正在服务的实例，而不是来自客户端自称的值。
+
+请求版本不在 `[1, 1]` 内时，回复不是成功的 Hello 或 Status。`request_id` 仍与请求相同。载荷携带机器可读的错误码和支持边界：
+
+```json
+{"kind":"Unsupported","code":"MW-IPC-001","min":1,"max":1}
+```
+
+`code` 固定为错误目录中的 `MW-IPC-001`。`min` 与 `max` 是结构化边界；判断支持区间时不依赖中文或英文说明文字。
+
+监听线程在 Unix 上阻塞等待 `accept`，在 Windows 上等待 `ConnectNamedPipe` 完成。每条连接由独立工作线程读写，最多同时占用 16 个工作槽。一条连接停在半帧或长订阅上时，其他工作槽仍能处理 `Status`。工作槽用条件变量等待，关闭时会唤醒等待者。共享锁只保护登记和调度，不跨越连接上的读写。
+
+Windows 并发服务为每份管道设置 `MAX_PIPE_INSTANCES = WORKER_SLOTS + 1`。17 个内核实例分别供 16 个工作槽和 1 个备用监听实例使用。每份管道都以 `PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED` 创建，只有第一份附加 `FILE_FLAG_FIRST_PIPE_INSTANCE`。安全描述符为当前用户的 owner-only SDDL `O:<sid>D:P(A;;FA;;;<sid>)`，句柄不可继承，每次创建后通过 `GetSecurityInfo` 核对所有者与唯一的 `FILE_ALL_ACCESS` ACE。名字冲突返回 `MW-IPC-005`。接受连接后，监听线程先创建备用实例，再将已连接实例交给工作线程。最后一个服务端引用释放时先调用 `DisconnectNamedPipe`，再关闭句柄。
+
+关闭时，监听线程和工作线程共用的停止标志置位。两个平台的 `ActiveSet` 都在同一把锁内关闭登记并取出活动连接，此后无法再登记或启动工作线程。Unix 对活动连接调用 `shutdown(Shutdown::Both)`，并通过一次本地连接唤醒 `accept`。Windows 将手动复位的停止事件置为有信号状态并保持到关闭结束，对活动管道调用 `CancelIoEx`。连接、读取和写入操作各自使用独立的完成事件，同时等待停止事件；会话读写还等待本会话的取消事件。停止或取消优先于完成，即使关闭发生在检查标志之后、提交 I/O 之前，等待也会立即醒来。工作线程取消待完成的操作后，通过 `GetOverlappedResult` 等待内核完成，再释放缓冲区和操作结构。Windows 监听线程也直接由停止事件唤醒。服务端写入完成后数据已进入管道缓冲区，刷新操作无需等待客户端读取。
+
+`SubscribeEvents` 通过版本检查后，订阅钩子接管双向字节流、`request_id`、`since` 和停止信号，并负责写回复。未安装钩子时关闭连接。FB-32 可通过 `SessionIo::try_clone_reader` 独立等待对端 EOF，同时用原会话写事件；Windows 上两个方向的重叠 I/O 可以同时进行。`SessionIo::shutdown_io` 唤醒本会话的读写，包括克隆的读取器。守护进程取消活动连接后、汇合线程前调用 `SubscribeHandler::on_server_shutdown`，供订阅方唤醒等待事件的工作线程。就绪标志在监听线程开始等待前置位，`Status.ready` 读取该标志。生命周期的关闭钩子在线程汇合后运行。

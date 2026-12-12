@@ -10,6 +10,9 @@ workspace = true
 
 [dependencies]
 midway-core = { path = "../midway-core" }
+midway-ipc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [target.'cfg(unix)'.dependencies]
