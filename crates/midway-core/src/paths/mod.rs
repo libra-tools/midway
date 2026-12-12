@@ -1,13 +1,38 @@
 //! Isolated path resolution and host-runtime boundary guards (GC-13).
 
 use std::ffi::OsString;
+use std::fs;
 use std::io::ErrorKind;
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 
 const ENV_MIDWAY_HOME: &str = "MIDWAY_HOME";
 const ENV_MIDWAY_CONFIG_PATH: &str = "MIDWAY_CONFIG_PATH";
 const ENV_MIDWAY_SOCKET_PATH: &str = "MIDWAY_SOCKET_PATH";
 const ENV_MIDWAY_DISABLE_HOST_RUNTIME: &str = "MIDWAY_DISABLE_HOST_RUNTIME";
+const ENV_HOME: &str = "HOME";
+const ENV_XDG_CONFIG_HOME: &str = "XDG_CONFIG_HOME";
+const ENV_APPDATA: &str = "APPDATA";
+
+/// Platforms with a defined per-user configuration directory.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConfigPlatform {
+    MacOs,
+    Linux,
+    Windows,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub(crate) enum ConfigPathSafetyError {
+    #[error("unsafe configuration path `{}`: {reason}", path.display())]
+    Unsafe { path: PathBuf, reason: &'static str },
+    #[error("could not inspect configuration path `{}`: {source}", path.display())]
+    Inspect {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+}
 
 /// Structured configuration and isolation boundary errors for [`MidwayPaths`].
 #[derive(Debug, thiserror::Error)]
@@ -81,6 +106,66 @@ pub struct MidwayPaths {
 }
 
 impl MidwayPaths {
+    /// Selects an explicit file, the environment override, or the native user default.
+    #[cfg(any(target_os = "macos", target_os = "linux", windows))]
+    pub fn config_path(explicit: Option<&Path>) -> Result<PathBuf, PathsError> {
+        let platform = if cfg!(target_os = "macos") {
+            ConfigPlatform::MacOs
+        } else if cfg!(windows) {
+            ConfigPlatform::Windows
+        } else {
+            ConfigPlatform::Linux
+        };
+        Self::config_path_for_platform(platform, explicit, std::env::var_os)
+    }
+
+    /// Resolves the config filename without accessing the filesystem.
+    pub fn config_path_for_platform<F>(
+        platform: ConfigPlatform,
+        explicit: Option<&Path>,
+        mut lookup: F,
+    ) -> Result<PathBuf, PathsError>
+    where
+        F: FnMut(&'static str) -> Option<OsString>,
+    {
+        if let Some(path) = explicit {
+            if path.as_os_str().is_empty() {
+                return Err(PathsError::InvalidPath {
+                    path: path.to_owned(),
+                    reason: "explicit config path must not be empty",
+                });
+            }
+            return Ok(path.to_owned());
+        }
+        if let Some(value) = lookup(ENV_MIDWAY_CONFIG_PATH) {
+            return Ok(non_empty_env(Some(value), ENV_MIDWAY_CONFIG_PATH)?.into());
+        }
+        Ok(Self::config_root_for_platform(platform, lookup)?.join("config.toml"))
+    }
+
+    /// Resolves the per-user Midway directory, independently of file overrides.
+    pub fn config_root_for_platform<F>(
+        platform: ConfigPlatform,
+        mut lookup: F,
+    ) -> Result<PathBuf, PathsError>
+    where
+        F: FnMut(&'static str) -> Option<OsString>,
+    {
+        let base = match platform {
+            ConfigPlatform::MacOs => PathBuf::from(non_empty_env(lookup(ENV_HOME), ENV_HOME)?)
+                .join("Library")
+                .join("Application Support"),
+            ConfigPlatform::Linux => match lookup(ENV_XDG_CONFIG_HOME) {
+                Some(value) => PathBuf::from(non_empty_env(Some(value), ENV_XDG_CONFIG_HOME)?),
+                None => PathBuf::from(non_empty_env(lookup(ENV_HOME), ENV_HOME)?).join(".config"),
+            },
+            ConfigPlatform::Windows => {
+                PathBuf::from(non_empty_env(lookup(ENV_APPDATA), ENV_APPDATA)?)
+            }
+        };
+        Ok(base.join("midway"))
+    }
+
     /// Loads [`MidwayPaths`] from process environment variables.
     ///
     /// Requires `MIDWAY_HOME`, `MIDWAY_CONFIG_PATH`, and `MIDWAY_SOCKET_PATH`
@@ -95,11 +180,15 @@ impl MidwayPaths {
     where
         F: FnMut(&'static str) -> Option<OsString>,
     {
-        let home = PathBuf::from(require_non_empty_env(&mut lookup, ENV_MIDWAY_HOME)?);
-        let config_path =
-            PathBuf::from(require_non_empty_env(&mut lookup, ENV_MIDWAY_CONFIG_PATH)?);
-        let socket_path =
-            PathBuf::from(require_non_empty_env(&mut lookup, ENV_MIDWAY_SOCKET_PATH)?);
+        let home = PathBuf::from(non_empty_env(lookup(ENV_MIDWAY_HOME), ENV_MIDWAY_HOME)?);
+        let config_path = PathBuf::from(non_empty_env(
+            lookup(ENV_MIDWAY_CONFIG_PATH),
+            ENV_MIDWAY_CONFIG_PATH,
+        )?);
+        let socket_path = PathBuf::from(non_empty_env(
+            lookup(ENV_MIDWAY_SOCKET_PATH),
+            ENV_MIDWAY_SOCKET_PATH,
+        )?);
         let disable_host_runtime = parse_bool_env(
             lookup(ENV_MIDWAY_DISABLE_HOST_RUNTIME),
             ENV_MIDWAY_DISABLE_HOST_RUNTIME,
@@ -210,11 +299,54 @@ impl MidwayPaths {
     }
 }
 
-fn require_non_empty_env<F>(lookup: &mut F, var: &'static str) -> Result<OsString, PathsError>
-where
-    F: FnMut(&'static str) -> Option<OsString>,
-{
-    let Some(value) = lookup(var) else {
+pub(crate) fn ensure_safe_config_file(path: &Path) -> Result<(), ConfigPathSafetyError> {
+    let parent = match path.parent() {
+        Some(dir) if !dir.as_os_str().is_empty() => dir,
+        _ => Path::new("."),
+    };
+    ensure_safe_config_dir(parent)?;
+    if !config_metadata(path)?.is_file() {
+        return Err(ConfigPathSafetyError::Unsafe {
+            path: path.to_owned(),
+            reason: "expected a regular file",
+        });
+    }
+    Ok(())
+}
+
+pub(crate) fn ensure_safe_config_dir(path: &Path) -> Result<(), ConfigPathSafetyError> {
+    if !config_metadata(path)?.is_dir() {
+        return Err(ConfigPathSafetyError::Unsafe {
+            path: path.to_owned(),
+            reason: "expected a directory",
+        });
+    }
+    Ok(())
+}
+
+fn config_metadata(path: &Path) -> Result<fs::Metadata, ConfigPathSafetyError> {
+    let metadata = fs::symlink_metadata(path).map_err(|source| ConfigPathSafetyError::Inspect {
+        path: path.to_owned(),
+        source,
+    })?;
+    if metadata.file_type().is_symlink() {
+        return Err(ConfigPathSafetyError::Unsafe {
+            path: path.to_owned(),
+            reason: "symbolic link",
+        });
+    }
+    #[cfg(unix)]
+    if metadata.permissions().mode() & 0o077 != 0 {
+        return Err(ConfigPathSafetyError::Unsafe {
+            path: path.to_owned(),
+            reason: "group or other permission bits are set",
+        });
+    }
+    Ok(metadata)
+}
+
+fn non_empty_env(raw: Option<OsString>, var: &'static str) -> Result<OsString, PathsError> {
+    let Some(value) = raw else {
         return Err(PathsError::MissingEnv { var });
     };
     if value.is_empty() || value.to_str().is_some_and(|s| s.trim().is_empty()) {

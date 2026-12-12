@@ -1,5 +1,8 @@
 //! Versioned preferences for the current user's control plane.
 
+pub mod toml;
+pub use toml::{load_toml, parse_toml};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{ErrorCode, MidwayError};
@@ -85,10 +88,18 @@ pub enum ConfigError {
     InvalidDocument,
     #[error("Unsupported configuration schema version")]
     UnsupportedVersion,
+    #[error("Unsafe configuration file or directory")]
+    UnsafeConfigPath,
 }
 
 impl From<ConfigError> for MidwayError {
     fn from(error: ConfigError) -> Self {
-        Self::new(ErrorCode::InvalidConfig, error.to_string())
+        let code = match error {
+            ConfigError::InvalidDocument | ConfigError::UnsupportedVersion => {
+                ErrorCode::InvalidConfig
+            }
+            ConfigError::UnsafeConfigPath => ErrorCode::UnsafeConfigPath,
+        };
+        Self::new(code, error.to_string())
     }
 }
