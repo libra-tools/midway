@@ -254,11 +254,22 @@ pub trait SessionIo: Read + Write + Send {
 #[cfg(unix)]
 impl SessionIo for crate::transport::unix::UdsStream {
     fn try_clone_reader(&self) -> io::Result<Box<dyn Read + Send>> {
-        Ok(Box::new(self.inner().try_clone()?))
+        self.inner().try_clone_reader()
     }
 
     fn shutdown_io(&self) {
-        let _ = self.inner().shutdown(std::net::Shutdown::Both);
+        self.inner().shutdown_io();
+    }
+}
+
+#[cfg(unix)]
+impl SessionIo for std::os::unix::net::UnixStream {
+    fn try_clone_reader(&self) -> io::Result<Box<dyn Read + Send>> {
+        Ok(Box::new(self.try_clone()?))
+    }
+
+    fn shutdown_io(&self) {
+        let _ = self.shutdown(std::net::Shutdown::Both);
     }
 }
 
@@ -520,9 +531,9 @@ pub struct ServerHandle {
     slots: Arc<SlotGate>,
     workers: Arc<Mutex<Vec<JoinHandle<()>>>>,
     accept: Mutex<Option<JoinHandle<Result<(), ServerError>>>>,
-    shut: AtomicBool,
     #[cfg(unix)]
-    paths: MidwayPaths,
+    wake: std::os::unix::net::UnixStream,
+    lifecycle: Mutex<Option<crate::lifecycle::InstanceGuard>>,
     #[cfg(unix)]
     active: Arc<ActiveSet<std::os::unix::net::UnixStream>>,
     #[cfg(windows)]
@@ -571,9 +582,9 @@ impl ServerHandle {
 
     /// Stops admission, wakes blocked I/O, and joins workers.
     pub fn shutdown(&self) -> Result<(), ServerError> {
-        if self.shut.swap(true, Ordering::AcqRel) {
+        let Some(mut guard) = lock_mut(&self.lifecycle).take() else {
             return Ok(());
-        }
+        };
         self.slots.signal_stop(&self.stopping);
         #[cfg(windows)]
         windows_server::signal_event(&self.stop_event);
@@ -582,14 +593,19 @@ impl ServerHandle {
             sub.on_server_shutdown();
         }
         #[cfg(unix)]
-        drop(crate::transport::unix::UdsStream::connect(&self.paths));
+        let _ = self.wake.shutdown(std::net::Shutdown::Both);
         let accept_result = self.join_accept();
         let worker_result = self.join_workers();
+        self.ready.store(false, Ordering::Release);
+        let cleanup = guard.cleanup();
+        drop(guard);
         if let Some(hook) = lock_mut(&self.on_shutdown).take() {
             hook();
         }
         accept_result?;
-        worker_result
+        worker_result?;
+        cleanup?;
+        Ok(())
     }
 
     fn join_accept(&self) -> Result<(), ServerError> {
@@ -605,12 +621,13 @@ impl ServerHandle {
 
     fn join_workers(&self) -> Result<(), ServerError> {
         let workers = std::mem::take(&mut *lock_mut(&self.workers));
+        let mut result = Ok(());
         for worker in workers {
             if worker.join().is_err() {
-                return Err(ServerError::Spawn);
+                result = Err(ServerError::Spawn);
             }
         }
-        Ok(())
+        result
     }
 
     fn cancel_active(&self) {
@@ -690,7 +707,8 @@ struct Built {
 
 fn prepare(
     endpoint: String,
-    #[cfg(unix)] paths: MidwayPaths,
+    lifecycle: crate::lifecycle::InstanceGuard,
+    #[cfg(unix)] wake: std::os::unix::net::UnixStream,
     #[cfg(windows)] stop_event: Arc<std::os::windows::io::OwnedHandle>,
     options: ServeOptions,
 ) -> Built {
@@ -726,10 +744,10 @@ fn prepare(
         slots,
         workers,
         accept: Mutex::new(None),
-        shut: AtomicBool::new(false),
         subscribe: options.subscribe,
+        lifecycle: Mutex::new(Some(lifecycle)),
         #[cfg(unix)]
-        paths,
+        wake,
         #[cfg(windows)]
         stop_event,
         active: Arc::new(ActiveSet::new()),
@@ -975,108 +993,103 @@ impl<T> Drop for ActiveGuard<T> {
 }
 
 #[cfg(unix)]
-fn is_interrupted(error: &TransportError) -> bool {
-    std::error::Error::source(error)
-        .and_then(|source| source.downcast_ref::<io::Error>())
-        .is_some_and(|io_error| io_error.kind() == io::ErrorKind::Interrupted)
-}
-
-#[cfg(unix)]
 mod unix_server {
-    use std::os::unix::net::UnixStream;
+    use std::io;
+    use std::os::fd::AsRawFd;
+    use std::os::unix::net::{UnixListener, UnixStream};
+    use std::sync::Arc;
+    use std::sync::atomic::Ordering;
 
     use super::{
-        Built, Launch, ServerError, ServerHandle, SlotGuard, TransportError, begin_loop,
-        endpoint_from_path, prepare, start_worker,
+        Built, Launch, ServerError, ServerHandle, SlotGuard, begin_loop, endpoint_from_path,
+        prepare, start_worker,
     };
-    use crate::transport::unix::{UdsListener, UdsStream};
+    use crate::lifecycle::InstanceGuard;
+    use crate::transport::unix::authenticate_peer;
 
     pub(super) fn serve(
         paths: &midway_core::MidwayPaths,
         options: super::ServeOptions,
     ) -> Result<ServerHandle, ServerError> {
-        let listener = UdsListener::bind(paths)?;
-        let endpoint = endpoint_from_path(listener.path())?;
-        let Built { handle, launch } = prepare(endpoint, paths.clone(), options);
-        let active = std::sync::Arc::clone(&handle.active);
+        let mut guard = InstanceGuard::acquire(paths)?;
+        let endpoint = endpoint_from_path(guard.endpoint())?;
+        let (wake, stop) = UnixStream::pair().map_err(|source| ServerError::Io { source })?;
+        let listener = UnixListener::bind(guard.endpoint()).map_err(|source| {
+            if source.kind() == io::ErrorKind::AddrInUse {
+                super::TransportError::peer_denied("socket endpoint already exists")
+            } else {
+                super::TransportError::io(source)
+            }
+        })?;
+        guard.secure_bound_socket()?;
+        listener
+            .set_nonblocking(true)
+            .map_err(|source| ServerError::Io { source })?;
+        guard.publish()?;
+        let Built { handle, launch } = prepare(endpoint, guard, wake, options);
+        let active = Arc::clone(&handle.active);
         let thread = std::thread::Builder::new()
             .name("midway-accept".to_owned())
-            .spawn(move || accept_loop(listener, launch, active))
+            .spawn(move || accept_loop(listener, stop, launch, active))
             .map_err(|_| ServerError::Spawn)?;
         *super::lock_mut(&handle.accept) = Some(thread);
         Ok(handle)
     }
 
     fn accept_loop(
-        listener: UdsListener,
+        listener: UnixListener,
+        stop: UnixStream,
         launch: Launch,
-        active: std::sync::Arc<super::ActiveSet<UnixStream>>,
+        active: Arc<super::ActiveSet<UnixStream>>,
     ) -> Result<(), ServerError> {
+        let mut fds = [listener.as_raw_fd(), stop.as_raw_fd()].map(|fd| libc::pollfd {
+            fd,
+            events: libc::POLLIN,
+            revents: 0,
+        });
         begin_loop(&launch);
-        loop {
-            if launch
-                .worker
-                .stopping
-                .load(std::sync::atomic::Ordering::Acquire)
-            {
-                break;
-            }
-            if !launch.slots.acquire(&launch.worker.stopping) {
-                break;
-            }
-            let slot = SlotGuard(std::sync::Arc::clone(&launch.slots));
-            let stream = match accept_one(&listener) {
-                Ok(stream) => stream,
-                Err(error) if is_peer_denied(&error) => {
+        while launch.slots.acquire(&launch.worker.stopping) {
+            let slot = SlotGuard(Arc::clone(&launch.slots));
+            // SAFETY: both descriptors outlive poll and the array holds two writable entries.
+            if unsafe { libc::poll(fds.as_mut_ptr(), 2, -1) } < 0 {
+                let source = io::Error::last_os_error();
+                if source.kind() == io::ErrorKind::Interrupted {
                     continue;
                 }
-                Err(error) => {
-                    if launch
-                        .worker
-                        .stopping
-                        .load(std::sync::atomic::Ordering::Acquire)
-                    {
-                        break;
-                    }
-                    return Err(error);
-                }
-            };
-            if launch
-                .worker
-                .stopping
-                .load(std::sync::atomic::Ordering::Acquire)
-            {
+                return Err(ServerError::Io { source });
+            }
+            if fds[1].revents != 0 || launch.worker.stopping.load(Ordering::Acquire) {
                 break;
             }
+            let stream = match listener.accept() {
+                Ok((stream, _)) => stream,
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        io::ErrorKind::Interrupted | io::ErrorKind::WouldBlock
+                    ) =>
+                {
+                    continue;
+                }
+                Err(source) => return Err(ServerError::Io { source }),
+            };
+            if authenticate_peer(&stream).is_err() {
+                continue;
+            }
+            stream
+                .set_nonblocking(false)
+                .map_err(|source| ServerError::Io { source })?;
             let cancel = stream
-                .inner()
                 .try_clone()
                 .map_err(|source| ServerError::Io { source })?;
             start_worker(stream, &launch, slot, &active, cancel)?;
         }
         Ok(())
     }
-
-    fn accept_one(listener: &UdsListener) -> Result<UdsStream, ServerError> {
-        loop {
-            match listener.accept() {
-                Err(error) if super::is_interrupted(&error) => continue,
-                Ok(stream) => return Ok(stream),
-                Err(error) => return Err(error.into()),
-            }
-        }
-    }
-
-    fn is_peer_denied(error: &ServerError) -> bool {
-        matches!(
-            error,
-            ServerError::Transport(TransportError::PeerDenied { .. })
-        )
-    }
 }
 
 #[cfg(windows)]
-mod windows_server {
+pub(crate) mod windows_server {
     use std::ffi::{OsStr, c_void};
     use std::io::{self, Read, Write};
     use std::mem::size_of;
@@ -1137,10 +1150,12 @@ mod windows_server {
     ) -> Result<ServerHandle, ServerError> {
         let name = validated_pipe_name(&paths.socket_path)?;
         let sid = current_user_sid()?;
+        let mut guard = crate::lifecycle::InstanceGuard::acquire(paths)?;
         let listening = create_instance(&name, &sid, true)?;
+        guard.publish()?;
         let stop_event = Arc::new(manual_event().map_err(|source| ServerError::Io { source })?);
         let connect_event = manual_event().map_err(|source| ServerError::Io { source })?;
-        let Built { handle, launch } = prepare(name, Arc::clone(&stop_event), options);
+        let Built { handle, launch } = prepare(name, guard, Arc::clone(&stop_event), options);
         let active = Arc::clone(&handle.active);
         let thread = std::thread::Builder::new()
             .name("midway-accept".to_owned())
@@ -1499,12 +1514,16 @@ mod windows_server {
         // SAFETY: CreateNamedPipeW returned a fresh owned server handle.
         let handle = unsafe { OwnedHandle::from_raw_handle(raw as RawHandle) };
         let pipe = PipeHandle { handle };
-        verify_owner_and_dacl(&pipe.handle, current)?;
+        verify_owner_and_dacl(&pipe.handle, current, SE_KERNEL_OBJECT)?;
         Ok(pipe)
     }
 
-    fn verify_owner_and_dacl(handle: &OwnedHandle, current: &OwnedSid) -> Result<(), ServerError> {
-        let security = inspect_security(handle)?;
+    pub(crate) fn verify_owner_and_dacl(
+        handle: &impl AsRawHandle,
+        current: &OwnedSid,
+        object_type: windows_sys::Win32::Security::Authorization::SE_OBJECT_TYPE,
+    ) -> Result<(), ServerError> {
+        let security = inspect_security(handle, object_type)?;
         validate_sid(security.owner)?;
         if !sids_equal(security.owner, current.as_psid()) {
             return Err(TransportError::peer_denied(
@@ -1573,15 +1592,18 @@ mod windows_server {
         dacl: *mut ACL,
     }
 
-    fn inspect_security(handle: &OwnedHandle) -> Result<Inspected, ServerError> {
+    fn inspect_security(
+        handle: &impl AsRawHandle,
+        object_type: windows_sys::Win32::Security::Authorization::SE_OBJECT_TYPE,
+    ) -> Result<Inspected, ServerError> {
         let mut owner = null_mut::<c_void>();
         let mut dacl = null_mut::<ACL>();
         let mut descriptor = null_mut::<c_void>();
         // SAFETY: output pointers are live locals. The descriptor is freed by LocalAllocation.
         let result = unsafe {
             GetSecurityInfo(
-                raw_handle(handle),
-                SE_KERNEL_OBJECT,
+                handle.as_raw_handle(),
+                object_type,
                 OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
                 &raw mut owner,
                 null_mut(),
@@ -1614,7 +1636,7 @@ mod windows_server {
         })
     }
 
-    struct LocalAllocation(*mut c_void);
+    pub(crate) struct LocalAllocation(pub(crate) *mut c_void);
 
     impl Drop for LocalAllocation {
         fn drop(&mut self) {
@@ -1626,7 +1648,9 @@ mod windows_server {
         }
     }
 
-    fn owner_only_security_descriptor(current: &OwnedSid) -> Result<LocalAllocation, ServerError> {
+    pub(crate) fn owner_only_security_descriptor(
+        current: &OwnedSid,
+    ) -> Result<LocalAllocation, ServerError> {
         let sid_string = sid_to_string(current)?;
         let sddl = format!("O:{sid_string}D:P(A;;FA;;;{sid_string})");
         let wide_sddl = wide_nul(&sddl);
@@ -1655,7 +1679,7 @@ mod windows_server {
         Ok(LocalAllocation(descriptor))
     }
 
-    fn sid_to_string(sid: &OwnedSid) -> Result<String, ServerError> {
+    pub(crate) fn sid_to_string(sid: &OwnedSid) -> Result<String, ServerError> {
         validate_sid(sid.as_psid())?;
         let mut raw_string = null_mut::<u16>();
         // SAFETY: `raw_string` is an output pointer. LocalAllocation frees it.
