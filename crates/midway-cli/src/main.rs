@@ -6,9 +6,12 @@ use std::process::ExitCode;
 
 use clap::error::ErrorKind;
 use clap::{Parser, Subcommand};
-use midway_core::{Envelope, ErrorCode, MidwayError};
+use midway_core::{ErrorCode, MidwayError};
 
 mod cmd;
+mod output;
+
+use output::error::{cli_error_from_clap, emit_error};
 
 #[derive(Debug, Parser)]
 #[command(name = "midway", version, about = "Midway local control plane CLI")]
@@ -70,27 +73,6 @@ fn handle_clap_error(err: &clap::Error) -> ExitCode {
     }
 }
 
-fn cli_error_from_clap(err: &clap::Error) -> MidwayError {
-    let message = if err.kind() == ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand {
-        "a subcommand is required".to_owned()
-    } else {
-        let raw = err.to_string();
-        let first_line = raw.trim().lines().next().unwrap_or("invalid CLI arguments");
-        let stripped = first_line
-            .strip_prefix("error: ")
-            .unwrap_or(first_line)
-            .trim();
-        if stripped.is_empty() {
-            "invalid CLI arguments".to_owned()
-        } else {
-            stripped.to_owned()
-        }
-    };
-
-    MidwayError::new(ErrorCode::InvalidArguments, message)
-        .with_hint("Run `midway --help` for valid options and subcommands.")
-}
-
 fn wants_json_from_args<I, S>(args: I) -> bool
 where
     I: IntoIterator<Item = S>,
@@ -111,39 +93,7 @@ where
 fn write_stdout_line(line: &str) -> Result<(), MidwayError> {
     let stdout = std::io::stdout();
     let mut handle = stdout.lock();
-    writeln!(handle, "{line}").map_err(|err| {
-        MidwayError::new(
-            ErrorCode::Internal,
-            format!("failed to write CLI output to stdout: {err}"),
-        )
-    })
-}
-
-fn emit_error(err: &MidwayError, json_mode: bool) -> ExitCode {
-    let details = err.details();
-    if json_mode {
-        match serde_json::to_string(&Envelope::err(err)) {
-            Ok(json) => {
-                if write_stdout_line(&json).is_err() {
-                    return ExitCode::from(ErrorCode::Internal.entry().exit_code);
-                }
-            }
-            Err(ser_err) => {
-                let mut stderr = std::io::stderr().lock();
-                let _ = writeln!(
-                    stderr,
-                    "error[{}]: failed to serialize error envelope: {ser_err}",
-                    ErrorCode::Internal.entry().code
-                );
-                return ExitCode::from(ErrorCode::Internal.entry().exit_code);
-            }
-        }
-    } else {
-        let mut stderr = std::io::stderr().lock();
-        let _ = writeln!(stderr, "error[{}]: {}", details.code, details.message);
-        if let Some(hint) = &details.hint {
-            let _ = writeln!(stderr, "hint: {hint}");
-        }
-    }
-    ExitCode::from(details.exit_code)
+    writeln!(handle, "{line}")
+        .and_then(|()| handle.flush())
+        .map_err(|_| MidwayError::new(ErrorCode::Internal, "Failed to write CLI output"))
 }

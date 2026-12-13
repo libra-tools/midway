@@ -56,6 +56,12 @@ ready pid=4123 endpoint=/tmp/mw-demo/midway.sock
 | 配置无效 | `MW-CFG-001` | `10` | 检查隔离环境变量、TOML 语法和配置版本 |
 | 路径不安全 | `MW-CFG-002` | `10` | 检查隔离目录、文件类型和权限 |
 | 协议版本不兼容 | `MW-IPC-001` | `20` | 检查 CLI 和守护进程支持的协议版本 |
-| 守护进程离线或无法连接 | `MW-IPC-002` | `20` | 确认守护进程已启动，核对端点后重试 |
+| 守护进程离线或无法连接 | `MW-IPC-002` | `20` | 运行 `midway daemon serve` 启动守护进程，然后重试 |
 
-人读模式将 `error[CODE]: MESSAGE` 写到标准错误，标准输出为空。使用 `--json` 时，标准输出为一行包含 `ok: false` 和 `error` 的失败信封，标准错误通常为空。
+CLI 通过 `output::error` 统一渲染错误。人读模式将 `error[CODE]: MESSAGE` 写到标准错误，标准输出为空；存在恢复提示时，另行写入 `hint: HINT`。`MW-IPC-002` 未携带提示时会补充以下独立提示行：
+
+```text
+hint: Start the daemon with midway daemon serve, then retry.
+```
+
+使用 `--json` 时，标准输出为一行以换行符结尾的紧凑 `Envelope::err` JSON，包含 `ok: false` 和 `error`，不包含 `data`，标准错误为空。`error.hint` 为字符串或 `null`；离线错误的提示同时包含 `midway daemon serve` 和 `retry`。参数错误不会回显原始参数值或 Clap 错误正文。

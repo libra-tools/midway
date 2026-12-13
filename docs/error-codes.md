@@ -2,6 +2,29 @@
 
 错误码采用 `MW-<DOMAIN>-<NNN>` 格式。`DOMAIN` 表示子系统，`NNN` 是该子系统内的三位十进制编号。调用方可按完整错误码识别原因，按退出码判断失败类别。命令成功时退出码为 `0`。
 
+## 统一 CLI 错误输出
+
+CLI 的 `output::error` 统一从核心错误目录读取错误码、类别、消息、提示、可重试标志和退出码，不在 CLI 中另行登记这些字段。
+
+人读模式不向标准输出写入内容，标准错误使用以下格式；存在恢复提示时，`hint:` 独立占一行：
+
+```text
+error[CODE]: MESSAGE
+hint: HINT
+```
+
+使用 `--json` 时，标准错误保持为空，标准输出只写入一行以换行符结尾的紧凑 `Envelope::err` JSON。失败信封的 `schema_version` 为 `"1"`，`ok` 为 `false`，不包含 `data`；`error.hint` 为字符串或 `null`。例如：
+
+```json
+{"schema_version":"1","ok":false,"error":{"code":"MW-IPC-002","category":"Ipc","message":"Midway daemon is unreachable","hint":"Start the daemon with midway daemon serve, then retry.","retryable":true}}
+```
+
+`MW-IPC-002` 表示守护进程离线或无法连接。若核心错误尚未提供提示，CLI 添加固定恢复提示 `Start the daemon with midway daemon serve, then retry.`；已有提示及其他错误保持原样。
+
+CLI 参数解析错误固定映射为 `MW-CLI-001` 和退出码 `2`，提示为 `Run with --help for usage.`。为避免泄露凭据，CLI 不回显原始 Clap 错误正文、无效参数值、参数令牌、原始 TOML 或配置文件内容；脱敏后的消息仅保留 `[REDACTED]` 标记。无法写出 JSON 错误信封时，不会递归渲染错误，标准错误至多写入固定的 `error[MW-CORE-001]: Failed to write CLI error output`。
+
+## 错误码目录
+
 | 错误码 | 类别 | 退出码 | 可重试 | 含义 |
 | --- | --- | --- | --- | --- |
 | MW-CORE-001 | Core | 1 | 否 | 内部错误 |
@@ -16,3 +39,11 @@
 | MW-IPC-006 | Ipc | 20 | 否 | IPC 消息的 JSON 嵌套深度超过上限 |
 
 “可重试”为“是”表示临时故障，守护进程恢复后可重试原请求。标为“否”时，应先排查对应原因。
+
+## 退出码映射
+
+- `0`：命令成功，或正常显示帮助、版本信息。
+- `1`：`Core` 内部错误，包括安全写出错误输出失败。
+- `2`：`Cli` 参数或用法错误。
+- `10`：`Config` 配置无效或路径不安全。
+- `20`：`Ipc` 连接、协议、帧或对端验证错误。
