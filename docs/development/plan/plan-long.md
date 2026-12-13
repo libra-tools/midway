@@ -60,7 +60,7 @@ Midway 面向在 Linux、macOS 和 Windows 上用 Docker Compose 文件运行本
 
 | 类别 | 编号 | 长期能力 | 当前状态 |
 |---|---|---|---|
-| A | MW-01 | 工程基座、Workspace、控制面契约、错误码与 CI | 实施中 |
+| A | MW-01 | 工程基座、Workspace、控制面契约、错误码与 CI | 已实现 |
 | A | MW-02 | OCI 镜像与内容存储引擎（复用 `rk8s-oci`） | 候选 |
 | A | MW-03 | 跨平台运行时契约扩展与适配器抽象（基于 `rk8s-runtime-api`） | 已验证 |
 | A | MW-04 | Linux 原生轻量运行时后端（`youki`/`libcontainer`） | 候选 |
@@ -79,7 +79,7 @@ Midway 面向在 Linux、macOS 和 Windows 上用 Docker Compose 文件运行本
 | 横切工程安全与可靠性基线 | SB-02 | 主机挂载逃逸防护、本地控制面同用户权限隔离与凭据/Secret 脱敏 | 候选 |
 | 横切工程安全与可靠性基线 | SB-03 | 跨平台容器/VM/网络/子进程生命周期回收、崩溃恢复与测试隔离 | 候选 |
 
-MW-01 工程基座已排期。MW-03 和 DC-01 已分别验证运行时契约、Compose 解析与合并的缺口。其余条目仍需验证适配方案或使用场景。图中箭头从前置能力指向消费方，安全基线随各后端持续验收。
+MW-01 工程基座已实现（40/40 已于 `v0.1.19` / `bb85e522...` 收口，`DEP-FB-04` 已交付待下游认领）。MW-03 和 DC-01 已分别验证运行时契约、Compose 解析与合并的缺口。其余条目仍需验证适配方案或使用场景。图中箭头从前置能力指向消费方，安全基线随各后端持续验收。
 
 ```mermaid
 flowchart LR
@@ -144,7 +144,7 @@ flowchart LR
 
 ### MW-01 工程基座、Workspace、控制面契约、错误码与 CI
 
-已进入实施，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 40 张卡（`FB-01..FB-36`、`FIX-01`、`FIX-02`、`FIX-03` 与 `FIX-04`）承接，计划发布 `v0.1.0..v0.1.19`（其中 `v0.1.1`、`v0.1.2`、`v0.1.13`、`v0.1.17` 为 `FIX-01..FIX-04` 前滚修复），随后三张 no-release 卡交付文档及审计。OpenCode 与 Hermes R7 双审 PASS 后启动实施，Phase 0、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05..FB-15`、`FB-25`（`v0.1.3..v0.1.19`）、`FB-08` 与 `FB-26`（均 `no-release`）均已完成 D 组全绿并收口（39/40）；现正推进末卡 `FB-27`（`no-release` 静态安全审计）。
+已实现并收口，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 40 张卡（`FB-01..FB-36`、`FIX-01`、`FIX-02`、`FIX-03` 与 `FIX-04`）承接，已完成发布 `v0.1.0..v0.1.19`（含 `FIX-01..FIX-04` 前滚修复，20 个不可变 Release 全绿）及三张 no-release 文档/审计卡（`FB-08` `bf59596d...`、`FB-26` `a067257f...`、`FB-27` `bb85e522...` `CI 49149258173` **8/8**），并于 `bb85e522...` 通过最终内容树全量验收（`98/98`），40/40 全部 `done / complete`；`DEP-FB-04` 已交付并留痕，待下游 `MW-02`/`MW-03`/`DC-01`/`UI-01`/`SB-01..03` 建计划认领。
 
 - **开发者问题**　脚本和 GUI 如何识别同一次失败？
 - **目标能力**　建立 Rust workspace、版本化 IPC、结构化事件和 CLI JSON，维护 docs/error-codes.md 与 CI。
@@ -322,6 +322,6 @@ flowchart LR
 
 | 日期与 Issue 计划 | 主要归属 | 当前状态 | 说明 |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 实施中 | REL-01 的 FB-01..31、FB-04（`v0.1.0`）、FIX-01（`v0.1.1`）、FIX-02（`v0.1.2`）、FB-05..FB-15、FB-25（`v0.1.3..v0.1.19`）、FB-08 与 FB-26（均 `no-release`）已完成 D 组全绿并收口（39/40）；现正推进末卡 `FB-27`（`no-release` 静态安全审计）。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 已收口 | REL-01 的 FB-01..31、FB-04（`v0.1.0`）、FIX-01（`v0.1.1`）、FIX-02（`v0.1.2`）、FB-05..FB-15、FB-25（`v0.1.3..v0.1.19`）与 FB-08、26、27（`no-release`，终版 `bb85e522...` `CI 8/8` + 全量 `98/98`）全部 `done / complete`（40/40 已收口）；`DEP-FB-04` 已交付待下游认领。 |
 
 日期计划或 Issue 计划启动、切片合入或版本发布时，同步核对本表、能力总览和执行台账。跨多个编号的计划应列出各自覆盖的判据。已引用的编号永久保留，替代或封存时登记去向与依据。上游换版或平台架构变化时重新核对固定版本、接口缺口和受影响的验收样例。[计划状态台账](plan-status.md)

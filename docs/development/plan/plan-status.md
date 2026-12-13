@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-13 18:48:35 UTC`
+> **最后快照：** `2026-12-13 19:11:06 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 40 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02` + `FIX-03` + `FIX-04`）：`FIX-02`（`v0.1.2`）、`FB-05..FB-15`（`v0.1.3..v0.1.18`）、`FB-25`（`v0.1.19`）、`FB-08`（`bf59596d...` `CI 49144374243` **8/8**）与 `FB-26`（`a067257f...` `CI 49146914841` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `idle-summary`）均已完成 D 组全绿并收口，合计 **39/40 已完成**；现正推进最后 1 张（`FB-27` `no-release`，`in-progress / remote-pending`，`midway-verifier` 10/10 与 OpenCode & Hermes R1 均 `0/0/0 PASS`，全量 `98/98`，已交付 Claude Code 签名推送 `main` 并待 `ci.yml`）。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 全 **40/40** 张任务卡（`FB-01..FB-36` + `FIX-01..FIX-04`）已全部 **`done / complete` 并完成计划收口（已归档至第七节）**。Phase 0（`v0.1.0`）、前滚修复 `FIX-01..FIX-04`（`v0.1.1`/`v0.1.2`/`v0.1.13`/`v0.1.17`）、`FB-05..FB-25`（`v0.1.3..v0.1.19`，20 个不可变 Release 全绿）与末三张 `no-release` 卡（`FB-08` `bf59596d...`、`FB-26` `a067257f...`、`FB-27` `bb85e522...` `CI 49149258173` **8/8**）均取得完整三端 D 组实证，并在最终内容树 `bb85e522...` 通过全套本地计划级验收（`fmt`、host/Linux/Windows `clippy`、10 次 `docs_check.py`、10 次 `panic_guard.py`、`ci_guard` 6/6、`workflow_common`、`actionlint`、`version_surface_sync` 4/4 与全量 `nextest` `98/98`）。现有 4 项依赖（`DEP-FB-01..04`，其中 `DEP-FB-04` 已交付待下游认领）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05..FB-15`、`FB-25`（`v0.1.3..v0.1.19`）、`FB-08` 与 `FB-26`（均 `no-release`）均已 `done / complete`（39/40）；末卡 `FB-27`（`no-release`）`in-progress / remote-pending`。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 已收口 | 全 **40/40** 卡（`v0.1.0..v0.1.19` 及 `FB-08`/`FB-26`/`FB-27` `no-release`）均已 `done / complete`，终版树 `bb85e522...` 通过 `CI 8/8` 与全量 `98/98`（见第七节）。 |
 
-当前日期计划 1 份（实施中 1），Issue 计划 0 份。
+当前日期计划 1 份（已收口 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）、`FIX-01`（`ce2a9391...`，`v0.1.1`）、`FIX-02`（`c4b265fd...`，`v0.1.2`）、`FB-05..FB-15`、`FIX-04`（`1f760170...`，`v0.1.17`）、`FB-25`（`f8e27f04...`，`v0.1.19`）、`FB-08`（`bf59596d...`，`no-release`）与 `FB-26`（`a067257f...`，`no-release`）均已完成 D 组全绿并收口为 `done / complete`（39/40）。末卡 `FB-27`（`no-release`）当前处于 `in-progress / remote-pending`；待开工卡 0 张。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)（归属 `MW-01`）已全部完成收口，40 张任务卡均为 `done / complete`（`0` pending / `0` in-progress / `0` blocked）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡交付记录，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份：已完成 39 张卡 + 执行中 1 张（`FB-27` `no-release` `in-progress / remote-pending`）+ 待开工 0 张 = 40 张。`FB-26`（`a067257f...`，`no-release`）已完成 `CI` `49146914841` **8/8**（Ubuntu `96/96`、macOS `98/98`、Windows `101/101` 与三端 `idle-budget`/`idle-summary` 全绿），收口为 `done / complete`。`FB-27`（`no-release`，`crates` 27 个生产 `.rs` 文件 `panic_guard.py` 9 规则 + 默认扫描 0 违规）经 `midway-verifier` 10/10 与 OpenCode & Hermes R1 独立双审均 **PASS（0/0/0）**，现交付 Claude Code `-s -S` 提交推送 `main` 并等待远端 `ci.yml`。
+当前实施中计划 0 份（`MW-01` 全 40 张卡均已完成 D 组全绿、通过 `bb85e522...` 最终内容树计划级全量验收并归档至第七节）。`FB-27`（`bb85e522...`，`no-release`）已完成 `CI` `49149258173` **8/8**（Ubuntu `96/96`、macOS `98/98`、Windows `101/101`、三端 `idle-budget` 与 `idle-summary` `linux=1.450ms`/`macos=7.699ms`/`windows=8.049ms`）及终版树本地全量 `98/98`，收口为 `done / complete`。
 
 ## 四、当前执行指针（next action）
 
@@ -43,7 +43,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 
 **Phase 0（18 张卡）** 中，`REL-01` 的十七张本地子卡各自完成本地 A/B、fmt、clippy 和 `ER-05` 独立评审，完成签名及 DCO 本地提交并登记 SHA 后解锁后继卡。子卡的 C/D 由唯一发布点 `FB-04` 汇总，集中推送并首发 `v0.1.0`。
 
-**Phase 1（18 张卡 + 前滚修复 `FIX-01..FIX-04`）** 已完成 `FIX-02`（`v0.1.2`）、`FB-05..FB-15`（`v0.1.3..v0.1.18`）、`FB-25`（`v0.1.19`）、`FB-08` 与 `FB-26`（均 `no-release`）D 组全绿并收口。当前推进末卡 `FB-27`（静态安全审计）并随后完成最终树全量验收与纯记账收口。
+**Phase 1（18 张卡 + 前滚修复 `FIX-01..FIX-04`）** 与 Phase 0 合计 40/40 张卡已全部完成 C/D 及三端 `main` CI 验收并收口，终版树（`bb85e522...`）全量验收 `98/98` 全过，本计划已收口归档。
 
 | 任务卡 | 状态 | 类型 | 直接前置卡 | 发布版本 | 交付内容 | 拆分与收口 |
 |---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `FB-25` | `done` | `implementation` | `FB-15` | `v0.1.19` | 三端 Daemon 启动延迟基准与汇总门 | 自 `FB-15` 拆出；`complete`（`f8e27f04...`、`CI` `49140986850` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `startup_latency` `0.943`/`13.150`/`10.077 ms` 与 `idle-summary` + `Release` `49141134800` 6/6 + 6 资产全绿） |
 | `FB-08` | `done` | `docs` | `FB-25` | `no-release` | 用户与架构文档交付（README、架构图、兼容性矩阵） | 拆出 `FB-26`、`FB-27`；`complete`（`bf59596d...`、`CI` `49144374243` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `idle-summary` 全绿） |
 | `FB-26` | `done` | `docs` | `FB-08` | `no-release` | Agent 治理文档交付（AGENTS.md 与 CLAUDE.md） | 自 `FB-08` 拆出；`complete`（`a067257f...`、`CI` `49146914841` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `idle-summary` 全绿） |
-| `FB-27` | `in-progress` | `audit` | `FB-26` | `no-release` | 生产 Rust 静态安全审计门（panic_guard） | 自 `FB-08` 拆出；`remote-pending`（`midway-verifier` 10/10 + OpenCode & Hermes R1 均 `0/0/0 PASS`，全量 `98/98`，27 文件 9 规则 0 违规，已交付 Claude Code `-s -S` 提交推送 `main`） |
+| `FB-27` | `done` | `audit` | `FB-26` | `no-release` | 生产 Rust 静态安全审计门（panic_guard） | 自 `FB-08` 拆出；`complete`（`bb85e522...`、`CI` `49149258173` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `idle-summary` `1.450`/`7.699`/`8.049 ms`，并完成终版树全量 `98/98`） |
 
 `FB-08`、`FB-26`、`FB-27` 的各自交付提交均须取得适用的 `main` CI 结果。在最终树完成计划级全量验收后，记录 `DEP-FB-04` 移交情况并以纯记账提交收口。该记账提交自身的 D 组结果按模板约定在下一次例行同步补记。
 
@@ -119,7 +119,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `DEP-FB-01` | `incoming` | 工程基座 / 治理 | `FB-01` 使用维护者 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的[模板 v1.0](plan-template.md)。 | 模板基线已满足，R7 计划级双审已通过。 |
 | `DEP-FB-02` | `incoming` | 工程基座 / CI 与发布 | 15 张消费卡依次为 `FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10`、`FB-35`、`FB-28`、`FB-22`、`FB-29`、`FB-19`、`FB-30`、`FB-23`、`FB-31`、`FB-04`。各卡开工前须核验 `libra-tools/midway` 的三端 runner 可用性、仓库权限、标签规则及工作流写权限，并记录证据；核验范围按卡的实际用途确定。仅同一身份、仓库、权限策略及可用 runner 的当次证据可以继承；沿用上游核验证据时须注明来源，并在当前开工前确认仍然有效，任何条件变化均须重新核验，不能以一次旧核验覆盖后续全部卡。 | 已核验（`2026-12-11 15:07:21 UTC` & `15:16:49 UTC`：`gh auth` `genedna` 具备 `gist,read:org,repo,workflow` 具 tag/Release/workflow 权限；`libra-tools/midway` `admin:true,push:true,visibility:public`；`rulesets?includes_parents=true:[]`、`branches/main/protection` 404、`tags:[]`、`releases:[]`；`actions enabled:true,allowed_actions:all`、`default_workflow_permissions:read`（允许 job 显式声明 `contents:write`，FB-03 仅需 `contents:read`）；`actions/runners total_count:0`，公有仓使用标准 GitHub 托管三端 runner，API `/rate_limit` `4982/5000`；注：org 级 `orgs/libra-tools/actions/permissions` 返回 403/`billing/actions` 返回 410，因无 `admin:org` scope）。后续同会话继承并在 `FB-04` 前及实际 D 表复核。 |
 | `DEP-FB-03` | `incoming` | 工程基座 / 上游参考 | 已于 `2026-12-10` 核对 [rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926](https://github.com/rk8s-dev/rk8s/commit/c862eea340b63aef22435614793cc668aa77b926)。 | `reference-only` 上游基线参照，`MW-01` 不引入 `rk8s` 代码依赖，不阻塞卡内流转。 |
-| `DEP-FB-04` | `outgoing` | 工程基座 / 下游交接 | M2 后向 `MW-02`、`MW-03`、`DC-01`、`UI-01`、`SB-01..03` 移交冻结的 workspace、错误码、IPC v1、daemon、CLI JSON 与 `.env.test.example` 隔离契约。接收方负责认领。 | 移交项不阻塞 `FB-01` 入口启动。待全部卡落地后交付并记录移交闭环。若下游尚未建计划或尚未接手，保留交付证据，在[路线图](plan-long.md)及本表登记待认领，由后续计划接续。 |
+| `DEP-FB-04` | `outgoing` | 工程基座 / 下游交接 | M2 后向 `MW-02`、`MW-03`、`DC-01`、`UI-01`、`SB-01..03` 移交冻结的 workspace、错误码、IPC v1、daemon、CLI JSON 与 `.env.test.example` 隔离契约。接收方负责认领。 | **已交付并留痕**（`v0.1.19` `f8e27f04...` + `FB-27` `bb85e522...` `CI 49149258173` **8/8** + 终版全量 `98/98`，随附 `README.md`、[`architecture.md`](../architecture.md)、[`COMPOSE_COMPATIBILITY.md`](../../../COMPOSE_COMPATIBILITY.md)、[`AGENTS.md`](../../../AGENTS.md)、[`CLAUDE.md`](../../../CLAUDE.md) 与 `.env.test.example`）；下游计划尚未建立，保留待认领状态，不虚记接收，在[路线图](plan-long.md)及本表登记由后续计划承接。 |
 
 当前生效中的 `DEP-*` 共 4 项（其中 upstream 复用预登记已收编为 `DEP-FB-03`）。
 
@@ -127,5 +127,6 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 
 | 计划 | 类型 | 最终状态 | 最终版本与核心证据 |
 |---|---|---|---|
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 已收口（`40/40 done / complete`） | `v0.1.0..v0.1.19`（20 不可变 Release 全绿，末版 `v0.1.19` `f8e27f04...`）及 `FB-08`/`FB-26`/`FB-27`（终版 `bb85e522...` `CI 49149258173` **8/8** + 终版本地全量 `98/98`、host/Linux/Windows `clippy`、10 次 `docs_check.py`、10 次 `panic_guard.py`、`ci_guard` 6/6）；`DEP-FB-04` 已交付待认领；本次纯记账收口提交自身 CI 结果按模板协议于下次例行同步补记 |
 
-当前已收口计划 0 份。
+当前已收口计划 1 份。
