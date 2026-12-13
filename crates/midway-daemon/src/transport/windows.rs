@@ -13,8 +13,9 @@ use std::time::{Duration, Instant};
 use midway_core::MidwayPaths;
 use windows_sys::Win32::Foundation::{
     ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, ERROR_BROKEN_PIPE, ERROR_FILE_NOT_FOUND,
-    ERROR_INSUFFICIENT_BUFFER, ERROR_NO_DATA, ERROR_PIPE_BUSY, ERROR_PIPE_CONNECTED, ERROR_SUCCESS,
-    GENERIC_READ, GENERIC_WRITE, HANDLE, INVALID_HANDLE_VALUE, LocalFree,
+    ERROR_INSUFFICIENT_BUFFER, ERROR_NO_DATA, ERROR_PIPE_BUSY, ERROR_PIPE_CONNECTED,
+    ERROR_PIPE_NOT_CONNECTED, ERROR_SUCCESS, GENERIC_READ, GENERIC_WRITE, HANDLE,
+    INVALID_HANDLE_VALUE, LocalFree,
 };
 use windows_sys::Win32::Security::Authorization::{
     BuildTrusteeWithSidW, ConvertSidToStringSidW,
@@ -43,6 +44,8 @@ const LOCAL_PIPE_PREFIX: &str = r"\\.\pipe\";
 const MAX_PIPE_LEAF_UTF16: usize = 240;
 const PIPE_BUFFER_SIZE: u32 = 4096;
 const PIPE_TIMEOUT_MS: u32 = 5000;
+// Match the server reader: DisconnectNamedPipe yields ERROR_PIPE_NOT_CONNECTED on client ReadFile.
+const EOF_PIPE_ERRORS: &[u32] = &[ERROR_BROKEN_PIPE, ERROR_NO_DATA, ERROR_PIPE_NOT_CONNECTED];
 const MAX_SID_STRING_UNITS: usize = 4096;
 
 /// Win32 access-allowed ACE discriminator.
@@ -395,7 +398,7 @@ impl Read for NamedPipeStream {
         };
         if result == 0 {
             let source = io::Error::last_os_error();
-            if error_is(&source, &[ERROR_BROKEN_PIPE, ERROR_NO_DATA]) {
+            if error_is(&source, EOF_PIPE_ERRORS) {
                 return Ok(0);
             }
             return Err(source);
@@ -710,4 +713,51 @@ fn error_is(error: &io::Error, codes: &[u32]) -> bool {
 
 fn win32_code(code: u32) -> i32 {
     i32::try_from(code).unwrap_or(i32::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use tempfile::TempDir;
+    use windows_sys::Win32::System::Pipes::DisconnectNamedPipe;
+
+    use super::*;
+
+    #[test]
+    fn eof_pipe_errors_include_disconnect() {
+        for code in [ERROR_BROKEN_PIPE, ERROR_NO_DATA, ERROR_PIPE_NOT_CONNECTED] {
+            let err = io::Error::from_raw_os_error(win32_code(code));
+            assert!(error_is(&err, EOF_PIPE_ERRORS), "expected EOF for {code}");
+        }
+        let denied = io::Error::from_raw_os_error(win32_code(ERROR_ACCESS_DENIED));
+        assert!(!error_is(&denied, EOF_PIPE_ERRORS));
+    }
+
+    #[test]
+    fn disconnect_named_pipe_reads_clean_eof() {
+        let temp = TempDir::new().expect("create pipe EOF test directory");
+        let unique = format!("fix04-eof-{}", std::process::id());
+        let paths = MidwayPaths::isolated_for_test(temp.path(), &unique)
+            .expect("construct isolated pipe paths");
+        let listener = NamedPipeListener::create(&paths).expect("create test listener");
+        std::thread::scope(|scope| {
+            let accept = scope.spawn(|| listener.accept());
+            let mut client = NamedPipeStream::connect(&paths).expect("connect client pipe");
+            let server = accept
+                .join()
+                .expect("join accepting thread")
+                .expect("accept client pipe");
+            let disconnected =
+                unsafe { DisconnectNamedPipe(server.handle.as_raw_handle() as HANDLE) };
+            assert_ne!(
+                disconnected,
+                0,
+                "DisconnectNamedPipe failed: {}",
+                io::Error::last_os_error()
+            );
+            let mut buf = [0_u8; 16];
+            let n = client.read(&mut buf).expect("disconnect maps to clean EOF");
+            assert_eq!(n, 0);
+            drop(server);
+        });
+    }
 }
