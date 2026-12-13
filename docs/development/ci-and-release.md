@@ -93,6 +93,25 @@ CPU% = 100 × CPU_s / wall_s
 
 采样结束后向 daemon 发送平台优雅停止信号（Unix 为 `SIGINT`，Windows 为带 `CREATE_NEW_PROCESS_GROUP` 的 `CTRL_BREAK_EVENT`，并先做与 `cli_events` 相同的 ConPTY `prepare_console`），要求退出码为 0。
 
+## 三端守护进程启动耗时与汇总
+
+`idle-budget` 的每个矩阵作业在空闲预算检查通过后执行 `run_startup_latency`。它通过 `MIDWAY_RELEASE_BIN` 指定本次构建的 release 二进制，核对版本后运行对应的 `linux_ready`、`macos_ready` 或 `windows_ready`。普通 `test` 作业未设置该变量时使用 Cargo 提供的测试二进制。
+
+测试在隔离目录中启动 `midway daemon serve --json`。单调时钟 `Instant` 从调用 `spawn()` 前一刻开始计时，读到标准输出刷新的第一行完整 JSON 时停止。首行必须满足 `ok == true`、`data.ready == true`，且 `data.pid` 与仍在运行的子进程一致。就绪上限为 20 秒。构建、版本检查、JSON 解析和优雅退出均不计入耗时。退出码必须为 0，标准错误必须为空。
+
+`MIDWAY_STARTUP_LATENCY_OUT` 指向工作区下的 `target/startup-latency-<platform>.json`。每个文件包含一个 JSON 对象，字段如下。
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `platform` | 字符串 | `linux`、`macos` 或 `windows` |
+| `ready_ms` | 浮点数 | 有限且大于零的毫秒数 |
+| `ready_us` | 无符号整数 | 截去不足一微秒部分后的正微秒数 |
+| `version` | 字符串 | 当前包的 `CARGO_PKG_VERSION` |
+
+Nextest 在 `crates/midway-cli` 中运行集成测试，上传动作从工作区根目录查找文件。因此二进制、输出文件和汇总目录均以 `${{ github.workspace }}` 为起点传入绝对路径。未设置输出变量时不写产物。`upload_startup_latency` 将 `target/startup-latency-*.json` 上传为 `startup-latency-${{ matrix.os }}`，找不到文件时作业失败。
+
+`idle-summary` 通过 `needs: [idle-budget]` 等待三端矩阵全部成功，在 `ubuntu-latest` 上运行，仅授予 `permissions.contents: read`，并设置 `timeout-minutes: 10`。它下载 `startup-latency-*` 产物并合并到 `target/startup-latency`，通过 `MIDWAY_STARTUP_LATENCY_DIR` 将目录传给 `startup_latency::summary`。汇总要求三个平台各有一条当前版本的有效记录，按 Linux、macOS、Windows 顺序打印毫秒数和微秒数。空目录、缺失、重复、未知平台、版本不符、无效 JSON 或非法耗时都会导致失败。
+
 ## 固定 cargo-nextest 版本
 
 测试运行器固定为 **`cargo-nextest 0.9.143`**（ER-14）。开发环境与 CI 应使用这一版本，避免运行器升级导致测试分组、重试行为或输出格式发生非预期变化。固定版本也是发布前验证可复现的基础。

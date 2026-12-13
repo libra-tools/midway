@@ -115,3 +115,73 @@ jobs:
               exit 1
               ;;
           esac
+      - id: run_startup_latency
+        run: |
+          set -euo pipefail
+          cp .env.test.example .env.test
+          source .env.test
+          case "${RUNNER_OS}" in
+            Linux)
+              PLATFORM="linux"
+              export MIDWAY_RELEASE_BIN="${{ github.workspace }}/target/release/midway"
+              ;;
+            macOS)
+              PLATFORM="macos"
+              export MIDWAY_RELEASE_BIN="${{ github.workspace }}/target/release/midway"
+              ;;
+            Windows)
+              PLATFORM="windows"
+              export MIDWAY_RELEASE_BIN="${{ github.workspace }}/target/release/midway.exe"
+              ;;
+            *)
+              echo "unsupported RUNNER_OS: ${RUNNER_OS}" >&2
+              exit 1
+              ;;
+          esac
+          export MIDWAY_STARTUP_LATENCY_OUT="${{ github.workspace }}/target/startup-latency-${PLATFORM}.json"
+          cargo nextest run --no-tests fail --status-level pass --success-output immediate --profile ci -p midway --test startup_latency -E "test(=${PLATFORM}_ready)"
+      - id: upload_startup_latency
+        uses: actions/upload-artifact@v4
+        with:
+          name: startup-latency-${{ matrix.os }}
+          path: target/startup-latency-*.json
+          if-no-files-found: error
+
+  idle-summary:
+    needs: [idle-budget]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - id: checkout
+        uses: actions/checkout@v6
+      - id: toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - id: install_nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.143
+      - id: verify_nextest
+        run: |
+          set -euo pipefail
+          NEXTEST_VER_OUT="$(cargo nextest --version)" || exit $?
+          NEXTEST_REL="$(awk '$1=="release:" {if (NF!=2) exit 2; print $2}' <<<"$NEXTEST_VER_OUT")"
+          test "$(wc -l <<<"$NEXTEST_REL")" -eq 1
+          test "$NEXTEST_REL" = 0.9.143
+      - id: download_startup_latency
+        uses: actions/download-artifact@v4
+        with:
+          pattern: startup-latency-*
+          path: target/startup-latency
+          merge-multiple: true
+      - id: verify_startup_summary
+        run: |
+          set -euo pipefail
+          cp .env.test.example .env.test
+          source .env.test
+          export MIDWAY_STARTUP_LATENCY_DIR="${{ github.workspace }}/target/startup-latency"
+          cargo nextest run --no-tests fail --status-level pass --success-output immediate --profile ci -p midway --test startup_latency -E 'test(=summary)'

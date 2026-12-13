@@ -1,8 +1,8 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-13 16:40:08 UTC`
+> **最后快照：** `2026-12-13 17:30:10 UTC`
 >
-> **执行摘要：** `MW-01` 已登记 40 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02` + `FIX-03` + `FIX-04`）：`FIX-02`（`v0.1.2`）、`FB-05..FB-13`（`v0.1.3..v0.1.16`，其中 `FB-13` 经 `FIX-04` 补齐 Windows 实证后按 `blocked → in-progress → done` 解阻收口）及 `FIX-04`（`v0.1.17`，`1f760170...`、`CI 49128996575` 4/4 含 Windows `97/97`、`Release 49129786284` 6/6 + 6 资产）均已完成 D 组全绿并收口，合计 **35/40 已完成**；现正推进 1 张（`FB-15` `v0.1.18`，`in-progress / remote-pending`，`midway-verifier` 10/10 与 OpenCode & Hermes R1 均 `0/0/0 PASS`，全量 `96/96`，已交付 Claude Code 签名提交并触发 `v0.1.18` C/D），待开工 4 张（`FB-25` 顺延为 `v0.1.19`，末三张 `FB-08`/`FB-26`/`FB-27` `no-release`）。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 已登记 40 张任务卡（`FB-01..FB-36` + `FIX-01` + `FIX-02` + `FIX-03` + `FIX-04`）：`FIX-02`（`v0.1.2`）、`FB-05..FB-15`（`v0.1.3..v0.1.18`，其中 `FB-15` `a1853166...` 完成 `CI 49135680483` **7/7** 含三端 `idle-budget` `0%` CPU / `3.34–6.53 MiB` Peak RSS 与 `Release 49135848215` 6/6 + 6 资产）均已完成 D 组全绿并收口，合计 **36/40 已完成**；现正推进 1 张（`FB-25` `v0.1.19`，`in-progress / remote-pending`，`midway-verifier` 10/10 与 OpenCode & Hermes R1/R2 均 `0/0/0 PASS`，全量 `98/98`，已交付 Claude Code 签名提交并触发 `v0.1.19` C/D），待开工 3 张（`FB-08`/`FB-26`/`FB-27` `no-release`）。现有 4 项依赖（`DEP-FB-01..04`）与 5 项延后事项（`DEFER-FB-01..05`）。
 >
 > **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
 >
@@ -25,17 +25,17 @@
 
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05..FB-13`（`v0.1.3..v0.1.16`）与 `FIX-04`（`v0.1.17`）均已 `done / complete`（35/40）；`FB-15`（`v0.1.18`）`in-progress / remote-pending`；Phase 1 余 1 张发版卡 `FB-25`（`v0.1.19`）及末三张 `no-release`（`FB-08`/`FB-26`/`FB-27`）待开工。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 实施中 | `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）、`FB-05..FB-15`（`v0.1.3..v0.1.18`）均已 `done / complete`（36/40）；`FB-25`（`v0.1.19`）`in-progress / remote-pending`；末三张 `no-release`（`FB-08`/`FB-26`/`FB-27`）待开工。 |
 
 当前日期计划 1 份（实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）、`FIX-01`（`ce2a9391...`，`v0.1.1`）、`FIX-02`（`c4b265fd...`，`v0.1.2`）、`FB-05`（`dbb38cc4...`，`v0.1.3`）、`FB-11`（`9e47aa90...`，`v0.1.4`）、`FB-06`（`4071a6ce...`，`v0.1.5`）、`FB-16`（`b3ed5908...`，`v0.1.6`）、`FB-24`（`50df8ab7...`，`v0.1.7`）、`FB-36`（`dd28cbd3...`，`v0.1.8`）、`FB-12`（`dcd32575...`，`v0.1.9`）、`FB-32`（`a7729897...`，`v0.1.10`）、`FB-17`（`477b305d...`，`v0.1.11`）、`FB-14`（`51d3d428...`，`v0.1.12`）、`FIX-03`（`b24c320f...`，`v0.1.13`）、`FB-07`（`5323f131...`，`v0.1.14`）、`FB-20`（`0c7a092d...`，`v0.1.15`）、`FB-13`（`58211b3d...`，`v0.1.16`，经 `FIX-04` 解阻收口）与 `FIX-04`（`1f760170...`，`v0.1.17`）均已完成 D 组全绿并收口为 `done / complete`（35/40）。`FB-15`（`v0.1.18`）当前处于 `in-progress / remote-pending`；Phase 1 其余 4 张卡为 `pending / -`（`FB-25` 发布 `v0.1.19`，末三张 `no-release`）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)已转入实施中，归属 `MW-01`；`FB-01..FB-31`、`FB-04`（`f3126947...`，`v0.1.0`）、`FIX-01`（`ce2a9391...`，`v0.1.1`）、`FIX-02`（`c4b265fd...`，`v0.1.2`）、`FB-05..FB-13`、`FIX-04`（`1f760170...`，`v0.1.17`）与 `FB-15`（`a1853166...`，`v0.1.18`）均已完成 D 组全绿并收口为 `done / complete`（36/40）。`FB-25`（`v0.1.19`）当前处于 `in-progress / remote-pending`；Phase 1 其余 3 张卡（`FB-08`/`FB-26`/`FB-27`，均 `no-release`）为 `pending / -`。计划沿用 `ADR-FB-01..05`。第四节列出逐卡前置、发布版本与拆分来源，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 1 份：已完成 35 张卡 + 执行中 1 张（`FB-15` `v0.1.18` `in-progress / remote-pending`）+ 待开工 4 张（`FB-25..FB-27`）= 40 张。`FIX-04`（`1f760170...`，`v0.1.17`）已完成 `CI` `49128996575` 4/4（Ubuntu `92/92`、macOS `94/94`、Windows `151127388578` `97/97` 含 `cli_events::exit` 与 `transport::windows::tests`）与 `Release` `49129786284` 6/6（6 资产全绿），连同 `FB-13`（按 `blocked → in-progress → done`）收口为 `done / complete`。`FB-15`（`0.1.18`，`.github/workflows/ci.yml` `idle-budget`、[`idle_budget.rs`](../../../crates/midway-cli/tests/idle_budget.rs)、[`ci-and-release.md`](../ci-and-release.md)、[`tests/INDEX.md`](../../../tests/INDEX.md)）经 `midway-verifier` 10/10 与 OpenCode & Hermes R1 独立双审均 **PASS（0/0/0）**，已交付 Claude Code 签名提交并触发 `v0.1.18` C/D。
+当前实施中计划 1 份：已完成 36 张卡 + 执行中 1 张（`FB-25` `v0.1.19` `in-progress / remote-pending`）+ 待开工 3 张（`FB-08`/`FB-26`/`FB-27`）= 40 张。`FB-15`（`a1853166...`，`v0.1.18`）已完成 `CI` `49135680483` **7/7**（Ubuntu `94/94` & `3.34–3.36 MiB`/`0%`、macOS `96/96` & `6.53 MiB`/`0%`、Windows `99/99` & `5.73–5.79 MiB`/`0%`）与 `Release` `49135848215` **6/6**（6 资产全绿），收口为 `done / complete`。`FB-25`（`0.1.19`，`.github/workflows/ci.yml` `run_startup_latency` + `idle-summary`、[`startup_latency.rs`](../../../crates/midway-cli/tests/startup_latency.rs)、[`ci-and-release.md`](../ci-and-release.md)、[`tests/INDEX.md`](../../../tests/INDEX.md)）经 `midway-verifier` 10/10 与 OpenCode & Hermes R1 独立双审均 **PASS（0/0/0）**，已交付 Claude Code 签名提交并触发 `v0.1.19` C/D。
 
 ## 四、当前执行指针（next action）
 
@@ -43,7 +43,7 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 
 **Phase 0（18 张卡）** 中，`REL-01` 的十七张本地子卡各自完成本地 A/B、fmt、clippy 和 `ER-05` 独立评审，完成签名及 DCO 本地提交并登记 SHA 后解锁后继卡。子卡的 C/D 由唯一发布点 `FB-04` 汇总，集中推送并首发 `v0.1.0`。
 
-**Phase 1（18 张卡 + 前滚修复 `FIX-01..FIX-04`）** 已完成 `FIX-02`（`v0.1.2`）、`FB-05..FB-13`（`v0.1.3..v0.1.16`）与 `FIX-04`（`v0.1.17`）C/D 全绿并收口。当前推进 `FB-15`（`v0.1.18`），完成后推进 `FB-25`（`v0.1.19`），再由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
+**Phase 1（18 张卡 + 前滚修复 `FIX-01..FIX-04`）** 已完成 `FIX-02`（`v0.1.2`）、`FB-05..FB-15`（`v0.1.3..v0.1.18`）C/D 全绿并收口。当前推进 `FB-25`（`v0.1.19`），完成后由 `FB-08`、`FB-26`、`FB-27` 依次完成不发版的文档与审计交付。
 
 | 任务卡 | 状态 | 类型 | 直接前置卡 | 发布版本 | 交付内容 | 拆分与收口 |
 |---|---|---|---|---|---|---|
@@ -82,8 +82,8 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `FB-20` | `done` | `implementation` | `FB-07` | `v0.1.15` | CLI 统一错误格式化与退出码映射（20/10/1） | 自 `FB-07` 拆出；`complete`（`0c7a092d...`，`CI` `49119440009` 4/4 含 Ubuntu `84/84`、macOS `86/86` & Windows `87/87` 含 8/8 `cli_errors` + `Release` `49119733120` 6/6 全绿，`release.sh D 0.1.15` exit 0） |
 | `FB-13` | `done` | `implementation` | `FB-20` | `v0.1.16` | `midway daemon events` 事件流入口 | 自 `FB-07` 拆出、拆出 `FB-15`；`complete`（`58211b3d...`、`Release` `49126504504` 6/6 全绿；Windows CI `151117796341` `cli_events::exit` 经 `FIX-04` `1f760170...` 补齐原生全绿后按 `blocked → in-progress → done` 收口，保留 `v0.1.16` 不可变） |
 | `FIX-04` | `done` | `implementation` | `FB-13` | `v0.1.17` | 修复 Windows `NamedPipeStream::read` 断开 EOF 映射（前滚修复 `FB-13`） | `ER-10`/`ER-02` 前滚修复卡；`complete`（`1f760170...`、`CI` `49128996575` 4/4 含 Ubuntu `92/92`、macOS `94/94` & Windows `151127388578` `97/97` + `Release` `49129786284` 6/6 + 6 资产全绿） |
-| `FB-15` | `in-progress` | `implementation` | `FIX-04` | `v0.1.18` | 三端 60s 空闲 CPU/RSS 基准门 | 自 `FB-13` 拆出、拆出 `FB-25`；`remote-pending`（`midway-verifier` 10/10 + OpenCode & Hermes R1 均 `0/0/0 PASS`，Mac 实测 `0%` CPU / `6.50–6.53 MiB`、全量 `96/96`，已交付 Claude Code 签名推送并触发 `v0.1.18` C/D） |
-| `FB-25` | `pending` | `implementation` | `FB-15` | `v0.1.19` | 三端 Daemon 启动延迟基准与汇总门 | 自 `FB-15` 拆出 |
+| `FB-15` | `done` | `implementation` | `FIX-04` | `v0.1.18` | 三端 60s 空闲 CPU/RSS 基准门 | 自 `FB-13` 拆出、拆出 `FB-25`；`complete`（`a1853166...`、`CI` `49135680483` **7/7** 含三端 `test` `94`/`96`/`99` 与 `idle-budget` 0% CPU / `3.34–6.53 MiB` Peak RSS + `Release` `49135848215` 6/6 + 6 资产全绿） |
+| `FB-25` | `in-progress` | `implementation` | `FB-15` | `v0.1.19` | 三端 Daemon 启动延迟基准与汇总门 | 自 `FB-15` 拆出；`remote-pending`（`midway-verifier` 10/10 + OpenCode & Hermes R1 均 `0/0/0 PASS`，`macos_ready` `3.204–3.504 ms`、正负外部 `summary` 模拟与全量 `98/98` 全过，已交付 Claude Code 签名推送并触发 `v0.1.19` C/D） |
 | `FB-08` | `pending` | `docs` | `FB-25` | `no-release` | 用户与架构文档交付（README、架构图、兼容性矩阵） | 拆出 `FB-26`、`FB-27` |
 | `FB-26` | `pending` | `docs` | `FB-08` | `no-release` | Agent 治理文档交付（AGENTS.md 与 CLAUDE.md） | 自 `FB-08` 拆出 |
 | `FB-27` | `pending` | `audit` | `FB-26` | `no-release` | 生产 Rust 静态安全审计门（panic_guard） | 自 `FB-08` 拆出 |
