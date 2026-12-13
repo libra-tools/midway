@@ -3,6 +3,7 @@
 //! Register new daemon subcommands here alongside `serve` and `status`.
 
 pub(crate) mod daemon;
+pub(crate) mod events;
 pub(crate) mod status;
 pub(crate) mod version;
 
@@ -32,6 +33,8 @@ pub(crate) struct DaemonArgs {
 pub(crate) enum DaemonCommand {
     /// Run the local daemon in the foreground.
     Serve(daemon::ServeArgs),
+    /// Follow daemon events or replay retained history.
+    Events(events::EventsArgs),
     /// Query the running daemon's readiness, PID, and local endpoint.
     Status,
 }
@@ -43,6 +46,7 @@ pub(crate) fn run(json: bool, args: DaemonArgs) -> Result<CommandOutput, MidwayE
             daemon::run(json, serve_args)?;
             Ok(CommandOutput::Rendered)
         }
+        DaemonCommand::Events(args) => events::run(json, args),
         DaemonCommand::Status => status::run(json).map(CommandOutput::Line),
     }
 }
