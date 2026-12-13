@@ -1,6 +1,6 @@
 # Midway MW-01 工程基座计划（2026-12-10）
 
-制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`..`FB-13`（`v0.1.3..v0.1.16`）、`FIX-04`（`v0.1.17`）、`FB-15`（`v0.1.18`）与 `FB-25`（`v0.1.19`）均已完成 D 组全绿并收口，合计 37/40；现正推进 Phase 1 `FB-08` `no-release`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
+制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`..`FB-13`（`v0.1.3..v0.1.16`）、`FIX-04`（`v0.1.17`）、`FB-15`（`v0.1.18`）、`FB-25`（`v0.1.19`）与 `FB-08`（`no-release`）均已完成 D 组全绿并收口，合计 38/40；现正推进 Phase 1 `FB-26` `no-release`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
 ### 使用规则
 
 每次推进任务卡，须在同一变更同步[计划执行台账](plan-status.md)的任务状态、版本或提交和 UTC 时间。日期计划已登记于[长期路线图](plan-long.md)。
@@ -2173,10 +2173,10 @@ else:raise ValueError(mode)
 
 ### Task FB-08 用户与架构文档交付
 
-**Task type:** docs　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** agnostic
+**Task type:** docs　**Lifecycle / Acceptance:** done / complete　**Platform set:** agnostic
 **Description:** 逐项保留对应断言的执行记录。 拆出 FB-26,FB-27。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-13 18:02:30 UTC（基于 `FB-25` 闭环树 `HEAD=f8e27f04e0aa223edb0631d67c217132bb9a26c1ad8c35648f03b88befed7865`、`v0.1.19`）：开工前 `libra status` 干净、`BASE=3900f0d8...` 下 `baseline.sh absent AGENTS.md` exit 0、`HEAD` 确认尚无 `AGENTS.md`/`CLAUDE.md`/`COMPOSE_COMPATIBILITY.md`、`version_surface_sync` 4/4 PASS（`334bc926...`、`0.1.19`）。Pi 交付三文件写集（`report-fb08-pi.md`）：新建 `COMPOSE_COMPATIBILITY.md`（唯一 `grade / linux / macos / windows` 四级表及 `DEFER-FB-04` 边界）、扩展 `docs/development/architecture.md`（前 28 行控制面原文 SHA-256 `78704766...` 字节未改，补齐工作区四 crate 与 `consumer / depends-on` 五条精确依赖边及 IPC v1 / CLI JSON 契约）、重写 `README.md`（`midway 0.1.19`、`sh` 围栏全可直跑无 `# example-only`）。`midway-verifier` 10/10 全绿（`verify-fb08.md`，6/6 候选 + `report-fb08-pi.md` SHA-256 `POST_HASH_OK`、`docs_check.py compose/arch/readme/examples` 全过、`version_surface_sync` 4/4、Win/Linux `check` & `clippy`、`fmt`/host `clippy`、`panic_guard` 0、`ci_guard` 6/6、`workflow_common`/`actionlint`、全量 `98/98`、隔离 `midway 0.1.19` 冒烟、`FB-25` 远端审计与六文件链接/锚点/表格核验）；OpenCode（`review-fb08-opencode-r1.md`，98/98 & 源码逐项核验）与 Hermes（`review-fb08-hermes-r1.md`，98/98 & `cli_daemon_serve::cleanup` 复核 1/1）独立 R1 双审均 **PASS（0/0/0）**，现转入 `remote-pending` 交付 Claude Code `-s -S` 提交推送 `main`（`no-release` 不打 tag/Release）并验收远端 `ci.yml` 8/8。
+**Current evidence:** 2026-12-13 18:12:00 UTC（`no-release` `main` CI 闭环，Claude Code 签名提交 `LOCAL_SHA=REMOTE_SHA=bf59596db964f53836aef465ea0204800bcb1241575f752c7b43bb91356cc3dd`，tree `7b5546b9...`，`c8_parity.sh` 106 项 `f2bde8d7...` exit 0，无新 tag/Release，`v0.1.0..v0.1.19` 20/20 保持不可变）：`CI` run `49144374243` **8/8 `success`**（`fmt-clippy` `151176456257`；`test ubuntu-latest` `151176456513` `96/96`、`macos-latest` `151176456656` `98/98`、`windows-latest` `151176456638` `101/101`；`idle-budget` `151176458983`/`151176456605`/`151176456578`；`idle-summary` `151177918172` `startup_latency summary version=0.1.19 linux_ms=1.303 macos_ms=5.167 windows_ms=10.737`）；承接 `midway-verifier` 10/10（`verify-fb08.md`）与 OpenCode/Hermes R1 `0/0/0 PASS` 收口为 `done / complete`（38/40）。
 **Dependencies:** FB-25　**Full-suite trigger:** N/A（计划级全量另行执行）
 **Acceptance criteria:**
 
@@ -2214,36 +2214,36 @@ else:raise ValueError(mode)
 
 ### Task FB-26 Agent 治理文档交付
 
-**Task type:** docs　**Lifecycle / Acceptance:** pending / -　**Platform set:** agnostic
+**Task type:** docs　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** agnostic
 **Description:** 逐项保留对应断言的执行记录。 自 FB-08 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent AGENTS.md`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-13 18:26:15 UTC（基于 `FB-08` 闭环树 `HEAD=bf59596db964f53836aef465ea0204800bcb1241575f752c7b43bb91356cc3dd`、`v0.1.19`）：开工前 `libra status` 干净、`BASE=3900f0d8...` 下 `baseline.sh absent AGENTS.md` exit 0、`HEAD` 确认尚无 `AGENTS.md`/`CLAUDE.md`、`version_surface_sync` 4/4 PASS（`0602b64a...`、`0.1.19`）。Codex 交付两文件写集（`report-fb26-codex.md`）：新建 `AGENTS.md` 与 `CLAUDE.md`，均含唯一 `rule / command` 九行精确规则表（`ER-04` fmt `--check` & clippy、`ER-07` gpgsig & 四空格 `Signed-off-by`、`ER-13` `.env.test`、`ER-14` nextest、`GC-12` 逐文件暂存）。`midway-verifier` 10/10 全绿（`verify-fb26.md`，9/9 `POST_HASH_OK`、10 次 `docs_check.py` 调用 `ALL_10_DOCS_CHECK_OK`、`version_surface_sync` 4/4、Win/Linux `check` & `clippy`、`fmt`/host `clippy`、`panic_guard` 0、`ci_guard` 6/6、`workflow_common`/`actionlint`、全量 `98/98`、隔离 `midway 0.1.19` 冒烟、`FB-08` 远端 `8/8` 审计与 Markdown 全过）；OpenCode（`review-fb26-opencode-r1.md`，98/98 & 10 项 `docs_check`）与 Hermes（`review-fb26-hermes-r1.md`，98/98 & 10 项 `docs_check`）独立 R1 双审均 **PASS（0/0/0）**，现转入 `remote-pending` 交付 Claude Code `-s -S` 提交推送 `main`（`no-release` 不打 tag/Release）并验收远端 `ci.yml` 8/8。
 **Dependencies:** FB-08　**Full-suite trigger:** N/A（计划级全量另行执行）
 **Acceptance criteria:**
 
-- [ ] AC-1 AGENTS.md 要求 nightly fmt。
-- [ ] AC-2 AGENTS.md 要求 clippy 拒绝 warning。
-- [ ] AC-3 AGENTS.md 要求 按 LOCAL_SHA 读取原始提交。
-- [ ] AC-4 AGENTS.md 要求 匹配签名头。
-- [ ] AC-5 AGENTS.md 要求 以 --no-walk --only-trailers 查询同一提交。
-- [ ] AC-6 AGENTS.md 要求 匹配 ^    Signed-off-by: 四空格。
-- [ ] AC-7 AGENTS.md 要求 加载 .env.test。
-- [ ] AC-8 AGENTS.md 要求 全量 nextest 两次重试。
-- [ ] AC-9 AGENTS.md 要求 逐文件精确暂存。
-- [ ] AC-10 CLAUDE.md 要求 nightly fmt。
-- [ ] AC-11 CLAUDE.md 要求 clippy 拒绝 warning。
-- [ ] AC-12 CLAUDE.md 要求 按 LOCAL_SHA 读取原始提交。
-- [ ] AC-13 CLAUDE.md 要求 匹配签名头。
-- [ ] AC-14 CLAUDE.md 要求 以 --no-walk --only-trailers 查询同一提交。
-- [ ] AC-15 CLAUDE.md 要求 匹配 ^    Signed-off-by: 四空格。
-- [ ] AC-16 CLAUDE.md 要求 加载 .env.test。
-- [ ] AC-17 CLAUDE.md 要求 全量 nextest 两次重试。
-- [ ] AC-18 CLAUDE.md 要求 逐文件精确暂存。
+- [x] AC-1 AGENTS.md 要求 nightly fmt。
+- [x] AC-2 AGENTS.md 要求 clippy 拒绝 warning。
+- [x] AC-3 AGENTS.md 要求 按 LOCAL_SHA 读取原始提交。
+- [x] AC-4 AGENTS.md 要求 匹配签名头。
+- [x] AC-5 AGENTS.md 要求 以 --no-walk --only-trailers 查询同一提交。
+- [x] AC-6 AGENTS.md 要求 匹配 ^    Signed-off-by: 四空格。
+- [x] AC-7 AGENTS.md 要求 加载 .env.test。
+- [x] AC-8 AGENTS.md 要求 全量 nextest 两次重试。
+- [x] AC-9 AGENTS.md 要求 逐文件精确暂存。
+- [x] AC-10 CLAUDE.md 要求 nightly fmt。
+- [x] AC-11 CLAUDE.md 要求 clippy 拒绝 warning。
+- [x] AC-12 CLAUDE.md 要求 按 LOCAL_SHA 读取原始提交。
+- [x] AC-13 CLAUDE.md 要求 匹配签名头。
+- [x] AC-14 CLAUDE.md 要求 以 --no-walk --only-trailers 查询同一提交。
+- [x] AC-15 CLAUDE.md 要求 匹配 ^    Signed-off-by: 四空格。
+- [x] AC-16 CLAUDE.md 要求 加载 .env.test。
+- [x] AC-17 CLAUDE.md 要求 全量 nextest 两次重试。
+- [x] AC-18 CLAUDE.md 要求 逐文件精确暂存。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `python3 "$checkdir/docs_check.py" agents --file AGENTS.md`（AC-1..9）
-- [ ] VER-2 [local:macos] `python3 "$checkdir/docs_check.py" agents --file CLAUDE.md`（AC-10..18）
+- [x] VER-1 [local:macos] `python3 "$checkdir/docs_check.py" agents --file AGENTS.md`（AC-1..9）
+- [x] VER-2 [local:macos] `python3 "$checkdir/docs_check.py" agents --file CLAUDE.md`（AC-10..18）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2343,7 +2343,7 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FIX-04 | ci.yml push main；release.yml push v0.1.17 | CI4、TAG3、VERIFY3 | C⑧ REMOTE_SHA = peel(v0.1.17) | v0.1.17 六份文件 |
 | FB-15 | ci.yml push main；release.yml push v0.1.18 | CI4、TAG3、VERIFY3、idle-budget | C⑧ REMOTE_SHA = peel(v0.1.18) | v0.1.18 六份文件 |
 | FB-25 | ci.yml push main；release.yml push v0.1.19 | CI4、TAG3、VERIFY3、idle-budget、idle-summary | C⑧ REMOTE_SHA = peel(v0.1.19) = f8e27f04e0aa223edb0631d67c217132bb9a26c1ad8c35648f03b88befed7865 | v0.1.19 六份文件（CI `49140986850` 8/8 & Release `49141134800` 6/6 全绿；三端 startup_latency `linux=0.943ms`/`macos=13.150ms`/`windows=10.077ms`） |
-| FB-08 | ci.yml push main | CI4、idle-budget、idle-summary | 文档提交 REMOTE_SHA | 无 |
+| FB-08 | ci.yml push main | CI4、idle-budget、idle-summary | bf59596db964f53836aef465ea0204800bcb1241575f752c7b43bb91356cc3dd | 无（CI `49144374243` **8/8** `success`：`96`/`98`/`101`、三端 `idle-budget` & `idle-summary` `linux=1.303ms`/`macos=5.167ms`/`windows=10.737ms`） |
 | FB-26 | ci.yml push main | CI4、idle-budget、idle-summary | 治理文档提交 REMOTE_SHA | 无 |
 | FB-27 | ci.yml push main | CI4、idle-budget、idle-summary | 审计提交 REMOTE_SHA | 无 |
 | 纯记账 | ci.yml push main | 同末版 CI | 记账 SHA | 例行同步补记 |
@@ -2587,6 +2587,8 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FB-25 R2 | Hermes | FB-25 最终候选树（`v0.1.19`，9 文件，代码与工作流与 R1 字节一致）及 `notes-v0.1.19.md`/`verify-fb25.md` | PASS | 0 / 0 | 0 | review-fb25-hermes-r2.md（C9 `"midway version"` 已补齐、11/11 SHA-256、40 卡/780 卡对/35 本地链/43 表、`version_surface_sync` 4/4 `0.1.19` 与 `fmt` 均过，承继全部 R1 实测门禁），记账于 2026-12-13 17:30:10 UTC |
 | FB-08 R1 | OpenCode | FB-08 最终候选树（`no-release`，6 文件）与 `verify-fb08.md`/`report-fb08-pi.md` | PASS | 0 / 0 | 0 | review-fb08-opencode-r1.md（6 文件隔离 `POST_HASH_OK`、`architecture.md` 前 28 行 `78704766...` 一致、5 条 Cargo 依赖边、`docs_check.py compose/arch/readme/examples`、`version_surface_sync` `1dbfe517...` 4/4 `0.1.19`、`fmt`/host & 跨端 `clippy`/`panic_guard`/全量 `98/98`、`FB-25` 远端 8/8 & 6/6 与 6 文档链接/表格均过），记账于 2026-12-13 18:02:30 UTC |
 | FB-08 R1 | Hermes | FB-08 最终候选树（`no-release`，6 文件）与 `verify-fb08.md`/`report-fb08-pi.md` | PASS | 0 / 0 | 0 | review-fb08-hermes-r1.md（6 文件隔离 `POST_HASH_OK`、`architecture.md` 前 28 行与源码常量逐一核对、`docs_check.py compose/arch/readme/examples`、`version_surface_sync` 4/4 `0.1.19`、`fmt`/`clippy`/`panic_guard`/全量 `98/98` & `cli_daemon_serve::cleanup` 1/1、`FB-25` 远端日志与 75/75 本地链 50 表均过），记账于 2026-12-13 18:02:30 UTC |
+| FB-26 R1 | OpenCode | FB-26 最终候选树（`no-release`，5 文件）与 `verify-fb26.md`/`report-fb26-codex.md` | PASS | 0 / 0 | 0 | review-fb26-opencode-r1.md（5 文件隔离 9/9 `POST_HASH_OK`、`AGENTS.md`/`CLAUDE.md` 9 行规则含末尾/四空格全对、10 次 `docs_check.py` 全过、`version_surface_sync` 4/4 `0.1.19`、`fmt`/`clippy`/`panic_guard`/全量 `3948908d...` `98/98`、`FB-08` 远端 8/8 与 94/94 本地链 52 表全过），记账于 2026-12-13 18:26:15 UTC |
+| FB-26 R1 | Hermes | FB-26 最终候选树（`no-release`，5 文件）与 `verify-fb26.md`/`report-fb26-codex.md` | PASS | 0 / 0 | 0 | review-fb26-hermes-r1.md（5 文件隔离 `POST_HASH_OK`、双表精确字符与 10 次 `docs_check.py` 全过、`version_surface_sync` 4/4 `0.1.19`、`fmt`/`clippy`/`panic_guard`/全量 `98/98`、`FB-08` 远端 `96`/`98`/`101` & `idle-summary` 与 94/94 本地链 52 表全过），记账于 2026-12-13 18:26:15 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2605,6 +2607,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`..`FB-15`（`v0.1.3..v0.1.18`）、`FB-25`（`v0.1.19`）均已 `done / complete`（37/40，`f8e27f04...` `CI 49140986850` 8/8 含 `idle-summary` `linux=0.943ms`/`macos=13.150ms`/`windows=10.077ms` 与 `Release 49141134800` 6/6 + 6 资产全绿）；`FB-08`（`no-release`，`COMPOSE_COMPATIBILITY.md`、`docs/development/architecture.md`、`README.md`）已 `in-progress / remote-pending`（`midway-verifier` 10/10 + OpenCode & Hermes R1 均 `0/0/0 PASS`，全量 `98/98`，已交付 Claude Code `-s -S` 提交推送 `main` 并等待远端 `ci.yml`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`..`FB-15`（`v0.1.3..v0.1.18`）、`FB-25`（`v0.1.19`）、`FB-08`（`no-release`，`bf59596d...` `CI 49144374243` **8/8** `success`）均已 `done / complete`（38/40）；`FB-26`（`no-release`，`AGENTS.md`、`CLAUDE.md`）已 `in-progress / remote-pending`（`midway-verifier` 10/10 + OpenCode & Hermes R1 均 `0/0/0 PASS`，全量 `98/98`，10 次 `docs_check.py` 全过，已交付 Claude Code `-s -S` 提交推送 `main` 并等待远端 `ci.yml`） |
 | 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）、`v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6）、`v0.1.4`（`9e47aa90...`、CI `48938265463` 4/4 + Release `48938362253` 6/6 + 6 资产全绿）、`v0.1.5`（`4071a6ce...`、CI `48941796056` 4/4 含 Ubuntu `150528309578` 36/36 + Release `48941909424` 6/6 + 6 资产全绿）、`v0.1.6`（`b3ed5908...`、CI `48945678050` 4/4 含 Windows `150540812753` 38/38 + Release `48945781485` 6/6 + 6 资产全绿）、`v0.1.7`（`50df8ab7...`、CI `48947974997` 4/4 含 Ubuntu `150548211935` 43/43 & Windows `150548212100` 45/45 + Release `48948080641` 6/6 + 6 资产全绿）、`v0.1.8`（`dd28cbd3...`、CI `48949423157` 4/4 含 Ubuntu `150552835052` 48/48 & Windows `150552835025` 50/50 + Release `48949534887` 6/6 + 6 资产全绿）、`v0.1.9`（`dcd32575...`、CI `48973362194` 4/4 含 Windows `150629050770` 57/57 & Ubuntu `150629051032` 54/54 + Release `48973501676` 6/6 + 6 资产全绿）、`v0.1.10`（`a7729897...`、CI `48976447430` 4/4 含 macOS 61/61 & Windows `150638902519` 62/62 & Ubuntu `150638902311` 59/59 + Release `48976597767` 6/6 + 6 资产全绿）、`v0.1.11`（`477b305d...`、CI `48981934804` 4/4 含 macOS 67/67 & Windows `150656584904` 68/68 & Ubuntu `150656584891` 65/65 + Release `48982084513` 6/6 + 6 资产全绿）、`v0.1.12`（`51d3d428...`、Release `48986924271` 6/6 + 6 资产全绿；Windows CI 由 `FIX-03` 补齐实证）、`v0.1.13`（`b24c320f...`、CI `49098574164` 4/4 含 Ubuntu `151031202998` 70/70 & macOS `151031203055` 72/72 & Windows `151031207020` 73/73 + Release `49098939111` 6/6 + 6 资产全绿）、`v0.1.14`（`5323f131...`、CI `49112975315` 4/4 含 Ubuntu `151076777262` 76/76 & macOS `151076777635` 78/78 & Windows `151076777537` 79/79 + Release `49113498241` 6/6 + 6 资产全绿）、`v0.1.15`（`0c7a092d...`、CI `49119440009` 4/4 含 Ubuntu `151097132856` 84/84 & macOS `151097132802` 86/86 & Windows `151097132863` 87/87 + Release `49119733120` 6/6 + 6 资产 `685142`/`109`/`554416`/`108`/`770774`/`113` B 全绿）、`v0.1.16`（`58211b3d...`、Release `49126504504` 6/6 + 6 资产 `729801`/`109`/`596143`/`108`/`822910`/`113` B 全绿；Windows CI `151117796341` `cli_events::exit` 由 `FIX-04` 补齐实证）、`v0.1.17`（`1f760170...`、CI `49128996575` 4/4 含 Ubuntu `92/92`、macOS `94/94` & Windows `151127388578` `97/97` + Release `49129786284` 6/6 + 6 资产全绿）、`v0.1.18`（`a1853166...`、CI `49135680483` **7/7** 含三端 `test` `94`/`96`/`99` 与 `idle-budget` 三端 `0%` CPU / `3.34–3.36`/`6.53`/`5.73–5.79 MiB` Peak RSS + Release `49135848215` 6/6 + 6 资产 `729815`/`109`/`596120`/`108`/`822840`/`113` B 全绿）与 `v0.1.19`（`f8e27f04...`、CI `49140986850` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` 三端 `0%–0.051%` / `3.38–6.53 MiB`、`startup_latency` `0.943`/`13.150`/`10.077 ms` 与 `idle-summary` `151166998863` + Release `49141134800` 6/6 + 6 资产 `729776`/`109`/`596074`/`108`/`822906`/`113` B 全绿）均已留痕（`v0.1.0..v0.1.19` 全数发布完成） |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |
