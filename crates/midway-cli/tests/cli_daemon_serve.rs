@@ -248,9 +248,9 @@ fn prepare_console() {
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicBool, Ordering};
 
-    use windows_sys::Win32::Foundation::TRUE;
+    use windows_sys::Win32::Foundation::{ERROR_ACCESS_DENIED, TRUE};
     use windows_sys::Win32::System::Console::{
-        AllocConsole, GetConsoleWindow, SetConsoleCtrlHandler,
+        AllocConsole, GetConsoleProcessList, SetConsoleCtrlHandler,
     };
 
     static INIT: Mutex<()> = Mutex::new(());
@@ -260,12 +260,17 @@ fn prepare_console() {
         return;
     }
     unsafe {
-        if GetConsoleWindow().is_null() {
-            assert_ne!(
-                AllocConsole(),
-                0,
-                "AllocConsole failed: {}",
-                std::io::Error::last_os_error()
+        // Under ConPTY / headless Windows CI (`windows-latest`), a console is already
+        // attached even when `GetConsoleWindow()` returns NULL, so `AllocConsole()`
+        // fails with `ERROR_ACCESS_DENIED`. Check attachment via `GetConsoleProcessList`
+        // and only allocate when no console is attached.
+        let mut attached = [0u32; 2];
+        if GetConsoleProcessList(attached.as_mut_ptr(), 2) == 0 && AllocConsole() == 0 {
+            let err = std::io::Error::last_os_error();
+            assert_eq!(
+                err.raw_os_error(),
+                i32::try_from(ERROR_ACCESS_DENIED).ok(),
+                "AllocConsole failed: {err}"
             );
         }
         assert_ne!(
