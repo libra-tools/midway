@@ -1,6 +1,6 @@
 # Midway MW-01 工程基座计划（2026-12-10）
 
-制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）、`FB-24`（`v0.1.7`）、`FB-36`（`v0.1.8`）、`FB-12`（`v0.1.9`）、`FB-32`（`v0.1.10`）与 `FB-17`（`v0.1.11`）均已完成 D 组全绿并收口，合计 29/39；`FB-14`（`v0.1.12`）因 `windows-latest` ConPTY 下 `cli_daemon_serve` `AllocConsole` 失败置 `blocked` 并保留不可变，现正执行前滚修复 Phase 1 `FIX-03` `v0.1.13`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
+制定时间 `2026-12-10 06:26:51 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。已进入实施（Phase 0 已随 `FB-04` 推送 `v0.1.0`，前滚修复 `FIX-01`（`v0.1.1`）与 `FIX-02`（`v0.1.2`）已先后推送并在 `2026-12-12 04:42:21 UTC` 完成 D 组三端 CI/Release 全绿；`FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）、`FB-24`（`v0.1.7`）、`FB-36`（`v0.1.8`）、`FB-12`（`v0.1.9`）、`FB-32`（`v0.1.10`）、`FB-17`（`v0.1.11`）、`FB-14`（`v0.1.12`）与 `FIX-03`（`v0.1.13`）均已完成 D 组全绿并收口，合计 31/39；现正推进 Phase 1 `FB-07` `v0.1.14`，制定阶段 R1–R6 失败、R7 双审 PASS 后开工）。
 ### 使用规则
 
 每次推进任务卡，须在同一变更同步[计划执行台账](plan-status.md)的任务状态、版本或提交和 UTC 时间。日期计划已登记于[长期路线图](plan-long.md)。
@@ -1885,10 +1885,10 @@ else:raise ValueError(mode)
 
 ### Task FB-14 midway daemon serve 子命令与接线
 
-**Task type:** implementation　**Lifecycle / Acceptance:** blocked / remote-pending　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 将 daemon 现有启动与回收机制接入实际二进制；退出码统一格式归 FB-20。 自 FB-07 拆出。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 2026-12-12 14:39:26 UTC（基于 `HEAD=477b305dcb08a5330c53afcebe4f2ab197b68db01edd936ed653b6d7840db96a`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.11`）。由 Pi（`Max think:high`）交付 `crates/midway-cli/Cargo.toml`（新增 `midway-daemon` 与 `ctrlc` `termination` 特性，保持包名 `midway`）、`crates/midway-cli/src/main.rs`、`crates/midway-cli/src/cmd/mod.rs`（可扩展 `DaemonCommand::Serve`）、`crates/midway-cli/src/cmd/daemon.rs`（绑定前隔离/TOML 校验、`EventBroker` 挂载、`wait_ready` 后输出单行就绪态、condvar+`ctrlc` 无轮询关闭与退出码映射）、`crates/midway-cli/tests/cli_daemon_serve.rs`（5 项无门控顶层测试：`ready`/`hello`/`term`/`config`/`cleanup`）及 `docs/commands/daemon.md` 与 `tests/INDEX.md`（`report-fb14-pi.md` 全量 72/72 PASS）。协调员递增根 `Cargo.toml` 至 `0.1.12` 并刷新 `Cargo.lock`（备妥 `notes-v0.1.12.md`）。`midway-verifier` 独立验证 10/10 门禁全过（`verify-fb14.md`）；OpenCode & Hermes R1 独立双审均 `0/0/0 PASS`。2026-12-12 14:42:32 UTC：Claude Code `-s -S` 提交推送 12 文件至 `origin/main`（`LOCAL_SHA=REMOTE_SHA=51d3d4289d9c8379241fbda346dfa6b207252b4d1ad529596c77ad1d973104ed`，tree `478eb639...` 93 项，`c8_parity.sh` exit 0，`publish-fb14.md`），创建 `v0.1.12` tag/Release（peel=`51d3d428...`）。远端 `release.yml` `48986924271` 6/6 `success`（`release`: Ubuntu `150672425262`、Windows `150672425544`、macOS `150672425604`；`verify-release`: macOS `150673004276`、Windows `150673004277`、Ubuntu `150673004319`），6 资产已发布（`670933`/`109`/`535629`/`108`/`757488`/`113` bytes）；`ci.yml` `48986777170` `failure`：`fmt-clippy`（`150671966133`）、`test (ubuntu-latest)`（`150671965828`，70/70）与 `test (macos-latest)`（`150671966184`，72/72）均为 `success`，但 `test (windows-latest)`（`150671966010`，68/73）中 5 项 `cli_daemon_serve` 测试（`cleanup`、`config`、`hello`、`ready`、`term`）均因 ConPTY 下 `GetConsoleWindow().is_null()` 误触发 `AllocConsole()` 抛出 `Access is denied. (os error 5)`（`cli_daemon_serve.rs:264`）。按 `immutable-release` / ER-10 保留 `v0.1.12` 不变，暂置 `blocked` 并由 `FIX-03`（`v0.1.13`）前滚修复。
+**Current evidence:** 2026-12-12 14:39:26 UTC（基于 `HEAD=477b305dcb08a5330c53afcebe4f2ab197b68db01edd936ed653b6d7840db96a`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.11`）。由 Pi（`Max think:high`）交付 `crates/midway-cli/Cargo.toml`（新增 `midway-daemon` 与 `ctrlc` `termination` 特性，保持包名 `midway`）、`crates/midway-cli/src/main.rs`、`crates/midway-cli/src/cmd/mod.rs`（可扩展 `DaemonCommand::Serve`）、`crates/midway-cli/src/cmd/daemon.rs`（绑定前隔离/TOML 校验、`EventBroker` 挂载、`wait_ready` 后输出单行就绪态、condvar+`ctrlc` 无轮询关闭与退出码映射）、`crates/midway-cli/tests/cli_daemon_serve.rs`（5 项无门控顶层测试：`ready`/`hello`/`term`/`config`/`cleanup`）及 `docs/commands/daemon.md` 与 `tests/INDEX.md`（`report-fb14-pi.md` 全量 72/72 PASS）。协调员递增根 `Cargo.toml` 至 `0.1.12` 并刷新 `Cargo.lock`（备妥 `notes-v0.1.12.md`）。`midway-verifier` 独立验证 10/10 门禁全过（`verify-fb14.md`）；OpenCode & Hermes R1 独立双审均 `0/0/0 PASS`。2026-12-12 14:42:32 UTC：Claude Code `-s -S` 提交推送 12 文件至 `origin/main`（`LOCAL_SHA=REMOTE_SHA=51d3d4289d9c8379241fbda346dfa6b207252b4d1ad529596c77ad1d973104ed`，tree `478eb639...` 93 项，`c8_parity.sh` exit 0，`publish-fb14.md`），创建 `v0.1.12` tag/Release（peel=`51d3d428...`）。远端 `release.yml` `48986924271` 6/6 `success`（`release`: Ubuntu `150672425262`、Windows `150672425544`、macOS `150672425604`；`verify-release`: macOS `150673004276`、Windows `150673004277`、Ubuntu `150673004319`），6 资产已发布（`670933`/`109`/`535629`/`108`/`757488`/`113` bytes）；`ci.yml` `48986777170` `fmt-clippy`（`150671966133`）、`test (ubuntu-latest)`（`150671965828`，70/70）与 `test (macos-latest)`（`150671966184`，72/72）均为 `success`，仅 `test (windows-latest)`（`150671966010`，68/73）中 5 项 `cli_daemon_serve` 测试因 ConPTY 下 `GetConsoleWindow().is_null()` 误触发 `AllocConsole()` 失败，依 `immutable-release` 保留 `v0.1.12` 不变并暂置 `blocked`；经 `FIX-03`（`v0.1.13`，`b24c320f...`、`CI` `49098574164` 4/4 含 `windows-latest` `151031207020` `73/73` 含全部 5 项 `cli_daemon_serve` PASS + `Release` `49098939111` 6/6 `success`）完成前滚修复并解除阻塞，按 `blocked → in-progress → done / complete` 收口。
 **Dependencies:** FB-17　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
@@ -1920,24 +1920,24 @@ else:raise ValueError(mode)
 
 ### Task FIX-03 修复 Windows ConPTY 下 cli_daemon_serve 控制台检测（前滚修复 FB-14）
 
-**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** done / complete　**Platform set:** linux,macos,windows
 **Description:** 按 ER-10 / ER-02 响应 `FB-14` `v0.1.12` 远端 `test (windows-latest)` `cli_daemon_serve` 五项测试全部因 ConPTY 下 `AllocConsole()` 失败退出：`v0.1.12` 保留不可变，将 `crates/midway-cli/tests/cli_daemon_serve.rs` 中的 `prepare_console()` 从 `GetConsoleWindow().is_null()` 改为 `GetConsoleProcessList` 检测是否已绑定控制台，并在 `AllocConsole()` 返回 `ERROR_ACCESS_DENIED` 时继续安装 `SetConsoleCtrlHandler`；保持 `CREATE_NEW_PROCESS_GROUP` 与信号流不变、不修改生产代码，同步计划/台账至 39 卡 / 741 卡对 / `v0.1.0..v0.1.18`，发版 `v0.1.13`。
 **Out of scope:** 限于 `crates/midway-cli/tests/cli_daemon_serve.rs` 控制台绑定检测、版本递增、`notes-v0.1.13.md` 与对应计划/台账；不改生产源码边界。
-**Current evidence:** 2026-12-13 10:29:14 UTC（基于 `HEAD=51d3d4289d9c8379241fbda346dfa6b207252b4d1ad529596c77ad1d973104ed`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.12`）。由 Pi 修改 `crates/midway-cli/tests/cli_daemon_serve.rs` 中 `prepare_console()`（`GetConsoleProcessList` + `ERROR_ACCESS_DENIED` 容错，`report-fix03-pi.md`：`fmt`/`clippy`/Win+Linux `check` & `clippy`/全量 72/72/`panic_guard` 全 PASS）。协调员递增根 `Cargo.toml` 至 `0.1.13` 并刷新 `Cargo.lock`（仅 4 个工作区 crate 递增），备妥 `notes-v0.1.13.md` 并同步 `/tmp/midway-mw01-checkdir/docs_check.py`（`'0.1.18'`）及 3 份计划文档。`midway-verifier` 独立验证 10/10 门禁全过（`verify-fix03.md`）。OpenCode 与 Hermes 经 R1/R2 台账与零命中回顾文案收敛后，于 R3 独立双审均获 `0/0/0 PASS`（`review-fix03-opencode-r3.md`、`review-fix03-hermes-r3.md`），正由 Claude Code 提交并发布 `v0.1.13`。
+**Current evidence:** 2026-12-13 10:34:18 UTC：OpenCode & Hermes 经 R1/R2 收敛后于 R3 独立双审均获 `0/0/0 PASS`（`review-fix03-opencode-r3.md`、`review-fix03-hermes-r3.md`），由 Claude Code `-s -S` 提交并推送 6 文件至 `origin/main`（`LOCAL_SHA=REMOTE_SHA=b24c320f8aca0819bff44c1e0c1e9506bde4c0381073024186c5e076201d782a`，`entries=93`，`local=remote=b92630f1e06eab9d89e98676143387149846f972db552c4876952f04fdbd4626`，`c8_parity.sh` exit 0，`publish-fix03.md`），创建 `v0.1.13` tag/Release（peel=`b24c320f...`）。远端 D 组全绿证据：`ci.yml` run `49098574164`（`push` `main`、`headSha=b24c320f...`）4/4 `success`（`fmt-clippy` `151031202826`、`test (ubuntu-latest)` `151031202998` 70/70、`test (macos-latest)` `151031203055` 72/72、`test (windows-latest)` `151031207020` **73/73 PASS** 含全部 5 项 `cli_daemon_serve` `cleanup`/`config`/`hello`/`ready`/`term` 原生通过）；`release.yml` run `49098939111`（`push` `v0.1.13`、`headSha=b24c320f...`）6/6 `success`（`release`: macOS `151032367057`、Ubuntu `151032367216`、Windows `151032367240`；`verify-release`: Ubuntu `151033148605`、Windows `151033148615`、macOS `151033148618`），`release.sh D 0.1.13` exit 0（6 份资产：`midway-v0.1.13-aarch64-apple-darwin.tar.gz` `670924`B `.sha256` `109`B、`midway-v0.1.13-x86_64-pc-windows-msvc.zip` `535577`B `.sha256` `108`B、`midway-v0.1.13-x86_64-unknown-linux-gnu.tar.gz` `757912`B `.sha256` `113`B），`v0.1.0..v0.1.12` 均未改动；已同步解除 `FB-14` 阻塞并双双收口 `done / complete`。
 **Dependencies:** FB-14　**Full-suite trigger:** T-1 / T-2（独立发布）
 **Acceptance criteria:**
 
 - [x] AC-1 `crates/midway-cli/tests/cli_daemon_serve.rs` `prepare_console()` 改用 `GetConsoleProcessList` 判定是否已绑定控制台并在 `ERROR_ACCESS_DENIED` 下继续注册 `SetConsoleCtrlHandler`，保留 `CREATE_NEW_PROCESS_GROUP` 且不改生产源码。
 - [x] AC-2 工作区版本递增为 `0.1.13`，`Cargo.lock` 同步刷新，且 `version_surface_sync` 与隔离试装一致输出 `0.1.13`。
 - [x] AC-3 计划与台账（`plan-20261210-foundation-bootstrap.md`、`plan-status.md`、`plan-long.md` 及 `docs_check.py`）同步至 39 卡 / 741 卡对 / `v0.1.0..v0.1.18`（`FB-07..FB-25` 顺延至 `v0.1.14..v0.1.18`）。
-- [ ] AC-4 本地 `fmt`、host/Windows/Linux `check` & `clippy`、`panic_guard` 与全量 nextest（含 `cli_daemon_serve` 5/5），及远端 `ci.yml`（含 `windows-latest` `cli_daemon_serve` 5/5）与 `v0.1.13` `release.yml` 全绿。
+- [x] AC-4 本地 `fmt`、host/Windows/Linux `check` & `clippy`、`panic_guard` 与全量 nextest（含 `cli_daemon_serve` 5/5），及远端 `ci.yml`（含 `windows-latest` `cli_daemon_serve` 5/5）与 `v0.1.13` `release.yml` 全绿。
 
 **Verification:**
 
 - [x] VER-1 [local:macos] `for t in ready hello term config cleanup; do (source .env.test && cargo nextest run --no-tests fail -p midway --test cli_daemon_serve -E "test(=$t)"); done`（AC-1、4）
 - [x] VER-2 [local:macos] `(source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync) 2>&1 | cat && python3 /tmp/midway-mw01-checkdir/panic_guard.py crates`（AC-2、4）
 - [x] VER-3 [local:macos] `cargo +nightly fmt --all -- --check && cargo clippy --all-targets --all-features -- -D warnings && cargo check --workspace --all-targets --target x86_64-pc-windows-msvc && cargo clippy --workspace --all-targets --target x86_64-pc-windows-msvc -- -D warnings && cargo check --workspace --all-targets --target x86_64-unknown-linux-gnu && cargo clippy --workspace --all-targets --target x86_64-unknown-linux-gnu -- -D warnings`（AC-1、3、4）
-- [ ] VER-4 [remote:linux,macos,windows] `ci.yml`（CI4 4 jobs，含 `test (windows-latest)` 73/73）与 `v0.1.13` `release.yml`（TAG3 + VERIFY3 共 6 jobs）及 `bash "$checkdir/release.sh" D 0.1.13` 全绿（AC-1..4）
+- [x] VER-4 [remote:linux,macos,windows] `ci.yml`（CI4 4 jobs，含 `test (windows-latest)` 73/73）与 `v0.1.13` `release.yml`（TAG3 + VERIFY3 共 6 jobs）及 `bash "$checkdir/release.sh" D 0.1.13` 全绿（AC-1..4）
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -1953,28 +1953,28 @@ else:raise ValueError(mode)
 
 ### Task FB-07 midway daemon status 主路径
 
-**Task type:** implementation　**Lifecycle / Acceptance:** pending / -　**Platform set:** linux,macos,windows
+**Task type:** implementation　**Lifecycle / Acceptance:** in-progress / remote-pending　**Platform set:** linux,macos,windows
 **Description:** 使用共享 IPC 客户端。三项成功判据分别取证；失败分类与渲染由 FB-20 交付。 拆出 FB-14,FB-20,FB-13。
 **Out of scope:** 限于本卡所列行为；产品后端归 DEFER。
-**Current evidence:** 固定七文件树，执行 `bash "$checkdir/baseline.sh" absent crates/midway-cli/src/cmd/status.rs`。开工时核对前置卡最终树。
+**Current evidence:** 2026-12-13 13:02:30 UTC（基于 `HEAD=b24c320f8aca0819bff44c1e0c1e9506bde4c0381073024186c5e076201d782a`）：开工前 `libra status --short --branch` 干净、`version_surface_sync` 4/4 PASS（`0.1.13`）。由 Codex 创建 `crates/midway-cli/src/cmd/status.rs`（连接前强制 `MidwayPaths` 隔离校验与 `load_toml`，单次版本 1 `DaemonClient::query_status` 往返无自动拉起/无 `Hello`/无 PID 推断，人读输出 `ready|not-ready pid=<pid> endpoint=<endpoint>`、JSON 输出 `Envelope::ok`）、`crates/midway-cli/tests/cli_status.rs`（6 项无门控顶层测试：`exit`/`schema`/`rpc`/`human`/`pid`/`endpoint`，其中 `rpc` 经 `ServeOptions::with_request_log` 验证恰好 1 条 `[DaemonRequest::Status { version: 1 }]`）与 `docs/commands/status.md`（zh-CN），并更新 `crates/midway-cli/src/cmd/mod.rs`（注册 `DaemonCommand::Status`）与 `tests/INDEX.md`。协调员递增根 `Cargo.toml` 至 `0.1.14` 并刷新 `Cargo.lock`（仅 4 个工作区 crate 递增），备妥 `notes-v0.1.14.md` 并同步 3 份计划文档。`midway-verifier`（`verify-fb07.md`）10/10 门禁全过（精确 10 文件写集、6/6 `cli_status` 精确过滤、`version_surface_sync` 4/4、Win/Linux `check` & `clippy` exit 0、`panic_guard` 0、`fmt`/host `clippy` exit 0、全量 78/78 PASS、隔离 `midway 0.1.14` 实子进程与离线/非隔离冒烟 PASS、`FIX-03` D 组核验与 6 文档 34 链/1 锚点/46 表校验通过）。R1 双审中 OpenCode 0/0/0 PASS，Hermes 0/0/1 FAIL（仅 P2-01 仓库外 `verify-fb07.md` 三行 63 位截断摘要）；已仅修正 `verify-fb07.md`（未改任何仓库文件或 `notes-v0.1.14.md`），R2 双审 OpenCode 与 Hermes 均 0/0/0 PASS。已切为 `remote-pending`，待 Claude Code 精确暂存签名提交、推送、建 `v0.1.14` Release 并核验三端 D 组全绿。
 **Dependencies:** FIX-03　**Full-suite trigger:** T-1（改变本卡工程契约）
 **Acceptance criteria:**
 
-- [ ] AC-1 就绪状态查询退出 0。
-- [ ] AC-2 成功 JSON 的 schema_version 为字符串 1。
-- [ ] AC-3 状态查询业务往返恰为一次。
-- [ ] AC-4 人读输出展示当前状态。
-- [ ] AC-5 人读输出展示 daemon PID。
-- [ ] AC-6 人读输出展示本地端点。
+- [x] AC-1 就绪状态查询退出 0。
+- [x] AC-2 成功 JSON 的 schema_version 为字符串 1。
+- [x] AC-3 状态查询业务往返恰为一次。
+- [x] AC-4 人读输出展示当前状态。
+- [x] AC-5 人读输出展示 daemon PID。
+- [x] AC-6 人读输出展示本地端点。
 
 **Verification:**
 
-- [ ] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=exit)'` (new)
-- [ ] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=schema)'` (new)
-- [ ] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=rpc)'` (new)
-- [ ] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=human)'` (new)
-- [ ] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=pid)'` (new)
-- [ ] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=endpoint)'` (new)
+- [x] VER-1 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=exit)'` (new)
+- [x] VER-2 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=schema)'` (new)
+- [x] VER-3 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=rpc)'` (new)
+- [x] VER-4 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=human)'` (new)
+- [x] VER-5 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=pid)'` (new)
+- [x] VER-6 [local:macos] `source .env.test && cargo nextest run --no-tests fail -p midway --test cli_status -E 'test(=endpoint)'` (new)
 
 #### 全局/公共 ER-04 门（不计入 G-03 卡特有上限）
 
@@ -2527,6 +2527,10 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 | FIX-03 R2 | Hermes | FIX-03 R2 候选树（`v0.1.13`，6 文件）及 `notes-v0.1.13.md` | FAIL | 0 / 0 | 1 | review-fix03-hermes-r2.md（P2-1/P2-2 实质与非台账文件字节一致、`docs_check.py`/Markdown 链接表格均 PASS，仅 P2-3 回顾文案两处残留旧词字面量触发零命中护栏），已改为中性措辞并送 R3 |
 | FIX-03 R3 | OpenCode | FIX-03 最终候选树（`v0.1.13`，6 文件）及 `notes-v0.1.13.md` | PASS | 0 / 0 | 0 | review-fix03-opencode-r3.md（R2 零命中检查退出 1 归零、全部非台账文件与 `plan-long.md` 字节级一致、`plan-status.md:3` 与 `FIX-03` 同为 `2026-12-13 10:26:59 UTC`、`docs_check.py` 7100B 与 Markdown 32 链/1 锚点/43 表均 PASS），记账于 2026-12-13 10:29:14 UTC |
 | FIX-03 R3 | Hermes | FIX-03 最终候选树（`v0.1.13`，6 文件）及 `notes-v0.1.13.md` | PASS | 0 / 0 | 0 | review-fix03-hermes-r3.md（R2 零命中检查 0 hits、`locally-accepted` 合法、39 卡 / 741 卡对一致、R1/R2 全部非台账实测与 `docs_check.py`/Markdown 核验全过），记账于 2026-12-13 10:29:14 UTC |
+| FB-07 R1 | OpenCode | FB-07 R1 候选树（`v0.1.14`，10 文件）及 `notes-v0.1.14.md` | PASS | 0 / 0 | 0 | review-fb07-opencode-r1.md（`cli_status` 6/6、`version_surface_sync` 4/4、Win/Linux `check` & `clippy` exit 0、`panic_guard` 0、`fmt`/host `clippy` exit 0、全量 78/78 PASS、mock-peer 协议与 34 链/1 锚点/46 表核验全过） |
+| FB-07 R1 | Hermes | FB-07 R1 候选树（`v0.1.14`，10 文件）及 `notes-v0.1.14.md` | FAIL | 0 / 0 | 1 | review-fb07-hermes-r1.md（代码/78/78 测试/跨目标/隔离发布冒烟/`FIX-03` 闭环及 Markdown 核验均过，仅 P2-01 仓库外 `verify-fb07.md` 三行 63 位截断 SHA-256），已仅修复 `verify-fb07.md` 并送 R2 |
+| FB-07 R2 | OpenCode | FB-07 最终候选树（`v0.1.14`，10 文件，与 R1 字节一致）及 `verify-fb07.md` | PASS | 0 / 0 | 0 | review-fb07-opencode-r2.md（P2-01 已关闭，`verify-fb07.md` 12/12 位长 64 且与 R1/实时文件一致，承继全部 R1 实测门禁），记账于 2026-12-13 13:02:30 UTC |
+| FB-07 R2 | Hermes | FB-07 最终候选树（`v0.1.14`，10 文件，与 R1 字节一致）及 `verify-fb07.md` | PASS | 0 / 0 | 0 | review-fb07-hermes-r2.md（P2-01 已关闭，12/12 实时 64 位 SHA-256 核验与 R1 基线一致，承继全部 R1 实测门禁），记账于 2026-12-13 13:02:30 UTC |
 
 ## 非目标与延后项
 | 编号 | 归属与重启条件 |
@@ -2545,6 +2549,6 @@ CI4 为 main 或 PR 的 fmt-clippy 与三端 test，各 job 必须 success。TAG
 ## 实施证据汇总
 | 时点 | 待执行时记录 | 当前状态 |
 |---|---|---|
-| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）、`FB-24`（`v0.1.7`）、`FB-36`（`v0.1.8`）、`FB-12`（`v0.1.9`）、`FB-32`（`v0.1.10`）与 `FB-17`（`v0.1.11`）均已 `done / complete`（29/39）；`FB-14`（`v0.1.12`）因 `windows-latest` `150671966010` 5 项 `cli_daemon_serve` 测试于 `AllocConsole` 失败置 `blocked` 并保留不可变；现正推进 `FIX-03`（`v0.1.13`，`in-progress / remote-pending`，Pi 已交付 `GetConsoleProcessList` 修复与 72/72 本地验证，已递增 `0.1.13` 并同步 39 卡 / `v0.1.18` 台账，OpenCode & Hermes R3 双审均 `0/0/0 PASS`，正由 Claude Code 提交发布） |
-| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）、`v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6）、`v0.1.4`（`9e47aa90...`、CI `48938265463` 4/4 + Release `48938362253` 6/6 + 6 资产全绿）、`v0.1.5`（`4071a6ce...`、CI `48941796056` 4/4 含 Ubuntu `150528309578` 36/36 + Release `48941909424` 6/6 + 6 资产全绿）、`v0.1.6`（`b3ed5908...`、CI `48945678050` 4/4 含 Windows `150540812753` 38/38 + Release `48945781485` 6/6 + 6 资产全绿）、`v0.1.7`（`50df8ab7...`、CI `48947974997` 4/4 含 Ubuntu `150548211935` 43/43 & Windows `150548212100` 45/45 + Release `48948080641` 6/6 + 6 资产全绿）、`v0.1.8`（`dd28cbd3...`、CI `48949423157` 4/4 含 Ubuntu `150552835052` 48/48 & Windows `150552835025` 50/50 + Release `48949534887` 6/6 + 6 资产全绿）、`v0.1.9`（`dcd32575...`、CI `48973362194` 4/4 含 Windows `150629050770` 57/57 & Ubuntu `150629051032` 54/54 + Release `48973501676` 6/6 + 6 资产全绿）、`v0.1.10`（`a7729897...`、CI `48976447430` 4/4 含 macOS 61/61 & Windows `150638902519` 62/62 & Ubuntu `150638902311` 59/59 + Release `48976597767` 6/6 + 6 资产全绿）、`v0.1.11`（`477b305d...`、CI `48981934804` 4/4 含 macOS 67/67 & Windows `150656584904` 68/68 & Ubuntu `150656584891` 65/65 + Release `48982084513` 6/6 + 6 资产全绿）与 `v0.1.12`（`51d3d428...`、Release `48986924271` 6/6 + 6 资产全绿；CI `48986777170` `ubuntu` 70/70、`macos` 72/72、`fmt-clippy` 绿，`windows` `150671966010` `cli_daemon_serve` 失败由 `FIX-03` 前滚）；现正推进 `v0.1.13`（`FIX-03`） |
+| 每卡开始/本地验收 | 当前树、实际版本、完整命令、测试数、逐文件文档验收、签名及 DCO | Phase 0 `FB-01..FB-31`、`FB-04`（`v0.1.0`）、`FIX-01`（`v0.1.1`）、`FIX-02`（`v0.1.2`）与 Phase 1 `FB-05`（`v0.1.3`）、`FB-11`（`v0.1.4`）、`FB-06`（`v0.1.5`）、`FB-16`（`v0.1.6`）、`FB-24`（`v0.1.7`）、`FB-36`（`v0.1.8`）、`FB-12`（`v0.1.9`）、`FB-32`（`v0.1.10`）、`FB-17`（`v0.1.11`）、`FB-14`（`v0.1.12`）与 `FIX-03`（`v0.1.13`）均已 `done / complete`（31/39）；`FB-07`（`v0.1.14`，`in-progress / remote-pending`）已过 `midway-verifier` 10/10 与 OpenCode/Hermes R2 `0/0/0 PASS`，正交 Claude Code 发布 `v0.1.14` |
+| 每个发布点 | 三次版本门（首版依引导规则）、C⑧ 两种 SHA 与树、C⑨ 解引用、各 D run/job、制品摘要 | `v0.1.0`（`f3126947...`）、`v0.1.1`（`ce2a9391...`）、`v0.1.2`（`c4b265fd...`、CI `48846006604` 4/4 + Release `48846168360` 6/6）、`v0.1.3`（`dbb38cc4...`、CI `48935656490` 4/4 + Release `48935850638` 6/6）、`v0.1.4`（`9e47aa90...`、CI `48938265463` 4/4 + Release `48938362253` 6/6 + 6 资产全绿）、`v0.1.5`（`4071a6ce...`、CI `48941796056` 4/4 含 Ubuntu `150528309578` 36/36 + Release `48941909424` 6/6 + 6 资产全绿）、`v0.1.6`（`b3ed5908...`、CI `48945678050` 4/4 含 Windows `150540812753` 38/38 + Release `48945781485` 6/6 + 6 资产全绿）、`v0.1.7`（`50df8ab7...`、CI `48947974997` 4/4 含 Ubuntu `150548211935` 43/43 & Windows `150548212100` 45/45 + Release `48948080641` 6/6 + 6 资产全绿）、`v0.1.8`（`dd28cbd3...`、CI `48949423157` 4/4 含 Ubuntu `150552835052` 48/48 & Windows `150552835025` 50/50 + Release `48949534887` 6/6 + 6 资产全绿）、`v0.1.9`（`dcd32575...`、CI `48973362194` 4/4 含 Windows `150629050770` 57/57 & Ubuntu `150629051032` 54/54 + Release `48973501676` 6/6 + 6 资产全绿）、`v0.1.10`（`a7729897...`、CI `48976447430` 4/4 含 macOS 61/61 & Windows `150638902519` 62/62 & Ubuntu `150638902311` 59/59 + Release `48976597767` 6/6 + 6 资产全绿）、`v0.1.11`（`477b305d...`、CI `48981934804` 4/4 含 macOS 67/67 & Windows `150656584904` 68/68 & Ubuntu `150656584891` 65/65 + Release `48982084513` 6/6 + 6 资产全绿）、`v0.1.12`（`51d3d428...`、Release `48986924271` 6/6 + 6 资产全绿；Windows CI 由 `FIX-03` 补齐实证）与 `v0.1.13`（`b24c320f...`、CI `49098574164` 4/4 含 Ubuntu `151031202998` 70/70 & macOS `151031203055` 72/72 & Windows `151031207020` 73/73 + Release `49098939111` 6/6 + 6 资产全绿）均已闭环；现正推进 `v0.1.14`（`FB-07`） |
 | M2 / FB-27 | 三端预算、最终全量和 CI4、接收方及交接状态、纯记账提交后续 D 结果 | 待执行 |

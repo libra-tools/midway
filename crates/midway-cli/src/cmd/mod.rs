@@ -1,9 +1,9 @@
 //! CLI subcommand modules.
 //!
-//! `DaemonCommand` is the extension point for later leaves (`status`, `events`).
-//! Those leaves register here and do not need to reopen `daemon.rs`.
+//! Register new daemon subcommands here alongside `serve` and `status`.
 
 pub(crate) mod daemon;
+pub(crate) mod status;
 pub(crate) mod version;
 
 use clap::{Args, Subcommand};
@@ -32,6 +32,8 @@ pub(crate) struct DaemonArgs {
 pub(crate) enum DaemonCommand {
     /// Run the local daemon in the foreground.
     Serve(daemon::ServeArgs),
+    /// Query the running daemon's readiness, PID, and local endpoint.
+    Status,
 }
 
 /// Dispatches one `midway daemon` leaf.
@@ -41,5 +43,6 @@ pub(crate) fn run(json: bool, args: DaemonArgs) -> Result<CommandOutput, MidwayE
             daemon::run(json, serve_args)?;
             Ok(CommandOutput::Rendered)
         }
+        DaemonCommand::Status => status::run(json).map(CommandOutput::Line),
     }
 }
