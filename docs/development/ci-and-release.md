@@ -53,6 +53,46 @@ source .env.test && cargo nextest run --workspace --profile ci --no-tests fail -
 
 开发者可在仓库根目录执行上述相同命令复演 CI 的测试行为；复制操作会以模板刷新本地 `.env.test`，执行前应确认其中无需保留的本地修改。
 
+## 三端 60 秒空闲 CPU 与 RSS 预算门禁
+
+`idle-budget` 作业在 `fmt-clippy` 与 `test` 之外，于三个 GitHub Actions 运行环境检查当前树 release 二进制的空闲资源预算：
+
+- `ubuntu-latest`：Linux；
+- `macos-latest`：macOS；
+- `windows-latest`：Windows。
+
+矩阵设置 `fail-fast: false`，因此某个平台失败后，其余平台仍会跑完。作业权限为 `permissions.contents: read`，`defaults.run.shell` 为 `bash`，`timeout-minutes` 为 15。作业本身和每一步都不使用 `if:` 条件，也不使用 `continue-on-error`。
+
+步骤顺序为 `checkout`（`actions/checkout@v6`）、`toolchain`（`dtolnay/rust-toolchain@stable`）、`install_nextest`（`taiki-e/install-action@v2` 安装 `cargo-nextest@0.9.143`）、`verify_nextest`（与 `test` 作业相同的严格版本校验）、`build_release` 与 `run_idle_budget`。
+
+`build_release` 在当前检出的源码树上构建 release 二进制：
+
+```bash
+cargo build --release --locked -p midway --bin midway
+```
+
+`run_idle_budget` 先复制 `.env.test.example` 为 `.env.test` 并加载它，再按 `RUNNER_OS` 把 `MIDWAY_RELEASE_BIN` 指向上一步生成的当前树 release 二进制：Windows 为 `target/release/midway.exe`，Linux 与 macOS 为 `target/release/midway`。随后使用 `cargo nextest run --no-tests fail --status-level pass --success-output immediate --profile ci -p midway --test idle_budget`，只运行该平台的 CPU 与 RSS 测试：
+
+- Linux：`linux_cpu`、`linux_rss`；
+- macOS：`macos_cpu`、`macos_rss`；
+- Windows：`windows_cpu`、`windows_rss`。
+
+未设置 `MIDWAY_RELEASE_BIN` 时，集成测试会在工作区根目录自行执行同一条 `cargo build --release --locked -p midway --bin midway`（优先采用 `CARGO_TARGET_DIR`，相对路径相对于工作区根解析），并要求 `midway version` 的输出与当前树的 `midway <CARGO_PKG_VERSION>` 一致。冷编译不计入 daemon 运行期限。
+
+采样从 `midway daemon serve --json` 打印 `ready == true` 的 JSON 就绪行之后才开始。就绪之后的墙钟窗口不少于 60 秒，样本数不少于 30（约每 1.85 秒采样一次，目标采集至少 34 次）。从 release 二进制就绪到采样结束并优雅退出，内部总期限为 120 秒，不少于 90 秒。CPU 占用必须小于 0.5%：
+
+```text
+CPU% = 100 × CPU_s / wall_s
+```
+
+峰值 RSS 必须小于 32 MiB（`32 * 1024 * 1024` 字节）。各平台读取方式为：
+
+- macOS：`proc_pidinfo`（`PROC_PIDTASKINFO`）读取 `pti_total_user + pti_total_system` 与 `pti_resident_size`，并用 `mach_timebase_info` 把 Mach 时钟刻度换算为纳秒；
+- Linux：解析 `/proc/<pid>/stat` 在最后一个 `)` 之后的 `utime + stime`（除以 `sysconf(_SC_CLK_TCK)`），并从 `/proc/<pid>/status` 读取 `VmRSS` 与 `VmHWM`（KiB × 1024）；
+- Windows：`OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` 后用 `GetProcessTimes` 汇总内核与用户时间（100 纳秒单位），并用 `K32GetProcessMemoryInfo` 读取 `WorkingSetSize` 与 `PeakWorkingSetSize`。
+
+采样结束后向 daemon 发送平台优雅停止信号（Unix 为 `SIGINT`，Windows 为带 `CREATE_NEW_PROCESS_GROUP` 的 `CTRL_BREAK_EVENT`，并先做与 `cli_events` 相同的 ConPTY `prepare_console`），要求退出码为 0。
+
 ## 固定 cargo-nextest 版本
 
 测试运行器固定为 **`cargo-nextest 0.9.143`**（ER-14）。开发环境与 CI 应使用这一版本，避免运行器升级导致测试分组、重试行为或输出格式发生非预期变化。固定版本也是发布前验证可复现的基础。
