@@ -29,7 +29,7 @@
 
 ## 工作区 crate
 
-根目录 `Cargo.toml` 的工作区版本是 `0.1.20`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。
+根目录 `Cargo.toml` 的工作区版本是 `0.1.21`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
 
 上文是 `midway-core` 里 `MidwayConfig`、`MidwayState`、配置路径和 TOML 权限的权威说明。本节只说明这些类型落在哪个 crate，以及 crate 之间的编译依赖。
 
@@ -39,11 +39,13 @@
 
 `midway-ipc` 只提供 v1 帧编解码，不监听端口，也不分派业务。它在工作区内只依赖 `midway-core`。
 
-`midway-core` 提供配置、状态、隔离路径、错误目录、脱敏、跟踪和 CLI JSON 信封。它不依赖另外三个成员包。
+`midway-runtime` 提供内存中的运行时契约。它在工作区内只依赖 `midway-core`。它不访问宿主运行时。
+
+`midway-core` 提供配置、状态、隔离路径、错误目录、脱敏、跟踪和 CLI JSON 信封。它不依赖其他工作区成员。
 
 ## 依赖图
 
-下表是工作区内的全部编译依赖边，包括 `dependencies`、`dev-dependencies`、`build-dependencies` 和按目标启用的依赖。当前树恰好有这五行；外部 crate 不在表中。消费者总是排在它所依赖的包之前，顺序为 `midway`、`midway-daemon`、`midway-ipc`、`midway-core`。
+下表是工作区内的全部编译依赖边，包括 `dependencies`、`dev-dependencies`、`build-dependencies` 和按目标启用的依赖。当前树恰好有这六行；外部 crate 不在表中。消费者总是排在它所依赖的包之前，顺序为 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。
 
 | consumer | depends-on |
 | --- | --- |
@@ -52,8 +54,13 @@
 | `midway-daemon` | `midway-core` |
 | `midway-daemon` | `midway-ipc` |
 | `midway-ipc` | `midway-core` |
+| `midway-runtime` | `midway-core` |
 
-因此直接链路是 `midway` → `midway-daemon` → `midway-ipc` → `midway-core`，另外还有指向 `midway-core` 的两条捷径。
+因此直接链路是 `midway` → `midway-daemon` → `midway-ipc` → `midway-core`，另外还有指向 `midway-core` 的捷径。`midway-runtime` 只指向 `midway-core`，命令行和守护进程都不依赖它。
+
+## 运行时契约
+
+`midway-runtime` 只保存调用方传入的能力位和内存计数。能力未声明时返回 `MW-RT-001`，资源数保持 0。此 crate 不访问宿主运行时。
 
 ## 控制面与延后运行时
 

@@ -40,7 +40,7 @@ Compose 规范的执行延后到 `DC-01`、`DC-02` 与 `DC-03`（`DEFER-FB-04`�
 
 ### unsupported
 
-三端都把宿主 Compose 运行时执行和图形界面视为 `unsupported`。本期不连接宿主 Docker 套接字，不应用 Compose 工程，也不提供 GUI。
+三端都把宿主 Compose 运行时执行和图形界面视为 `unsupported`。本期不连接宿主 Docker 套接字，不应用 Compose 工程，也不提供 GUI。运行时 crate 的存在不表示宿主 Compose 已经执行。
 
 ### intentionally-different
 

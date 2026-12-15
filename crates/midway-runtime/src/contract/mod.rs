@@ -1,0 +1,76 @@
+//! Capability bits, requests, and the unsupported-capability error.
+
+use midway_core::{ErrorCode, MidwayError};
+use serde::Serialize;
+
+/// One operation the caller can ask a runtime to perform.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum RuntimeCapability {
+    /// Create and inspect in-memory container records.
+    Containers,
+}
+
+/// The capabilities a runtime declares.
+///
+/// An operation whose bit is unset fails before any record is stored.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct RuntimeCaps {
+    containers: bool,
+}
+
+impl RuntimeCaps {
+    /// No capability is declared.
+    pub const fn none() -> Self {
+        Self { containers: false }
+    }
+
+    /// Returns this set with `capability` declared.
+    pub const fn with(self, capability: RuntimeCapability) -> Self {
+        match capability {
+            RuntimeCapability::Containers => Self { containers: true },
+        }
+    }
+
+    /// Reports whether `capability` is declared.
+    pub const fn contains(self, capability: RuntimeCapability) -> bool {
+        match capability {
+            RuntimeCapability::Containers => self.containers,
+        }
+    }
+}
+
+/// A request that names one capability.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct CapabilityRequest {
+    /// The capability the caller wants to use.
+    pub capability: RuntimeCapability,
+}
+
+/// Counts that a runtime may expose without naming host objects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct RuntimeStatus {
+    /// In-memory records currently stored.
+    pub resources: u64,
+    /// Probe processes this runtime has started. The fake runtime keeps this at 0.
+    pub probes_started: u64,
+}
+
+/// Failure from a runtime operation.
+#[derive(Debug, thiserror::Error)]
+pub enum RuntimeError {
+    /// The requested capability bit is unset.
+    #[error("Requested runtime capability is not declared")]
+    CapabilityUndeclared,
+}
+
+impl RuntimeError {
+    /// Maps this error onto the catalog code owned by `midway-core`.
+    pub fn midway_error(&self) -> MidwayError {
+        match self {
+            Self::CapabilityUndeclared => MidwayError::new(
+                ErrorCode::CapabilityUndeclared,
+                "Requested runtime capability is not declared",
+            ),
+        }
+    }
+}

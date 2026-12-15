@@ -79,7 +79,7 @@ Midway 面向在 Linux、macOS 和 Windows 上用 Docker Compose 文件运行本
 | 横切工程安全与可靠性基线 | SB-02 | 主机挂载逃逸防护、本地控制面同用户权限隔离与凭据/Secret 脱敏 | 候选 |
 | 横切工程安全与可靠性基线 | SB-03 | 跨平台容器/VM/网络/子进程生命周期回收、崩溃恢复与测试隔离 | 候选 |
 
-MW-01 工程基座已实现（40/40 已于 `v0.1.19` / `bb85e522...` 收口）。`MW-03` 与 `SB-01` 已由 [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) 排期。该计划认领 `DEP-FB-04`。计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。`MW-03` 与 `SB-01` 的能力状态仍是已排期。`DC-01` 仍为已验证，并继续等待 `SB-01` 交付。`SB-02`、`SB-03`、`UI-01` 在该计划中只做基线切片或对照，能力状态仍是候选。其余条目仍需验证适配方案或使用场景。图中箭头从前置能力指向消费方，安全基线随各后端持续验收。
+MW-01 工程基座已实现（40/40 已于 `v0.1.19` / `bb85e522...` 收口）。`MW-03` 与 `SB-01` 已由 [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) 排期。该计划认领 `DEP-FB-04`。计划已开工（`RT-12` 为 `done` / `complete`），不记接收完成。`MW-03` 与 `SB-01` 的能力状态仍是已排期。`DC-01` 仍为已验证，并继续等待 `SB-01` 交付。`SB-02`、`SB-03`、`UI-01` 在该计划中只做基线切片或对照，能力状态仍是候选。其余条目仍需验证适配方案或使用场景。图中箭头从前置能力指向消费方，安全基线随各后端持续验收。
 
 ```mermaid
 flowchart LR
@@ -144,7 +144,7 @@ flowchart LR
 
 ### MW-01 工程基座、Workspace、控制面契约、错误码与 CI
 
-已实现并收口，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 40 张卡（`FB-01..FB-36`、`FIX-01`、`FIX-02`、`FIX-03` 与 `FIX-04`）承接，已完成发布 `v0.1.0..v0.1.19`（含 `FIX-01..FIX-04` 前滚修复，20 个不可变 Release 全绿）及三张 no-release 文档/审计卡（`FB-08` `bf59596d...`、`FB-26` `a067257f...`、`FB-27` `bb85e522...` `CI 49149258173` **8/8**），并于 `bb85e522...` 通过最终内容树全量验收（`98/98`），40/40 全部 `done / complete`。`DEP-FB-04` 已交付并留痕。`MW-03` 与 `SB-01` 已由运行时契约计划认领。计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。二者能力状态仍是已排期。`MW-02`、`DC-01`、`UI-01`、`SB-02`、`SB-03` 仍待后续计划按各自范围认领。
+已实现并收口，由 [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) 的 40 张卡（`FB-01..FB-36`、`FIX-01`、`FIX-02`、`FIX-03` 与 `FIX-04`）承接，已完成发布 `v0.1.0..v0.1.19`（含 `FIX-01..FIX-04` 前滚修复，20 个不可变 Release 全绿）及三张 no-release 文档/审计卡（`FB-08` `bf59596d...`、`FB-26` `a067257f...`、`FB-27` `bb85e522...` `CI 49149258173` **8/8**），并于 `bb85e522...` 通过最终内容树全量验收（`98/98`），40/40 全部 `done / complete`。`DEP-FB-04` 已交付并留痕。`MW-03` 与 `SB-01` 已由运行时契约计划认领。计划已开工（`RT-12` 为 `done` / `complete`），不记接收完成。二者能力状态仍是已排期。`MW-02`、`DC-01`、`UI-01`、`SB-02`、`SB-03` 仍待后续计划按各自范围认领。
 
 - **开发者问题**　脚本和 GUI 如何识别同一次失败？
 - **目标能力**　建立 Rust workspace、版本化 IPC、结构化事件和 CLI JSON，维护 docs/error-codes.md 与 CI。
@@ -162,7 +162,7 @@ flowchart LR
 
 ### MW-03 跨平台运行时契约扩展与适配器抽象（基于 `rk8s-runtime-api`）
 
-排期计划：[plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md)，已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。能力状态仍是已排期。该计划用假后端覆盖下面的初步完成判据，不实现宿主后端。
+排期计划：[plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md)，已开工（`RT-12` 为 `done` / `complete`），不记接收完成。能力状态仍是已排期。该计划用假后端覆盖下面的初步完成判据，不实现宿主后端。
 
 - **开发者问题**　上游 trait 无法表达端口或流式接口，调用方如何识别限制？
 - **目标能力**　扩展挂载、网络、端口、日志、统计、PTY 与健康检查请求，协商后端能力。
@@ -274,7 +274,7 @@ flowchart LR
 
 ### SB-01 消除生产 panic 与有界解析/解压防路径穿越
 
-排期计划：[plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md)，已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。能力状态仍是已排期。该计划只交付预算函数，不拉取镜像，也不解析 Compose。
+排期计划：[plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md)，已开工（`RT-12` 为 `done` / `complete`），不记接收完成。能力状态仍是已排期。该计划只交付预算函数，不拉取镜像，也不解析 Compose。
 
 - **开发者问题**　不可信镜像层和 YAML 如何安全解析？
 - **目标能力**　限制字节数、深度、条目数与解压量，检查归档路径及链接，生产错误路径返回 Result。
@@ -326,7 +326,7 @@ flowchart LR
 
 | 日期与 Issue 计划 | 主要归属 | 当前状态 | 说明 |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 已收口 | REL-01 的 FB-01..31、FB-04（`v0.1.0`）、FIX-01（`v0.1.1`）、FIX-02（`v0.1.2`）、FB-05..FB-15、FB-25（`v0.1.3..v0.1.19`）与 FB-08、26、27（`no-release`，终版 `bb85e522...` `CI 8/8` + 全量 `98/98`）全部 `done / complete`（40/40 已收口）。`DEP-FB-04` 已由运行时契约计划认领。计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。 |
-| [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) | MW-03（并排期 SB-01 预算；SB-02/SB-03 只做基线切片；UI-01 只做不锁定框架的 spike） | 实施中 | 19 张卡。`RT-12` 为 `in-progress` / `locally-accepted`。17 张实现卡（`RT-12` 与 `RT-01` 至 `LG-02`）预留 `0.1.20` 至 `0.1.36`。`GS-01` 与 `HO-01` 为 `no-release`。计划级双审已由仓库外 R5 `PASS`。卡级 ER-05 已由仓库外报告满足（被审摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，不覆盖本索引）。工作区版本已改为 `0.1.20`。本提交执行 C 组 ⑦。推送、Release 与 D 组尚未写入。`RT-12` 仍是 `in-progress` / `locally-accepted`。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | MW-01 | 已收口 | REL-01 的 FB-01..31、FB-04（`v0.1.0`）、FIX-01（`v0.1.1`）、FIX-02（`v0.1.2`）、FB-05..FB-15、FB-25（`v0.1.3..v0.1.19`）与 FB-08、26、27（`no-release`，终版 `bb85e522...` `CI 8/8` + 全量 `98/98`）全部 `done / complete`（40/40 已收口）。`DEP-FB-04` 已由运行时契约计划认领。计划已开工（`RT-12` 为 `done` / `complete`），不记接收完成。 |
+| [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) | MW-03（并排期 SB-01 预算；SB-02/SB-03 只做基线切片；UI-01 只做不锁定框架的 spike） | 实施中 | 19 张卡。`RT-12` 为 `done` / `complete`，`RT-01` 为 `in-progress` / `locally-accepted`，其余 17 张卡为 `pending`。17 张实现卡（`RT-12` 与 `RT-01` 至 `LG-02`）预留 `0.1.20` 至 `0.1.36`。`GS-01` 与 `HO-01` 为 `no-release`。计划级双审已由仓库外 R5 `PASS`。`RT-01` 卡级 ER-05 r2 已由仓库外报告满足（被审摘要 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298`，不覆盖本索引，也不覆盖 `0.1.21`）。工作区版本是 `0.1.21`。`v0.1.20` 的 D 组已写入。本索引随 `RT-01` 的 C 组 ⑦ 更新。 |
 
 日期计划或 Issue 计划启动、切片合入或版本发布时，同步核对本表、能力总览和执行台账。跨多个编号的计划应列出各自覆盖的判据。已引用的编号永久保留，替代或封存时登记去向与依据。上游换版或平台架构变化时重新核对固定版本、接口缺口和受影响的验收样例。[计划状态台账](plan-status.md)
