@@ -4,6 +4,7 @@ mod contract;
 mod exec;
 mod fake;
 mod lifecycle;
+mod pty;
 
 pub use contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
@@ -11,3 +12,4 @@ pub use contract::{
 pub use exec::{ExecError, ExecOutcome};
 pub use fake::FakeRuntime;
 pub use lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
+pub use pty::{PtyError, PtySize};

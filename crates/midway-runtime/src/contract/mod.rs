@@ -10,6 +10,8 @@ pub enum RuntimeCapability {
     Containers,
     /// Commit an in-memory exec outcome.
     Exec,
+    /// Commit an in-memory PTY size.
+    Pty,
 }
 
 /// The capabilities a runtime declares.
@@ -19,6 +21,7 @@ pub enum RuntimeCapability {
 pub struct RuntimeCaps {
     containers: bool,
     exec: bool,
+    pty: bool,
 }
 
 impl RuntimeCaps {
@@ -27,6 +30,7 @@ impl RuntimeCaps {
         Self {
             containers: false,
             exec: false,
+            pty: false,
         }
     }
 
@@ -36,10 +40,17 @@ impl RuntimeCaps {
             RuntimeCapability::Containers => Self {
                 containers: true,
                 exec: self.exec,
+                pty: self.pty,
             },
             RuntimeCapability::Exec => Self {
                 containers: self.containers,
                 exec: true,
+                pty: self.pty,
+            },
+            RuntimeCapability::Pty => Self {
+                containers: self.containers,
+                exec: self.exec,
+                pty: true,
             },
         }
     }
@@ -49,6 +60,7 @@ impl RuntimeCaps {
         match capability {
             RuntimeCapability::Containers => self.containers,
             RuntimeCapability::Exec => self.exec,
+            RuntimeCapability::Pty => self.pty,
         }
     }
 }

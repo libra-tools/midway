@@ -1,4 +1,4 @@
-//! In-memory runtime. It does not open sockets, mount filesystems, or spawn processes.
+//! In-memory runtime. It does not open sockets, mount filesystems, spawn processes, or open a terminal.
 
 use std::collections::BTreeMap;
 
@@ -7,6 +7,7 @@ use crate::contract::{
 };
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
+use crate::pty::{PtyError, PtySession, PtySize, commit_close, commit_size};
 
 /// Fake runtime whose records live only in this process.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +16,7 @@ pub struct FakeRuntime {
     resources: u64,
     probes_started: u64,
     exec_records: Vec<ExecRecord>,
+    pty_session: Option<PtySession>,
     records: BTreeMap<ContainerId, ContainerRecord>,
     next_id: u64,
 }
@@ -27,6 +29,7 @@ impl FakeRuntime {
             resources: 0,
             probes_started: 0,
             exec_records: Vec::new(),
+            pty_session: None,
             records: BTreeMap::new(),
             next_id: 1,
         }
@@ -132,6 +135,82 @@ impl FakeRuntime {
     /// Number of exec records that committed.
     pub fn exec_success_count(&self) -> usize {
         self.exec_records.len()
+    }
+
+    /// Stores one session when the capability is set, the call is not cancelled,
+    /// and both dimensions are in `1..=512`.
+    pub fn attach(
+        &mut self,
+        cols: u16,
+        rows: u16,
+        cancel: CancelFlag,
+    ) -> Result<PtySize, PtyError> {
+        let size = commit_size(
+            cols,
+            rows,
+            cancel,
+            self.caps.contains(RuntimeCapability::Pty),
+        )?;
+        self.pty_session = Some(PtySession {
+            cols: size.cols,
+            rows: size.rows,
+        });
+        Ok(size)
+    }
+
+    /// Replaces the stored session after the same checks as [`Self::attach`].
+    ///
+    /// A valid size with no stored session returns [`PtyError::Invalid`] and
+    /// does not create one.
+    pub fn resize(
+        &mut self,
+        cols: u16,
+        rows: u16,
+        cancel: CancelFlag,
+    ) -> Result<PtySize, PtyError> {
+        let size = commit_size(
+            cols,
+            rows,
+            cancel,
+            self.caps.contains(RuntimeCapability::Pty),
+        )?;
+        if self.pty_session.is_none() {
+            return Err(PtyError::Invalid);
+        }
+        self.pty_session = Some(PtySession {
+            cols: size.cols,
+            rows: size.rows,
+        });
+        Ok(size)
+    }
+
+    /// Returns the stored session size.
+    pub fn pty_size(&self) -> Result<PtySize, PtyError> {
+        if !self.caps.contains(RuntimeCapability::Pty) {
+            return Err(PtyError::CapabilityUndeclared);
+        }
+        self.pty_session
+            .map(|session| PtySize {
+                cols: session.cols,
+                rows: session.rows,
+            })
+            .ok_or(PtyError::Invalid)
+    }
+
+    /// Removes the stored session when the capability is set and the call is not cancelled.
+    pub fn close(&mut self, cancel: CancelFlag) -> Result<(), PtyError> {
+        commit_close(
+            cancel,
+            self.caps.contains(RuntimeCapability::Pty),
+            self.pty_session.is_some(),
+        )?;
+        self.pty_session = None;
+        Ok(())
+    }
+
+    /// Number of stored PTY sessions. This runtime keeps at most one.
+    pub fn pty_session_count(&self) -> usize {
+        usize::from(self.pty_session.is_some())
     }
 
     fn require_containers(&self) -> Result<(), LifecycleError> {
