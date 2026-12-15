@@ -56,6 +56,9 @@ error_catalog! {
     PeerDeniedOrConflict, "MW-IPC-005", Ipc, 20, false, "IPC peer authentication or permission denied, or instance conflict";
     NestingTooDeep, "MW-IPC-006", Ipc, 20, false, "IPC JSON nesting depth exceeds limit";
     CapabilityUndeclared, "MW-RT-001", Runtime, 30, false, "Requested runtime capability is not declared";
+    NameConflict, "MW-RT-002", Runtime, 30, false, "Container name already exists";
+    ContainerNotFound, "MW-RT-003", Runtime, 30, false, "Container does not exist";
+    CancelledBeforeCommit, "MW-RT-004", Runtime, 30, false, "Cancelled before commit";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

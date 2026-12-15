@@ -1,6 +1,6 @@
 # Midway 运行时契约计划（2026-12-14）
 
-制定时间 `2026-12-14 15:50:37 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。本文只规划任务，不宣称全部实现完成。`RT-12` 开工前，OpenCode 与 Hermes 必须对本计划各给出一次 `VERDICT: PASS`。该条件已由仓库外 R5 报告满足：计划摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d`，两份报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。那些报告审的不是本修订。`RT-12` 的卡级 ER-05 已由仓库外报告满足，被审计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，两份报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。那些报告不覆盖本修订，也不覆盖 `0.1.20`。本修订（`2026-12-15 06:57:15 UTC`）把工作区版本改为 `0.1.20`。`RT-12` 仍是 `in-progress` / `locally-accepted`。`v0.1.20` 已推送并创建 Release，远端提交 `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。D 组结论尚未写入。`2026-12-15 07:10:29 UTC` 起 `RT-01` 为 `in-progress` / `locally-accepted`，版本仍是 `0.1.20`。`2026-12-15 07:19:40 UTC` 改正执行台账的状态计数：`RT-12` 与 `RT-01` 均为 `in-progress` / `locally-accepted`，其余 17 张卡为 `pending`。第一次 `RT-01` 卡级 ER-05 为 FAIL，不记 PASS。版本仍是 `0.1.20`。`2026-12-15 07:26:23 UTC` 起 `RT-12` 为 `done` / `complete`：`ci.yml` `49484339299` 与 `release.yml` `49484783655` 均为 success，`headSha` `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。`RT-01` 卡级 ER-05 r2 已由仓库外报告满足，被审计划摘要 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298`，不覆盖本修订，也不覆盖 `0.1.21`。本修订把工作区版本改为 `0.1.21`。`RT-01` 仍是 `in-progress` / `locally-accepted`。其余 17 张卡为 `pending`。
+制定时间 `2026-12-14 15:50:37 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。本文只规划任务，不宣称全部实现完成。`RT-12` 开工前，OpenCode 与 Hermes 必须对本计划各给出一次 `VERDICT: PASS`。该条件已由仓库外 R5 报告满足：计划摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d`，两份报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。那些报告审的不是本修订。`RT-12` 的卡级 ER-05 已由仓库外报告满足，被审计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，两份报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。那些报告不覆盖本修订，也不覆盖 `0.1.20`。本修订（`2026-12-15 06:57:15 UTC`）把工作区版本改为 `0.1.20`。`RT-12` 仍是 `in-progress` / `locally-accepted`。`v0.1.20` 已推送并创建 Release，远端提交 `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。D 组结论尚未写入。`2026-12-15 07:10:29 UTC` 起 `RT-01` 为 `in-progress` / `locally-accepted`，版本仍是 `0.1.20`。`2026-12-15 07:19:40 UTC` 改正执行台账的状态计数：`RT-12` 与 `RT-01` 均为 `in-progress` / `locally-accepted`，其余 17 张卡为 `pending`。第一次 `RT-01` 卡级 ER-05 为 FAIL，不记 PASS。版本仍是 `0.1.20`。`2026-12-15 07:26:23 UTC` 起 `RT-12` 为 `done` / `complete`：`ci.yml` `49484339299` 与 `release.yml` `49484783655` 均为 success，`headSha` `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。`RT-01` 卡级 ER-05 r2 已由仓库外报告满足，被审计划摘要 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298`，不覆盖本修订，也不覆盖 `0.1.21`。本修订把工作区版本改为 `0.1.21`。`RT-01` 仍是 `in-progress` / `locally-accepted`。其余 17 张卡为 `pending`。`2026-12-15 07:43:26 UTC` 起 `RT-02` 为 `in-progress` / `locally-accepted`。`RT-12` 为 `done` / `complete`。`RT-01` 仍是 `in-progress` / `locally-accepted`：`v0.1.21` 已推送并创建 Release，`ci.yml` `49488758241` 与 `release.yml` `49489302119` 均为 success，`headSha` `6bf69dffdfe98b13679302c624b58751ad2cb1069026a28aeeefc6415863c402`，逐作业编号尚未写入 `RT-01` 卡。其余 16 张卡为 `pending`。版本仍是 `0.1.21`。`2026-12-15 07:48:09 UTC` 起 `RT-01` 为 `done` / `complete`：逐作业 D 组已写入该卡，`headSha` `6bf69dffdfe98b13679302c624b58751ad2cb1069026a28aeeefc6415863c402`。`RT-02` 卡级 ER-05 已由仓库外报告满足，被审计划摘要 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b`，不覆盖本修订，也不覆盖 `0.1.22`。本修订把工作区版本改为 `0.1.22`。`RT-02` 仍是 `in-progress` / `locally-accepted`。其余 16 张卡为 `pending`。
 
 ### 使用规则
 
@@ -38,11 +38,11 @@
 
 ## 事实基线
 
-> 行号在 `2026-12-14 15:50:37 UTC` 对照 `HEAD=7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c` 读取。`2026-12-15 06:42:31 UTC` 按 ER-02 刷新错误码行。`2026-12-15 06:57:15 UTC` 按 ER-02 把 Workspace 行的版本改为 `0.1.20`。`2026-12-15 07:10:29 UTC` 按 ER-02 写入 `midway-runtime` 成员。`2026-12-15 07:26:23 UTC` 按 ER-02 把 Workspace 行的版本改为 `0.1.21`。被审 `RT-12` 树的版本仍是 `0.1.19`。其余行仍是开工前的 `HEAD`，除非该行另有刷新时间。`rk8s` 只作为外部参照。
+> 行号在 `2026-12-14 15:50:37 UTC` 对照 `HEAD=7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c` 读取。`2026-12-15 06:42:31 UTC` 按 ER-02 刷新错误码行。`2026-12-15 06:57:15 UTC` 按 ER-02 把 Workspace 行的版本改为 `0.1.20`。`2026-12-15 07:10:29 UTC` 按 ER-02 写入 `midway-runtime` 成员。`2026-12-15 07:26:23 UTC` 按 ER-02 把 Workspace 行的版本改为 `0.1.21`。`2026-12-15 07:43:26 UTC` 按 ER-02 写入 `MW-RT-002`、`MW-RT-003`、`MW-RT-004`，并刷新架构行号。`2026-12-15 07:48:09 UTC` 按 ER-02 把 Workspace 行的版本改为 `0.1.22`。被审 `RT-12` 树的版本仍是 `0.1.19`。其余行仍是开工前的 `HEAD`，除非该行另有刷新时间。`rk8s` 只作为外部参照。
 
 | 类别 | 当前事实 | 证据 |
 |---|---|---|
-| Workspace / crates | 成员为 `midway-core`、`midway-cli`、`midway-daemon`、`midway-ipc`、`midway-runtime`。workspace 版本 `0.1.21`。 | `Cargo.toml:3-5`、`Cargo.toml:6` |
+| Workspace / crates | 成员为 `midway-core`、`midway-cli`、`midway-daemon`、`midway-ipc`、`midway-runtime`。workspace 版本 `0.1.22`。 | `Cargo.toml:3-5`、`Cargo.toml:6` |
 | 控制面 core 模型 | 状态 `schema_version` 为 1 | `crates/midway-core/src/state/mod.rs:7` |
 | 控制面 core 模型 | 状态字段只有 `profiles` | `crates/midway-core/src/state/mod.rs:11-15` |
 | 控制面 core 模型 | 状态拒绝未知字段 | `crates/midway-core/src/state/mod.rs:25` |
@@ -51,7 +51,7 @@
 | Daemon / IPC | 请求种类只有 `Hello`、`Status`、`SubscribeEvents` | `crates/midway-ipc/src/codec.rs:21-37` |
 | Daemon / IPC | 帧上限 1 MiB，JSON 深度上限 32 | `crates/midway-ipc/src/codec.rs:9-13` |
 | Daemon / IPC | 协议版本闭区间 `[1, 1]` | `crates/midway-daemon/src/server.rs:20-23`、`docs/development/ipc-protocol.md:146` |
-| 运行时适配器 | 架构写明 `MW-01` 不创建宿主容器或虚拟机 | `docs/development/architecture.md:59-60` |
+| 运行时适配器 | 架构写明 `MW-01` 不创建宿主容器或虚拟机 | `docs/development/architecture.md:67` |
 | 运行时适配器 | `midway-core` 模块列表没有运行时契约模块 | `crates/midway-core/src/lib.rs:3-9` |
 | 镜像与内容存储 | workspace 成员名单没有 OCI crate | `Cargo.toml:3` |
 | Compose 引擎 | 本文不解释或执行 Compose 文件 | `COMPOSE_COMPATIBILITY.md:3` |
@@ -60,7 +60,7 @@
 | CLI 命令 | 已有 `version` 与 `daemon`（`serve`、`status`、`events`）。 | `docs/development/architecture.md:36` |
 | JSON 输出与事件流 | 事件帧为 `Subscribed`、`Event`、`Lagged`。环容量 256 | `crates/midway-daemon/src/events.rs:16`、`crates/midway-daemon/src/events.rs:21-34` |
 | JSON 输出与事件流 | `publish` 接收 `RedactedString`。帧字段 `detail` 保存 `to_string()` 的结果 `[REDACTED]` | `crates/midway-daemon/src/events.rs:93-99`、`crates/midway-core/src/redaction/mod.rs:35-38` |
-| 错误码 | 类别含 `Core`、`Config`、`Cli`、`Ipc`、`Runtime`。`MW-RT-001` 的退出码是 30，`retryable` 是 false。`category_label` 对 `Runtime` 返回 `Runtime`。尚无其余 `MW-RT-*`，也没有 `MW-BND-*`、`MW-LED-*`。 | `crates/midway-core/src/error/catalog.rs:6-12`、`crates/midway-core/src/error/catalog.rs:47-59`、`crates/midway-core/src/envelope/mod.rs:81-89`、`docs/error-codes.md:40` |
+| 错误码 | 类别含 `Core`、`Config`、`Cli`、`Ipc`、`Runtime`。`MW-RT-001` 至 `MW-RT-004` 的退出码是 30，`retryable` 是 false。`category_label` 对 `Runtime` 返回 `Runtime`。尚无 `MW-RT-005` 及以后的代码，也没有 `MW-BND-*`、`MW-LED-*`。 | `crates/midway-core/src/error/catalog.rs:6-12`、`crates/midway-core/src/error/catalog.rs:58-61`、`crates/midway-core/src/envelope/mod.rs:81-89`、`docs/error-codes.md:40-43` |
 | 桌面 GUI | 无 GUI crate。兼容矩阵把图形界面标为 `unsupported`。 | `COMPOSE_COMPATIBILITY.md:41-43` |
 | 打包与 CI | `ci.yml` 作业为 `fmt-clippy`、`test`、`idle-budget`、`idle-summary`。`release.yml` 作业为 `release`、`verify-release`。 | `.github/workflows/ci.yml:12`、`.github/workflows/ci.yml:28`、`.github/workflows/ci.yml:62`、`.github/workflows/ci.yml:150`、`.github/workflows/release.yml:9`、`.github/workflows/release.yml:80` |
 | 文档 | 架构、IPC、错误码、兼容矩阵和测试索引已随 `MW-01` 建立。 | `docs/development/architecture.md`、`tests/INDEX.md:1-6` |
@@ -137,6 +137,9 @@
 | `2026-12-15 07:19:40 UTC` | `RT-01` 第一次卡级 ER-05 双审 FAIL | 仓库外 OpenCode 与 Hermes 均为 `VERDICT: FAIL`，P0 与 P1 为 0，各有 1 条未接受的 P2。三处执行台账把其余 18 张卡写成 `pending`，同时又把 `RT-01` 写成 `in-progress`。改为 `RT-12` 与 `RT-01` 均为 `in-progress` / `locally-accepted`，其余 17 张卡为 `pending`。不记 PASS。不 bump。不把 `RT-12` 改为 `done`。D 组结论仍未写入。 | — | `plan-status.md`、`plan-long.md`、评审记录 |
 | `2026-12-15 07:26:23 UTC` | `RT-01` 卡级 ER-05 r2 通过后做 C 组版本 bump，并写入 `RT-12` 的 D 组 | 仓库外 OpenCode 与 Hermes 对计划摘要 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298` 与十四个文件哈希各给出 `VERDICT: PASS`，P0、P1、P2 都是 0。评审记录追加这两行，并写明不覆盖本行，也不覆盖 `0.1.21`。`RT-12` 改为 `done` / `complete`。`ci.yml` `49484339299` 与 `release.yml` `49484783655` 均为 success，`headSha` `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。权威版本改为 `0.1.21`。`architecture.md` 的工作区版本句与 `README.md` 的当前版本例句同步。`RT-01` 保持 `in-progress` / `locally-accepted`。不关闭 `DEFER-FB-02`，不把 `DEP-RC-01` 记为接收完成，不改 `MW-03` 与 `SB-01` 的已排期。C 组 ④ 至 ⑨ 与 `RT-01` 的 D 组留到实测之后写入。 | — | `RT-12`、`RT-01`、事实表、评审记录、`Cargo.toml`、`README.md`、`architecture.md`、`plan-status.md`、`plan-long.md` |
 | `2026-12-15 07:30:26 UTC` | 写入 `RT-01` 的 C 组 ④ 至 ⑥ | `cargo +nightly fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` 在 `2026-12-15 07:28:55 UTC` exit 0。`source .env.test && cargo nextest run --all --no-fail-fast --retries 2` 在 `2026-12-15 07:30:11 UTC` 为 102/102 PASS，run `1df79699-7a64-4b20-a33b-3b350f38387b`。`cargo build --release` 在 `2026-12-15 07:30:25 UTC` exit 0。隔离安装的 `midway --version` 为 `midway 0.1.21`，`version --json` 的 `data.version` 为 `"0.1.21"`，时间 `2026-12-15 07:30:26 UTC`。本提交执行 C 组 ⑦。⑧⑨ 与 `RT-01` 的 D 组尚未写入。`RT-01` 保持 `in-progress` / `locally-accepted`。 | — | `RT-01`、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 07:43:26 UTC` | `RT-02` 本地验收 | 假后端完成 create、start、stop、delete、inspect、list。同名返回 `MW-RT-002`，未知 id 返回 `MW-RT-003`，提交前取消返回 `MW-RT-004`，能力关闭返回 `MW-RT-001`。`runtime_lifecycle` 5/5 PASS，run `79da3dd5-953c-4cc0-9354-3d57030e3525`。版本仍是 `0.1.21`。不 bump。`v0.1.21` 的推送与 Release 已完成，逐作业 D 组尚未写入 `RT-01`，所以 `RT-01` 不改为 `done`。`RT-02` 改为 `in-progress` / `locally-accepted`。其余 16 张卡为 `pending`。不关闭 `DEFER-FB-02`，不把 `DEP-RC-01` 记为接收完成，不改 `MW-03` 与 `SB-01` 的已排期。 | — | `RT-02`、事实表、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 07:48:09 UTC` | `RT-02` 卡级 ER-05 通过后做 C 组版本 bump，并写入 `RT-01` 的 D 组 | 仓库外 OpenCode 与 Hermes 对计划摘要 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b` 与十四个文件哈希各给出 `VERDICT: PASS`，P0、P1、P2 都是 0。评审记录追加这两行，并写明不覆盖本行，也不覆盖 `0.1.22`。`RT-01` 改为 `done` / `complete`。`ci.yml` `49488758241` 与 `release.yml` `49489302119` 均为 success，`headSha` `6bf69dffdfe98b13679302c624b58751ad2cb1069026a28aeeefc6415863c402`。权威版本改为 `0.1.22`。`architecture.md` 的工作区版本句与 `README.md` 的当前版本例句同步。`README.md` 不在被审写集内，本次只同步用户可见的版本例句，不新增落点。C 组 ① 在 bump 前、版本仍是 `0.1.21` 时 4/4 PASS，run `57ae862b-98da-49a8-97b7-b41959c401c1`，时间 `2026-12-15 07:48:00 UTC`。`RT-02` 保持 `in-progress` / `locally-accepted`。其余 16 张卡为 `pending`。不关闭 `DEFER-FB-02`，不把 `DEP-RC-01` 记为接收完成，不改 `MW-03` 与 `SB-01` 的已排期。C 组 ④ 至 ⑨ 与 `RT-02` 的 D 组留到实测之后写入。 | — | `RT-01`、`RT-02`、事实表、评审记录、`Cargo.toml`、`Cargo.lock`、`README.md`、`architecture.md`、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 07:55:11 UTC` | 写入 `RT-02` 的 C 组 ④ 至 ⑥ | `cargo +nightly fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` 在 `2026-12-15 07:48:11 UTC` exit 0。`source .env.test && cargo nextest run --all --no-fail-fast --retries 2` 在 `2026-12-15 07:53:09 UTC` 为 107/107 PASS（2 slow），run `ce94a6b3-0bf2-4713-bf7a-884ed32660a9`。`cargo build --release` 在 `2026-12-15 07:55:09 UTC` exit 0。隔离安装的 `midway --version` 为 `midway 0.1.22`，`version --json` 的 `data.version` 为 `"0.1.22"`，时间 `2026-12-15 07:55:11 UTC`。本提交执行 C 组 ⑦。⑧⑨ 与 `RT-02` 的 D 组尚未写入。`RT-02` 保持 `in-progress` / `locally-accepted`。 | — | `RT-02`、`plan-status.md`、`plan-long.md` |
 
 ## 已决议设计决策
 
@@ -489,7 +492,7 @@
 
 **Task type:** implementation
 
-**Lifecycle / Acceptance:** in-progress / locally-accepted
+**Lifecycle / Acceptance:** done / complete
 
 **Description:** 建立 `midway-runtime`。能力未声明时返回 `MW-RT-001`，假后端资源数保持 0。本卡拆出 `RT-12`。
 
@@ -508,15 +511,17 @@
 |---|---|
 | workspace 成员含 `midway-runtime`。本地验收时版本是 `0.1.20`。本提交改为 `0.1.21` | `Cargo.toml:3`、`Cargo.toml:6` |
 | C 组 ① | `2026-12-15 07:26:23 UTC`，`[local:macos]`。bump 前 `source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync`：4/4 PASS，run `b8747396-4bc8-4e7f-807b-83113bafcbc2` |
-| 版本 bump | `2026-12-15 07:26:23 UTC` 将根 `Cargo.toml` 的 `workspace.package.version` 改为 `0.1.21`。C 组 ④ 至 ⑥ 见下列行。本提交是 C 组 ⑦。⑧⑨ 尚未写入 |
+| 版本 bump | `2026-12-15 07:26:23 UTC` 将根 `Cargo.toml` 的 `workspace.package.version` 改为 `0.1.21`。C 组 ④ 至 ⑥ 见下列行。C 组 ⑦ 已提交。`v0.1.21` 已推送并创建 Release，远端 `6bf69dffdfe98b13679302c624b58751ad2cb1069026a28aeeefc6415863c402`。D 组见下列两行 |
 | C 组 ④ fmt | `2026-12-15 07:28:55 UTC`，`[local:macos]`。`cargo +nightly fmt --all --check` exit 0 |
 | C 组 ④ clippy | `2026-12-15 07:28:55 UTC`，`[local:macos]`。`cargo clippy --all-targets --all-features -- -D warnings` exit 0 |
 | C 组 ④ 全量 | `2026-12-15 07:30:11 UTC`，`[local:macos]`。`source .env.test && cargo nextest run --all --no-fail-fast --retries 2`：102/102 PASS（2 slow），run `1df79699-7a64-4b20-a33b-3b350f38387b` |
 | C 组 ⑤ | `2026-12-15 07:30:25 UTC`，`[local:macos]`。`cargo build --release` exit 0 |
 | C 组 ⑥ | `2026-12-15 07:30:26 UTC`，`[local:macos]`。隔离临时前缀 `cargo install --path crates/midway-cli --locked`。`midway --version` 打印 `midway 0.1.21`。`midway version --json` 的 `data.version` 为 `"0.1.21"` |
+| D 组 `ci.yml` | `2026-12-15 07:51:03 UTC` 核对。run `49488758241`，`event=push`，`headBranch=main`，`headSha=6bf69dffdfe98b13679302c624b58751ad2cb1069026a28aeeefc6415863c402`，conclusion `success`。`fmt-clippy` `152349899792`；`test (ubuntu-latest)` `152349899609`；`test (macos-latest)` `152349899902`；`test (windows-latest)` `152349899485`；`idle-budget (ubuntu-latest)` `152349899765`；`idle-budget (macos-latest)` `152349899820`；`idle-budget (windows-latest)` `152349899652`；`idle-summary` `152351651887`。均为 success |
+| D 组 `release.yml` | 同一核对。run `49489302119`，`event=push`，`headBranch=v0.1.21`，同一 `headSha`，conclusion `success`。`release (ubuntu-latest, x86_64-unknown-linux-gnu, tar.gz)` `152351711166`；`release (macos-latest, aarch64-apple-darwin, tar.gz)` `152351711641`；`release (windows-latest, x86_64-pc-windows-msvc, zip)` `152351712012`；`verify-release (ubuntu-latest, x86_64-unknown-linux-gnu, tar.gz)` `152352613332`；`verify-release (macos-latest, aarch64-apple-darwin, tar.gz)` `152352613294`；`verify-release (windows-latest, x86_64-pc-windows-msvc, zip)` `152352613385`。均为 success |
 | normal 依赖只有 `midway-core`、`serde`、`thiserror` | `crates/midway-runtime/Cargo.toml:11-14` |
 | 未声明能力返回目录码 `MW-RT-001`，不在本 crate 再登记该码 | `crates/midway-runtime/src/contract/mod.rs:60-72`、`crates/midway-core/src/error/catalog.rs:58` |
-| 缺少能力时资源数与 `probes_started` 保持 0 | `crates/midway-runtime/src/fake/mod.rs:8-10`、`crates/midway-runtime/src/fake/mod.rs:35-40` |
+| 缺少能力时资源数与 `probes_started` 保持 0 | `crates/midway-runtime/src/fake/mod.rs:14-15`、`crates/midway-runtime/src/fake/mod.rs:45-50` |
 | 本地验收 | `2026-12-15 07:10:29 UTC`，`[local:macos]`。`source .env.test && cargo nextest run -p midway-runtime --test runtime_caps`：3/3 PASS，run `a8fbe0d3-3d59-4a6d-8a04-92d014761a4e`。零命中守卫输出 `OK: zero hits` |
 
 **Acceptance criteria:**
@@ -558,7 +563,7 @@
 
 **Task type:** implementation
 
-**Lifecycle / Acceptance:** pending / 空
+**Lifecycle / Acceptance:** in-progress / locally-accepted
 
 **Description:** 在假后端上完成 create、start、stop、delete、inspect、list。提交前取消不留下容器。
 
@@ -574,34 +579,50 @@
 
 | 事实 | 证据 |
 |---|---|
-| 无生命周期类型。开工时 `RT-01` 应已提供 `FakeRuntime` 与 `MW-RT-001` | `Cargo.toml:3-5`。开工前改为 `RT-01` 引入的 `crates/midway-runtime/src/fake/mod.rs` 行号 |
+| create 提交后记录状态为 `Created` | `crates/midway-runtime/src/fake/mod.rs:68-75`、`crates/midway-runtime/src/lifecycle/mod.rs:48-55` |
+| start 写成 `Running`，stop 写成 `Stopped` | `crates/midway-runtime/src/fake/mod.rs:81-88` |
+| delete 移除记录 | `crates/midway-runtime/src/fake/mod.rs:91-97` |
+| 同名 create 返回 `MW-RT-002`，不插入第二条 | `crates/midway-runtime/src/fake/mod.rs:63-64`、`crates/midway-core/src/error/catalog.rs:59` |
+| 未知 id 的 inspect 返回 `MW-RT-003` | `crates/midway-runtime/src/fake/mod.rs:101-106`、`crates/midway-core/src/error/catalog.rs:60` |
+| 提交前取消返回 `MW-RT-004`，不插入 | `crates/midway-runtime/src/fake/mod.rs:60-61`、`crates/midway-core/src/error/catalog.rs:61` |
+| 能力关闭返回 `MW-RT-001`，不插入 | `crates/midway-runtime/src/fake/mod.rs:115-120`、`crates/midway-core/src/error/catalog.rs:58` |
+| 生命周期错误映射到目录码 | `crates/midway-runtime/src/lifecycle/mod.rs:85-102` |
+| 本地验收 | `2026-12-15 07:43:26 UTC`，`[local:macos]`。`source .env.test && cargo nextest run -p midway-runtime --test runtime_lifecycle`：5/5 PASS，run `79da3dd5-953c-4cc0-9354-3d57030e3525`。零命中守卫输出 `OK: zero hits`。版本仍是 `0.1.21` |
+| 卡级 ER-05 | `2026-12-15 07:48:09 UTC` 登记。OpenCode 与 Hermes 的仓库外报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。被审计划摘要 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b`。该结论不覆盖本行，也不覆盖 `0.1.22` |
+| C 组 ① | `2026-12-15 07:48:00 UTC`，`[local:macos]`。bump 前、版本仍是 `0.1.21`。`source .env.test && cargo nextest run --no-tests fail -p midway --test version_surface_sync`：4/4 PASS，run `57ae862b-98da-49a8-97b7-b41959c401c1` |
+| 版本 bump | `2026-12-15 07:48:09 UTC` 将根 `Cargo.toml` 的 `workspace.package.version` 改为 `0.1.22`。C 组 ④ 至 ⑥ 见下列行。本提交是 C 组 ⑦。⑧⑨ 与 D 组尚未写入 |
+| C 组 ④ fmt | `2026-12-15 07:48:11 UTC`，`[local:macos]`。`cargo +nightly fmt --all --check` exit 0 |
+| C 组 ④ clippy | `2026-12-15 07:48:11 UTC`，`[local:macos]`。`cargo clippy --all-targets --all-features -- -D warnings` exit 0 |
+| C 组 ④ 全量 | `2026-12-15 07:53:09 UTC`，`[local:macos]`。`source .env.test && cargo nextest run --all --no-fail-fast --retries 2`：107/107 PASS（2 slow），run `ce94a6b3-0bf2-4713-bf7a-884ed32660a9` |
+| C 组 ⑤ | `2026-12-15 07:55:09 UTC`，`[local:macos]`。`cargo build --release` exit 0 |
+| C 组 ⑥ | `2026-12-15 07:55:11 UTC`，`[local:macos]`。隔离临时前缀 `cargo install --path crates/midway-cli --locked`。`midway --version` 打印 `midway 0.1.22`。`midway version --json` 的 `data.version` 为 `"0.1.22"` |
 
 **Acceptance criteria:**
 
-- [ ] create 之后 list 只含该 id，状态为 `Created`
-- [ ] start 之后状态为 `Running`
-- [ ] stop 之后状态为 `Stopped`
-- [ ] delete 之后 list 为空
-- [ ] 同名第二次 create 返回 `MW-RT-002`，list 长度仍为 1
-- [ ] 未知 id 的 inspect 返回 `MW-RT-003`，资源数与调用前相同
-- [ ] create 在提交前取消时返回 `MW-RT-004`，资源数为 0
-- [ ] 能力关闭时的 create 返回 `MW-RT-001`，资源数为 0
+- [x] create 之后 list 只含该 id，状态为 `Created`
+- [x] start 之后状态为 `Running`
+- [x] stop 之后状态为 `Stopped`
+- [x] delete 之后 list 为空
+- [x] 同名第二次 create 返回 `MW-RT-002`，list 长度仍为 1
+- [x] 未知 id 的 inspect 返回 `MW-RT-003`，资源数与调用前相同
+- [x] create 在提交前取消时返回 `MW-RT-004`，资源数为 0
+- [x] 能力关闭时的 create 返回 `MW-RT-001`，资源数为 0
 
 **Verification:**
 
-- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_lifecycle` (new)
+- [x] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_lifecycle` (new)。`2026-12-15 07:43:26 UTC`，5/5 PASS，run `79da3dd5-953c-4cc0-9354-3d57030e3525`
 
 **Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-002、MW-RT-003、MW-RT-004`
 
 **Dependencies:** `RT-01`
 
-**Implementation write set:** `crates/midway-runtime/src/lifecycle/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_lifecycle.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+**Implementation write set:** `crates/midway-runtime/src/lifecycle/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/tests/error_catalog.rs`（既有 `exact` 锁定码表，同卡放行 `MW-RT-002`、`MW-RT-003`、`MW-RT-004`）、`crates/midway-runtime/tests/runtime_lifecycle.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`、`docs/development/plan/plan-long.md`（只同步状态计数，不计入落点）、`README.md`（只同步当前版本例句，不计入落点，不在被审写集内）、根 `Cargo.toml`（C 组权威版本）、`Cargo.lock`（只由 `cargo` 刷新，不手改）
 
 **Release write set:** Inherited
 
 **Files likely touched:** 同上
 
-**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-002`、`MW-RT-003`、`MW-RT-004`。`docs/development/architecture.md` 的运行时节增加生命周期状态名。`tests/INDEX.md` 增加 `runtime_lifecycle`。`COMPOSE_COMPATIBILITY.md` 不改：执行等级仍是 `unsupported`。无新 CLI 文档。
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-002`、`MW-RT-003`、`MW-RT-004`。`docs/development/architecture.md` 的运行时节增加生命周期状态名。`tests/INDEX.md` 增加 `runtime_lifecycle`。`COMPOSE_COMPATIBILITY.md` 不改：执行等级仍是 `unsupported`。无新 CLI 文档。 `architecture.md` 的工作区版本句与 `README.md` 的当前版本例句改为 `0.1.22`。
 
 **Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
 
@@ -1788,7 +1809,7 @@
 
 ## 独立评审记录 (Review log)
 
-Result 只允许 `PASS` 或 `FAIL`。下表只记录仓库外的独立审查。起草者的自审写在「评审结论与修订记录」，不记为 `VERDICT`。R1、R2 与 R4 均为 FAIL。R3 的 Hermes 为 FAIL。OpenCode 曾在 `2026-12-15 04:06:46 UTC` 那一版字节上给出 `PASS`，该版不是本文件。计划级 Result 没有 `PASS`。仓库外 R5 对摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d` 的两份 `VERDICT: PASS` 不是本文件的字节。`RT-12` 已按该外部结论开工。下表另有两行 `RT-12` 卡级 ER-05 `PASS`。它们只覆盖计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c` 与 Scope 中的十个文件哈希。这两行不覆盖本段之后新增的文本，也不覆盖 `0.1.20` bump。下表另有两行 `RT-01` 第一次卡级 ER-05 `FAIL`。它们只覆盖当时的计划 `319898e5f89cc488b285e3b40490489874588e6e84f7f857b0e58e7ee6e15b40` 与 `plan-status.md` `66d8334370931597a4a6a302f68492b18c5d41628e2f9e8653a8b8a3a1f5e3a8`，不覆盖 `2026-12-15 07:19:40 UTC` 的修订。下表另有两行 `RT-01` 卡级 ER-05 r2 `PASS`。它们只覆盖计划 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298` 与评审记录里的十四个文件哈希，不覆盖本行，也不覆盖 `0.1.21`。
+Result 只允许 `PASS` 或 `FAIL`。下表只记录仓库外的独立审查。起草者的自审写在「评审结论与修订记录」，不记为 `VERDICT`。R1、R2 与 R4 均为 FAIL。R3 的 Hermes 为 FAIL。OpenCode 曾在 `2026-12-15 04:06:46 UTC` 那一版字节上给出 `PASS`，该版不是本文件。计划级 Result 没有 `PASS`。仓库外 R5 对摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d` 的两份 `VERDICT: PASS` 不是本文件的字节。`RT-12` 已按该外部结论开工。下表另有两行 `RT-12` 卡级 ER-05 `PASS`。它们只覆盖计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c` 与 Scope 中的十个文件哈希。这两行不覆盖本段之后新增的文本，也不覆盖 `0.1.20` bump。下表另有两行 `RT-01` 第一次卡级 ER-05 `FAIL`。它们只覆盖当时的计划 `319898e5f89cc488b285e3b40490489874588e6e84f7f857b0e58e7ee6e15b40` 与 `plan-status.md` `66d8334370931597a4a6a302f68492b18c5d41628e2f9e8653a8b8a3a1f5e3a8`，不覆盖 `2026-12-15 07:19:40 UTC` 的修订。下表另有两行 `RT-01` 卡级 ER-05 r2 `PASS`。它们只覆盖计划 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298` 与评审记录里的十四个文件哈希，不覆盖本行，也不覆盖 `0.1.21`。下表另有两行 `RT-02` 卡级 ER-05 `PASS`。它们只覆盖计划 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b` 与评审记录里的十四个文件哈希，不覆盖本行，也不覆盖 `0.1.22`。
 
 | Round | Reviewer | Scope | Result | P0/P1 | P2 处置 | Evidence |
 |---|---|---|---|---|---|---|
@@ -1805,8 +1826,10 @@ Result 只允许 `PASS` 或 `FAIL`。下表只记录仓库外的独立审查。�
 | RT-01 ER-05 r1 | Hermes | `RT-01` 第一次被审树。计划 `319898e5f89cc488b285e3b40490489874588e6e84f7f857b0e58e7ee6e15b40`。`plan-status.md` `66d8334370931597a4a6a302f68492b18c5d41628e2f9e8653a8b8a3a1f5e3a8`。本行不在范围内 | FAIL | 0/0 | 1 条未接受；`2026-12-15 07:19:40 UTC` 修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/hermes-review-rt01.md`。首行 `VERDICT: FAIL` |
 | RT-01 ER-05 r2 | OpenCode | `RT-01` 被审树。计划 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298`。`Cargo.toml` `cf164161ec0cc6d5ec9f37793c1df0992a214136791018f880d54519f6b866a0`；`Cargo.lock` `523435ddbbc10aaac1416e0707412ad88e8ba020f54d113c9bf80f14733dccd1`；`README.md` `321b48911fa08427e13fa7b26eb510c69295a13288af01a90d25c59e7a1327f8`；`COMPOSE_COMPATIBILITY.md` `6a2f8dcf2a6c4ea7ccd14b8f37b1e47abb825dea498c62784cb9555912e4640e`；`crates/midway-runtime/Cargo.toml` `48afc491fb1987489c141c08348fd26b191fa842f5852cfaf4ac912396aa8b55`；`src/lib.rs` `e8d88b0d9d71f95851811bd82916ecdd635692327129ef989182dd1638766726`；`contract/mod.rs` `ae7c22b195cff45f13c8c85ca862127523a02feeed7e6b84d08921938027c0b8`；`fake/mod.rs` `fe31437c15efce1fbce9ca70e874e1fdbbfe54cc7c8650dbb9cf6446251e600c`；`tests/runtime_caps.rs` `287eab7d4f3e2deccb27139ca0210b1365169b98c3b9b8e3718d558bb0c7fd91`；`architecture.md` `782ecd42d828f7575facc4ac4dd993d2ef1404b011f5820e033e755461b5489f`；`tests/INDEX.md` `245d53efaab383cf30104cce726f2c469dc24e8764098aab4fb7de90a4d0c247`；`plan-status.md` `f2dfd369774b085d2cc1508b3f5fad50c10f9e08a5dcfa561b6d13911c163619`；`plan-long.md` `39828ceb518086c7ccf50ea291c439586c3fed4a85072960378be0a729f2d14e`。本行与 `0.1.21` bump 不在范围内 | PASS | 0/0 | 0 | 仓库外 `tmp/midway-rc-plan/opencode-review-rt01-r2.md`。首行 `VERDICT: PASS`。复跑 run `1b492f75-c4b0-4036-b94d-ddd339938457`，3/3 PASS |
 | RT-01 ER-05 r2 | Hermes | `RT-01` 被审树。计划 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298`。`Cargo.toml` `cf164161ec0cc6d5ec9f37793c1df0992a214136791018f880d54519f6b866a0`；`Cargo.lock` `523435ddbbc10aaac1416e0707412ad88e8ba020f54d113c9bf80f14733dccd1`；`README.md` `321b48911fa08427e13fa7b26eb510c69295a13288af01a90d25c59e7a1327f8`；`COMPOSE_COMPATIBILITY.md` `6a2f8dcf2a6c4ea7ccd14b8f37b1e47abb825dea498c62784cb9555912e4640e`；`crates/midway-runtime/Cargo.toml` `48afc491fb1987489c141c08348fd26b191fa842f5852cfaf4ac912396aa8b55`；`src/lib.rs` `e8d88b0d9d71f95851811bd82916ecdd635692327129ef989182dd1638766726`；`contract/mod.rs` `ae7c22b195cff45f13c8c85ca862127523a02feeed7e6b84d08921938027c0b8`；`fake/mod.rs` `fe31437c15efce1fbce9ca70e874e1fdbbfe54cc7c8650dbb9cf6446251e600c`；`tests/runtime_caps.rs` `287eab7d4f3e2deccb27139ca0210b1365169b98c3b9b8e3718d558bb0c7fd91`；`architecture.md` `782ecd42d828f7575facc4ac4dd993d2ef1404b011f5820e033e755461b5489f`；`tests/INDEX.md` `245d53efaab383cf30104cce726f2c469dc24e8764098aab4fb7de90a4d0c247`；`plan-status.md` `f2dfd369774b085d2cc1508b3f5fad50c10f9e08a5dcfa561b6d13911c163619`；`plan-long.md` `39828ceb518086c7ccf50ea291c439586c3fed4a85072960378be0a729f2d14e`。本行与 `0.1.21` bump 不在范围内 | PASS | 0/0 | 0 | 仓库外 `tmp/midway-rc-plan/hermes-review-rt01-r2.md`。首行 `VERDICT: PASS`。复跑 run `b62abd00-5c81-424f-9783-d056be967883`，3/3 PASS |
+| RT-02 ER-05 | OpenCode | `RT-02` 被审树。计划 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b`。`Cargo.toml` `dee0805de334a3de0132f020b09d3dc692c71c8bca5bdd4f0b47c5a0b7940fb8`；`catalog.rs` `98ae39f60c31b129390263d2d6301a3050c872953fd3623d5d264c66dc712aa2`；`error_catalog.rs` `8cf7b0055c6861ef7e98777f029d392b06338b70f874bfb90bff5d579b95eac8`；`src/lib.rs` `ea881cd94b9841ce235d395669cb55eeeca050f74eeb5c5cec108af4f6e4c9c6`；`contract/mod.rs` `ae7c22b195cff45f13c8c85ca862127523a02feeed7e6b84d08921938027c0b8`；`fake/mod.rs` `06e2ee63ee8e1906324d7a7c5f7cd45fee0152e328e551dc7b1ffb22f2f653ab`；`lifecycle/mod.rs` `2911121fac01ca226dd0a131ad3f5c2fc6e0729409a0720e280479f827ed36fa`；`tests/runtime_lifecycle.rs` `e4a3bf16ac756f601614c48b4819c8fc9887dc6a17822614caeda5bbd1e2bb85`；`error-codes.md` `302bd5bd0ac0b130a254b801281d83c71625039ae113be2cb406dc1b6d2bc9a3`；`architecture.md` `185db86768a87c55ba4792e3177bc6171df49a73443e603fd1196bbecf1b98f1`；`tests/INDEX.md` `7b9b2b96c54b98e5df2f5676fc7f619b2085d461ee5ff1e43a40baa5b72f48ea`；`plan-status.md` `53dc5dbdad079f38cac321fb3e262209a9ffe760f037d64b5f402249150c2557`；`plan-long.md` `1bfcf4fa2a27bc4865b5e13a88f1f558f8100c19e69baa3490f5f0e6ffbe0e4a`。本行与 `0.1.22` bump 不在范围内 | PASS | 0/0 | 0 | 仓库外 `tmp/midway-rc-plan/opencode-review-rt02.md`。首行 `VERDICT: PASS`。复跑 run `e61e35f5-7091-474a-8084-cfdc2782cabe`，5/5 PASS |
+| RT-02 ER-05 | Hermes | `RT-02` 被审树。计划 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b`。`Cargo.toml` `dee0805de334a3de0132f020b09d3dc692c71c8bca5bdd4f0b47c5a0b7940fb8`；`catalog.rs` `98ae39f60c31b129390263d2d6301a3050c872953fd3623d5d264c66dc712aa2`；`error_catalog.rs` `8cf7b0055c6861ef7e98777f029d392b06338b70f874bfb90bff5d579b95eac8`；`src/lib.rs` `ea881cd94b9841ce235d395669cb55eeeca050f74eeb5c5cec108af4f6e4c9c6`；`contract/mod.rs` `ae7c22b195cff45f13c8c85ca862127523a02feeed7e6b84d08921938027c0b8`；`fake/mod.rs` `06e2ee63ee8e1906324d7a7c5f7cd45fee0152e328e551dc7b1ffb22f2f653ab`；`lifecycle/mod.rs` `2911121fac01ca226dd0a131ad3f5c2fc6e0729409a0720e280479f827ed36fa`；`tests/runtime_lifecycle.rs` `e4a3bf16ac756f601614c48b4819c8fc9887dc6a17822614caeda5bbd1e2bb85`；`error-codes.md` `302bd5bd0ac0b130a254b801281d83c71625039ae113be2cb406dc1b6d2bc9a3`；`architecture.md` `185db86768a87c55ba4792e3177bc6171df49a73443e603fd1196bbecf1b98f1`；`tests/INDEX.md` `7b9b2b96c54b98e5df2f5676fc7f619b2085d461ee5ff1e43a40baa5b72f48ea`；`plan-status.md` `53dc5dbdad079f38cac321fb3e262209a9ffe760f037d64b5f402249150c2557`；`plan-long.md` `1bfcf4fa2a27bc4865b5e13a88f1f558f8100c19e69baa3490f5f0e6ffbe0e4a`。本行与 `0.1.22` bump 不在范围内 | PASS | 0/0 | 0 | 仓库外 `tmp/midway-rc-plan/hermes-review-rt02.md`。首行 `VERDICT: PASS`。复跑 run `753e5c03-3347-484f-9380-d88c1b0a1a4a`，5/5 PASS |
 
-`RT-12` 的开工条件已在本修订之前满足：OpenCode 与 Hermes 对摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d` 各有一份仓库外 `VERDICT: PASS`，P0、P1、P2 都是 0，范围覆盖当时全部任务卡。本表不追加对应计划级 `PASS` 行。卡级 ER-05 的两行 `PASS` 只覆盖该摘要与十个文件哈希。`RT-01` 第一次卡级 ER-05 的两行 `FAIL` 只覆盖上一段列出的旧摘要，不覆盖本修订。r2 的两行 `PASS` 只覆盖计划 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298` 与十四个文件哈希，不覆盖本行，也不覆盖 `0.1.21`。
+`RT-12` 的开工条件已在本修订之前满足：OpenCode 与 Hermes 对摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d` 各有一份仓库外 `VERDICT: PASS`，P0、P1、P2 都是 0，范围覆盖当时全部任务卡。本表不追加对应计划级 `PASS` 行。卡级 ER-05 的两行 `PASS` 只覆盖该摘要与十个文件哈希。`RT-01` 第一次卡级 ER-05 的两行 `FAIL` 只覆盖上一段列出的旧摘要，不覆盖本修订。r2 的两行 `PASS` 只覆盖计划 `24406863d2dde03583f86e4bec344c9cc4d9d696268a5728014d59ebcc593298` 与十四个文件哈希，不覆盖本行，也不覆盖 `0.1.21`。`RT-02` 的两行 `PASS` 只覆盖计划 `9a8e8ec6cf331e8c815d5e63d67ec3e995137b1b7552ff22072c31c043c4b78b` 与十四个文件哈希，不覆盖本行，也不覆盖 `0.1.22`。
 
 ## 非目标与延后项
 
@@ -1837,4 +1860,4 @@ Result 只允许 `PASS` 或 `FAIL`。下表只记录仓库外的独立审查。�
 
 ## 实施证据汇总
 
-`RT-12` 本地验收见该卡 `Current evidence`（`2026-12-15 06:42:31 UTC`，`runtime_category` 1/1 PASS，当时版本 `0.1.19`）。卡级 ER-05 已由仓库外 OpenCode 与 Hermes `VERDICT: PASS` 满足，范围见评审记录，不覆盖本修订。`2026-12-15 07:01:13 UTC` 写入 C 组 ④ 至 ⑥：fmt 与 clippy exit 0，全量 99/99 PASS（run `f61c7f88-8a42-4a78-8533-be7beb2b71cd`），release 构建与隔离安装冒烟均为 `0.1.20`。C 组 ⑦ 已提交。推送与 Release 已完成，远端 `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。`2026-12-15 07:26:23 UTC` 写入 D 组：`ci.yml` `49484339299` 与 `release.yml` `49484783655` 均为 success。`RT-12` 改为 `done` / `complete`。`RT-01` 本地验收见该卡 `Current evidence`（`2026-12-15 07:10:29 UTC`，`runtime_caps` 3/3 PASS，run `a8fbe0d3-3d59-4a6d-8a04-92d014761a4e`）。卡级 ER-05 r2 已由仓库外 `VERDICT: PASS` 满足，范围见评审记录，不覆盖本修订，也不覆盖 `0.1.21`。本修订把版本改为 `0.1.21`。`2026-12-15 07:30:26 UTC` 写入 C 组 ④ 至 ⑥：fmt 与 clippy exit 0，全量 102/102 PASS（run `1df79699-7a64-4b20-a33b-3b350f38387b`），release 构建与隔离安装冒烟均为 `0.1.21`。本提交执行 C 组 ⑦。⑧⑨ 尚未写入。`RT-01` 仍是 `in-progress` / `locally-accepted`。其余卡仍无实现证据。验收计数写回该卡，不另建文件。
+`RT-12` 本地验收见该卡 `Current evidence`（`2026-12-15 06:42:31 UTC`，`runtime_category` 1/1 PASS，当时版本 `0.1.19`）。卡级 ER-05 已由仓库外 OpenCode 与 Hermes `VERDICT: PASS` 满足，范围见评审记录，不覆盖本修订。`2026-12-15 07:01:13 UTC` 写入 C 组 ④ 至 ⑥：fmt 与 clippy exit 0，全量 99/99 PASS（run `f61c7f88-8a42-4a78-8533-be7beb2b71cd`），release 构建与隔离安装冒烟均为 `0.1.20`。C 组 ⑦ 已提交。推送与 Release 已完成，远端 `85356e2d501486a4785398e51781b048abfc692ae2c8db4410676290af309459`。`2026-12-15 07:26:23 UTC` 写入 D 组：`ci.yml` `49484339299` 与 `release.yml` `49484783655` 均为 success。`RT-12` 改为 `done` / `complete`。`RT-01` 本地验收见该卡 `Current evidence`（`2026-12-15 07:10:29 UTC`，`runtime_caps` 3/3 PASS，run `a8fbe0d3-3d59-4a6d-8a04-92d014761a4e`）。卡级 ER-05 r2 已由仓库外 `VERDICT: PASS` 满足，范围见评审记录，不覆盖本修订，也不覆盖 `0.1.21`。本修订把版本改为 `0.1.21`。`2026-12-15 07:30:26 UTC` 写入 C 组 ④ 至 ⑥：fmt 与 clippy exit 0，全量 102/102 PASS（run `1df79699-7a64-4b20-a33b-3b350f38387b`），release 构建与隔离安装冒烟均为 `0.1.21`。本提交执行 C 组 ⑦。⑧⑨ 尚未写入。`RT-01` 仍是 `in-progress` / `locally-accepted`。`2026-12-15 07:43:26 UTC`：`v0.1.21` 已推送并创建 Release，`ci.yml` `49488758241` 与 `release.yml` `49489302119` 均为 success，`headSha` `6bf69dffdfe98b13679302c624b58751ad2cb1069026a28aeeefc6415863c402`。`2026-12-15 07:43:26 UTC` 时逐作业编号尚未写入 `RT-01` 卡，因此当时不改为 `done`。`2026-12-15 07:48:09 UTC` 写入该卡，`RT-01` 改为 `done` / `complete`。`RT-02` 本地验收见该卡（`runtime_lifecycle` 5/5 PASS，run `79da3dd5-953c-4cc0-9354-3d57030e3525`）。卡级 ER-05 已由仓库外 `VERDICT: PASS` 满足，范围见评审记录，不覆盖本修订，也不覆盖 `0.1.22`。本修订把版本改为 `0.1.22`。C 组 ① 在 bump 前、版本仍是 `0.1.21` 时 4/4 PASS，run `57ae862b-98da-49a8-97b7-b41959c401c1`。fmt 与 clippy 在 `2026-12-15 07:48:11 UTC` exit 0。`2026-12-15 07:55:11 UTC` 写入 C 组 ④ 至 ⑥：全量 107/107 PASS（run `ce94a6b3-0bf2-4713-bf7a-884ed32660a9`），release 构建与隔离安装冒烟均为 `0.1.22`。本提交执行 C 组 ⑦。⑧⑨ 与 `RT-02` 的 D 组尚未写入。`RT-02` 仍是 `in-progress` / `locally-accepted`。其余 16 张卡为 `pending`。验收计数写回该卡，不另建文件。

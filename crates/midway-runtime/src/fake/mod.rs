@@ -1,6 +1,11 @@
 //! In-memory runtime. It does not open sockets, mount filesystems, or spawn processes.
 
-use crate::contract::{CapabilityRequest, RuntimeCaps, RuntimeError, RuntimeStatus};
+use std::collections::BTreeMap;
+
+use crate::contract::{
+    CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
+};
+use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 
 /// Fake runtime whose records live only in this process.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -8,6 +13,8 @@ pub struct FakeRuntime {
     caps: RuntimeCaps,
     resources: u64,
     probes_started: u64,
+    records: BTreeMap<ContainerId, ContainerRecord>,
+    next_id: u64,
 }
 
 impl FakeRuntime {
@@ -17,10 +24,13 @@ impl FakeRuntime {
             caps,
             resources: 0,
             probes_started: 0,
+            records: BTreeMap::new(),
+            next_id: 1,
         }
     }
 
-    /// Current counts. Both stay 0 until a later card stores a record.
+    /// Current counts. `resources` is the number of stored container records.
+    /// `probes_started` stays 0 because this runtime does not start probes.
     pub const fn status(&self) -> RuntimeStatus {
         RuntimeStatus {
             resources: self.resources,
@@ -38,5 +48,82 @@ impl FakeRuntime {
         } else {
             Err(RuntimeError::CapabilityUndeclared)
         }
+    }
+
+    /// Stores one `Created` record when `name` is new and `cancel` is clear.
+    pub fn create(
+        &mut self,
+        name: &str,
+        cancel: CancelFlag,
+    ) -> Result<ContainerId, LifecycleError> {
+        self.require_containers()?;
+        if cancel.is_cancelled() {
+            return Err(LifecycleError::Cancelled);
+        }
+        if self.records.values().any(|record| record.name == name) {
+            return Err(LifecycleError::NameConflict);
+        }
+        let id = ContainerId::from_raw(self.next_id);
+        self.next_id = self.next_id.saturating_add(1);
+        self.records.insert(
+            id,
+            ContainerRecord {
+                id,
+                name: name.to_string(),
+                state: ContainerState::Created,
+            },
+        );
+        self.resources = self.records.len() as u64;
+        Ok(id)
+    }
+
+    /// Moves a stored record to `Running`.
+    pub fn start(&mut self, id: ContainerId) -> Result<(), LifecycleError> {
+        self.set_state(id, ContainerState::Running)
+    }
+
+    /// Moves a stored record to `Stopped`.
+    pub fn stop(&mut self, id: ContainerId) -> Result<(), LifecycleError> {
+        self.set_state(id, ContainerState::Stopped)
+    }
+
+    /// Removes a stored record.
+    pub fn delete(&mut self, id: ContainerId) -> Result<(), LifecycleError> {
+        self.require_containers()?;
+        if self.records.remove(&id).is_none() {
+            return Err(LifecycleError::NotFound);
+        }
+        self.resources = self.records.len() as u64;
+        Ok(())
+    }
+
+    /// Returns the stored record for `id`.
+    pub fn inspect(&self, id: ContainerId) -> Result<ContainerRecord, LifecycleError> {
+        self.require_containers()?;
+        self.records
+            .get(&id)
+            .cloned()
+            .ok_or(LifecycleError::NotFound)
+    }
+
+    /// Returns stored records in id order.
+    pub fn list(&self) -> Result<Vec<ContainerRecord>, LifecycleError> {
+        self.require_containers()?;
+        Ok(self.records.values().cloned().collect())
+    }
+
+    fn require_containers(&self) -> Result<(), LifecycleError> {
+        if self.caps.contains(RuntimeCapability::Containers) {
+            Ok(())
+        } else {
+            Err(LifecycleError::CapabilityUndeclared)
+        }
+    }
+
+    fn set_state(&mut self, id: ContainerId, state: ContainerState) -> Result<(), LifecycleError> {
+        self.require_containers()?;
+        let record = self.records.get_mut(&id).ok_or(LifecycleError::NotFound)?;
+        record.state = state;
+        Ok(())
     }
 }
