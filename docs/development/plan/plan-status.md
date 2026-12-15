@@ -1,10 +1,10 @@
 # Midway 计划执行状况总表（plan-status.md）
 
-> **最后快照：** `2026-12-13 19:11:06 UTC`
+> **最后快照：** `2026-12-15 07:01:13 UTC`
 >
-> **执行摘要：** `MW-01` 全 **40/40** 张任务卡（`FB-01..FB-36` + `FIX-01..FIX-04`）已全部 **`done / complete` 并完成计划收口（已归档至第七节）**。Phase 0（`v0.1.0`）、前滚修复 `FIX-01..FIX-04`（`v0.1.1`/`v0.1.2`/`v0.1.13`/`v0.1.17`）、`FB-05..FB-25`（`v0.1.3..v0.1.19`，20 个不可变 Release 全绿）与末三张 `no-release` 卡（`FB-08` `bf59596d...`、`FB-26` `a067257f...`、`FB-27` `bb85e522...` `CI 49149258173` **8/8**）均取得完整三端 D 组实证，并在最终内容树 `bb85e522...` 通过全套本地计划级验收（`fmt`、host/Linux/Windows `clippy`、10 次 `docs_check.py`、10 次 `panic_guard.py`、`ci_guard` 6/6、`workflow_common`、`actionlint`、`version_surface_sync` 4/4 与全量 `nextest` `98/98`）。现有 4 项依赖（`DEP-FB-01..04`，其中 `DEP-FB-04` 已交付待下游认领）与 5 项延后事项（`DEFER-FB-01..05`）。
+> **执行摘要：** `MW-01` 全 **40/40** 张任务卡（`FB-01..FB-36` + `FIX-01..FIX-04`）已全部 **`done / complete` 并完成计划收口（已归档至第七节）**。Phase 0（`v0.1.0`）、前滚修复 `FIX-01..FIX-04`（`v0.1.1`/`v0.1.2`/`v0.1.13`/`v0.1.17`）、`FB-05..FB-25`（`v0.1.3..v0.1.19`，20 个不可变 Release 全绿）与末三张 `no-release` 卡（`FB-08` `bf59596d...`、`FB-26` `a067257f...`、`FB-27` `bb85e522...` `CI 49149258173` **8/8**）均取得完整三端 D 组实证，并在最终内容树 `bb85e522...` 通过全套本地计划级验收（`fmt`、host/Linux/Windows `clippy`、10 次 `docs_check.py`、10 次 `panic_guard.py`、`ci_guard` 6/6、`workflow_common`、`actionlint`、`version_surface_sync` 4/4 与全量 `nextest` `98/98`）。`DEP-FB-04` 已由运行时契约计划认领为 `DEP-RC-01`，计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。`DEFER-FB-02` 的承接位置改为该计划，尚未关闭。`2026-12-14 16:10:15 UTC` 登记 [运行时契约计划](plan-20261214-runtime-contract.md)。计划级双审已由仓库外 R5 报告满足（计划摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d`，OpenCode 与 Hermes 均为 `VERDICT: PASS`，P0/P1/P2 为 0）。当前 `RT-12` 为 `in-progress` / `locally-accepted`，其余 18 张卡为 `pending`。卡级 ER-05 已由仓库外报告满足（被审计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，不覆盖本快照）。工作区版本改为 `0.1.20`。本提交执行 C 组 ⑦。推送、Release 与 D 组尚未写入。纯记账收口提交的 CI `49151808435` 已补记为 **8/8** success。
 >
-> **仓库基线：** `midway` `origin/main` `3900f0d80cbe553dfb86c2dc3e55561272432521f0ce4ff1cf3e97b0104cc146`（已提交 `.libraignore` 与 `v1.0` 批准后的计划治理基线文件；尚无 `Cargo.toml`、`src/` 或发布版本）。
+> **仓库基线：** `midway` `origin/main` `7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c`（workspace `0.1.19`。收口 CI `49151808435` **8/8** success，`event=push`，`headBranch=main`，`headSha` 与该提交相同）。
 >
 > **治理与路线图基线：** 模板 [`plan-template.md`](plan-template.md) `v1.0`（`2026-12-10 06:14:41 UTC` 由维护者 Eli Ma 批准生效；改编自 Libra `plan-template.md` `v2.16`），长期路线图见 [`plan-long.md`](plan-long.md)。
 >
@@ -26,18 +26,25 @@
 | 计划 | 类别 | 状态 | 一句话进度（卡片状态） |
 |---|---|---|---|
 | [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 已收口 | 全 **40/40** 卡（`v0.1.0..v0.1.19` 及 `FB-08`/`FB-26`/`FB-27` `no-release`）均已 `done / complete`，终版树 `bb85e522...` 通过 `CI 8/8` 与全量 `98/98`（见第七节）。 |
+| [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) | 日期计划 | 实施中 | 19 张卡中 `RT-12` 为 `in-progress` / `locally-accepted`，其余 `pending`。计划级双审已由仓库外 R5 `PASS`。实现卡预留 `0.1.20..0.1.36`。工作区版本已改为 `0.1.20`。本提交执行 C 组 ⑦。推送、Release 与 D 组尚未写入。 |
 
-当前日期计划 1 份（已收口 1），Issue 计划 0 份。
+当前日期计划 2 份（已收口 1，实施中 1），Issue 计划 0 份。
 
 ## 二、未启动的计划与卡
 
-当前未启动的计划 0 份。[工程基座计划](plan-20261210-foundation-bootstrap.md)（归属 `MW-01`）已全部完成收口，40 张任务卡均为 `done / complete`（`0` pending / `0` in-progress / `0` blocked）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡交付记录，第五、六节分别登记 5 项延后事项与 4 项跨计划依赖。
+当前未启动的计划 0 份。运行时契约计划已转入第三节。实现卡仍预留 `0.1.20` 至 `0.1.36`。`GS-01` 与 `HO-01` 为 `no-release`。`DEFER-FB-02` 尚未关闭。
+
+[工程基座计划](plan-20261210-foundation-bootstrap.md)（归属 `MW-01`）已全部完成收口，40 张任务卡均为 `done / complete`（`0` pending / `0` in-progress / `0` blocked）。计划沿用 `ADR-FB-01..05`。第四节列出逐卡交付记录。第五、六节登记仍开放的延后事项与跨计划依赖。
 
 ## 三、实施中的计划与当前卡
 
-当前实施中计划 0 份（`MW-01` 全 40 张卡均已完成 D 组全绿、通过 `bb85e522...` 最终内容树计划级全量验收并归档至第七节）。`FB-27`（`bb85e522...`，`no-release`）已完成 `CI` `49149258173` **8/8**（Ubuntu `96/96`、macOS `98/98`、Windows `101/101`、三端 `idle-budget` 与 `idle-summary` `linux=1.450ms`/`macos=7.699ms`/`windows=8.049ms`）及终版树本地全量 `98/98`，收口为 `done / complete`。
+当前实施中计划 1 份。[运行时契约计划](plan-20261214-runtime-contract.md) 的 `RT-12`（登记 `Runtime` 类别、退出码 30 与 `MW-RT-001`）为 `in-progress` / `locally-accepted`。其余 18 张卡为 `pending`。工作区版本已改为 `0.1.20`。本提交执行 C 组 ⑦。推送、Release 与 D 组尚未写入。卡级 ER-05 已由仓库外 OpenCode 与 Hermes `PASS` 满足（被审摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，不覆盖本快照）。`MW-01` 全 40 张卡均已完成并归档至第七节。`FB-27`（`bb85e522...`，`no-release`）已完成 `CI` `49149258173` **8/8**（Ubuntu `96/96`、macOS `98/98`、Windows `101/101`、三端 `idle-budget` 与 `idle-summary` `linux=1.450ms`/`macos=7.699ms`/`windows=8.049ms`）及终版树本地全量 `98/98`，收口为 `done / complete`。
 
 ## 四、当前执行指针（next action）
+
+当前指针是 [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) 的 `RT-12`。计划级双审已由仓库外 R5 `PASS`。卡级 ER-05 已由仓库外 OpenCode 与 Hermes `PASS` 满足，被审摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，不覆盖本快照。工作区版本已改为 `0.1.20`。C 组 ④ 至 ⑥ 已通过：fmt、clippy、全量 99/99（run `f61c7f88-8a42-4a78-8533-be7beb2b71cd`）、release 构建与隔离安装冒烟。本提交执行 C 组 ⑦。下一步是推送并创建 `v0.1.20` Release。D 组变绿之前不把 `RT-12` 标成 `done`。不开始 `RT-01`。
+
+以下保留 `MW-01` 的历史指针与逐卡交付记录。
 
 OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0 P0、0 P1、0 P2），OpenCode 为 `FAIL`（0 P0、3 P1、0 P2）。已按 R6 发现完成 `FB-03` 的 Nextest 重试与 checkout 核验、`FB-24` 的超限拒绝与分配时点核验、`FB-34` 的精确五步门补正，36 张卡不变。R7 中 OpenCode `VERDICT: PASS`（0 P0、0 P1、0 P2，368/368 实测），Hermes `VERDICT: PASS`（0 P0、0 P1、0 P2，全量终端 shell 实测）。计划级 review 门已通过，`FB-01` 可开工。
 
@@ -88,45 +95,57 @@ OpenCode 与 Hermes R1 至 R5 双审均为 `FAIL`。R6 中 Hermes 为 `PASS`（0
 | `FB-26` | `done` | `docs` | `FB-08` | `no-release` | Agent 治理文档交付（AGENTS.md 与 CLAUDE.md） | 自 `FB-08` 拆出；`complete`（`a067257f...`、`CI` `49146914841` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `idle-summary` 全绿） |
 | `FB-27` | `done` | `audit` | `FB-26` | `no-release` | 生产 Rust 静态安全审计门（panic_guard） | 自 `FB-08` 拆出；`complete`（`bb85e522...`、`CI` `49149258173` **8/8** 含三端 `test` `96`/`98`/`101`、`idle-budget` & `idle-summary` `1.450`/`7.699`/`8.049 ms`，并完成终版树全量 `98/98`） |
 
-`FB-08`、`FB-26`、`FB-27` 的各自交付提交均须取得适用的 `main` CI 结果。在最终树完成计划级全量验收后，记录 `DEP-FB-04` 移交情况并以纯记账提交收口。该记账提交自身的 D 组结果按模板约定在下一次例行同步补记。
+`FB-08`、`FB-26`、`FB-27` 的各自交付提交均已取得适用的 `main` CI 结果。纯记账收口提交 `7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c` 的 D 组已于 `2026-12-14 16:10:15 UTC` 补记：CI `49151808435` **8/8** success，`event=push`，`headBranch=main`，`headSha` 与该提交相同。
 
-下游候选 `MW-03` 通过 `DEP-FB-04` 承接工程基座，对照 `rk8s-runtime-api` 评估挂载、端口映射、网络、日志流、统计、健康检查与状态观测、交互式 PTY 契约。`UI-01` 可先按 `DEP-FB-04` 规划 GPUI、Tauri 与 Iced 选型 ADR，待 `MW-01` 与 `MW-03` 均完成并确认可订阅事件流能力后启动实施。
+`MW-03` 与 `SB-01` 已由 [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) 排期，并认领 `DEP-FB-04` 为 `DEP-RC-01`。计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。`SB-02`、`SB-03`、`UI-01` 在该计划里只做基线切片或对照，能力状态仍是候选。`DC-01` 仍是已验证，并继续等待 `SB-01` 交付。
 
 ## 四·零、零依赖可立即启动的任务卡（入度为零）
 
 | 计划 | 入口卡 | 卡要做什么（简述） | 内部前置 | 计划级 review 门 | 外部/跨计划门控 | 可立即开工 |
 |---|---|---|---|---|---|---|
-| [`plan-20261210-foundation-bootstrap.md`](plan-20261210-foundation-bootstrap.md) | `FB-01` | Workspace 骨架与 Core 错误/Lint 基座 | 无（DAG 起点） | R1–R5 双审均为 `FAIL`；R6 Hermes `PASS`，OpenCode `FAIL`（3 P1，已补正）。R7 双审 `PASS`：OpenCode 0 P0 / 0 P1 / 0 P2（368/368 实测），Hermes 0 P0 / 0 P1 / 0 P2（全量终端 shell 实测）。计划级 review 门 = PASS | `DEP-FB-01`（`plan-template.md v1.0` 已满足） | 是（FB-01 可开工） |
+| [`plan-20261210-foundation-bootstrap.md`](plan-20261210-foundation-bootstrap.md) | `FB-01` | Workspace 骨架与 Core 错误/Lint 基座 | 无（DAG 起点） | R1–R5 双审均为 `FAIL`；R6 Hermes `PASS`，OpenCode `FAIL`（3 P1，已补正）。R7 双审 `PASS`：OpenCode 0 P0 / 0 P1 / 0 P2（368/368 实测），Hermes 0 P0 / 0 P1 / 0 P2（全量终端 shell 实测）。计划级 review 门 = PASS | `DEP-FB-01`（`plan-template.md v1.0` 已满足） | 是（历史记录：FB-01 当时可开工；该计划现已收口） |
+| [`plan-20261214-runtime-contract.md`](plan-20261214-runtime-contract.md) | `RT-12` | 登记 `Runtime` 类别、退出码 30 与 `MW-RT-001`。自 `RT-01` 拆出 | 无（DAG 起点） | 计划级 review 门已由仓库外 R5 `PASS`（OpenCode 与 Hermes，0 P0 / 0 P1 / 0 P2，摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d`） | `DEP-RC-01` 认领 `DEP-FB-04`，基线提交已在 `main`。不记接收完成 | 已开工 |
 
 ## 五、延后决策或实施项（DEFER-* 汇总）
 
 | ID | 延后内容 | 原因 | 重启条件 | 承接位置 |
 |---|---|---|---|---|
 | `DEFER-FB-01` | `MW-02` OCI 镜像拉取与内容寻址存储（延至后续日期计划，前置依赖 `MW-01`、`SB-01`）。 | 镜像引擎依赖工程基座与安全解析基线。 | `MW-01`、`SB-01` 满足后，由后续日期计划承接。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
-| `DEFER-FB-02` | `MW-03` 跨平台运行时契约扩展与适配器 trait（延至后续日期计划，参照 `rk8s-runtime-api` 评估）。 | 本期交付本地控制面，运行时适配器契约须单独评估。 | 后续计划承接 `DEP-FB-04` 并启动契约评估。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
+| `DEFER-FB-02` | `MW-03` 跨平台运行时契约扩展与适配器 trait（延至后续日期计划，参照 `rk8s-runtime-api` 评估）。 | 本期交付本地控制面，运行时适配器契约须单独评估。 | 后续计划承接 `DEP-FB-04` 并启动契约评估。 | [运行时契约计划](plan-20261214-runtime-contract.md) · [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
 | `DEFER-FB-03` | `MW-04` / `MW-05` / `MW-06`（Linux 原生、macOS microVM (libkrun / Virtualization.framework)、Windows WSL2/WSLC 运行时）。 | 各平台后端由专项目标承接。 | 相应平台的后续计划启动时评估。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
 | `DEFER-FB-04` | `DC-01..03`（Docker Compose Spec 解析、拓扑编排与完整兼容性验证，仅在本计划由 `FB-08` 建 `COMPOSE_COMPATIBILITY.md` 骨架）。 | 本期只建立兼容性记录格式。 | 后续 Compose 计划承接解析、编排及兼容验证。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
 | `DEFER-FB-05` | `UI-01..UI-05`（GUI 框架 GPUI/Tauri/Iced 选型 ADR 与桌面视图）。 | GUI 选型与桌面视图由后续计划承接。 | 计划长期能力依赖：需前置完成 MW-01 工程基座与 MW-03 运行时契约扩展（至少确认可订阅事件流能力）；ADR 选型可先按 DEP-FB-04 规划，实施启动须同时满足 MW-01 与 MW-03。 | [路线图](plan-long.md) · [来源计划](plan-20261210-foundation-bootstrap.md) |
+| `DEFER-RC-01` | IPC 版本提升，使事件帧可以携带非秘密的资源 id。 | 现有 `detail` 恒为 `[REDACTED]`，加字段会破坏旧解码器。 | 有计划同时给出版本窗口和旧客户端行为。 | [运行时契约计划](plan-20261214-runtime-contract.md) |
+| `DEFER-RC-02` | `MW-04`、`MW-05`、`MW-06`、`MW-07` 的真实后端与网络。 | 运行时契约计划只有假后端。 | `DEP-RC-04` 的接收计划开工。 | [路线图](plan-long.md) |
+| `DEFER-RC-03` | `MW-02` 镜像拉取。 | 依赖预算函数，拉取本身不是本计划。 | `BD-03` 完成且 `DEP-RC-03` 被接收。 | [路线图](plan-long.md) |
+| `DEFER-RC-04` | `DC-01` Compose 解析与合并。 | 本计划只提供文档预算，不建服务模型。 | `BD-03` 完成且接收计划开工。 | [路线图](plan-long.md) |
+| `DEFER-RC-05` | GUI 实现。 | 运行时契约计划不选定框架。 | `DEP-RC-05` 的 ADR 选定一个栈。 | [路线图](plan-long.md) |
+| `DEFER-RC-06` | GPUI、Tauri、Iced 的三端安装包体积与空闲 RSS。 | spike 时限内不做可运行原型。 | GUI ADR 允许原型预算。 | 该 ADR 所在计划 |
 
-当前生效中的 `DEFER-*` 共 5 项。
+当前生效中的 `DEFER-*` 共 11 项。
 
 ## 六、跨计划依赖（DEP-* 现行生效项）
 
-依赖的责任方、证据与失败处理以[日期计划的依赖登记表](plan-20261210-foundation-bootstrap.md#依赖登记表)为准。
+`MW-01` 的依赖以[工程基座计划的依赖登记表](plan-20261210-foundation-bootstrap.md#依赖登记表)为准。运行时契约计划的依赖以[该计划的依赖登记表](plan-20261214-runtime-contract.md#依赖登记表)为准。
 
 | DEP-ID | 方向 | 所属计划 / 类型 | 对象与判据 | 现状 |
 |---|---|---|---|---|
 | `DEP-FB-01` | `incoming` | 工程基座 / 治理 | `FB-01` 使用维护者 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的[模板 v1.0](plan-template.md)。 | 模板基线已满足，R7 计划级双审已通过。 |
 | `DEP-FB-02` | `incoming` | 工程基座 / CI 与发布 | 15 张消费卡依次为 `FB-03`、`FB-33`、`FB-18`、`FB-21`、`FB-34`、`FB-10`、`FB-35`、`FB-28`、`FB-22`、`FB-29`、`FB-19`、`FB-30`、`FB-23`、`FB-31`、`FB-04`。各卡开工前须核验 `libra-tools/midway` 的三端 runner 可用性、仓库权限、标签规则及工作流写权限，并记录证据；核验范围按卡的实际用途确定。仅同一身份、仓库、权限策略及可用 runner 的当次证据可以继承；沿用上游核验证据时须注明来源，并在当前开工前确认仍然有效，任何条件变化均须重新核验，不能以一次旧核验覆盖后续全部卡。 | 已核验（`2026-12-11 15:07:21 UTC` & `15:16:49 UTC`：`gh auth` `genedna` 具备 `gist,read:org,repo,workflow` 具 tag/Release/workflow 权限；`libra-tools/midway` `admin:true,push:true,visibility:public`；`rulesets?includes_parents=true:[]`、`branches/main/protection` 404、`tags:[]`、`releases:[]`；`actions enabled:true,allowed_actions:all`、`default_workflow_permissions:read`（允许 job 显式声明 `contents:write`，FB-03 仅需 `contents:read`）；`actions/runners total_count:0`，公有仓使用标准 GitHub 托管三端 runner，API `/rate_limit` `4982/5000`；注：org 级 `orgs/libra-tools/actions/permissions` 返回 403/`billing/actions` 返回 410，因无 `admin:org` scope）。后续同会话继承并在 `FB-04` 前及实际 D 表复核。 |
 | `DEP-FB-03` | `incoming` | 工程基座 / 上游参考 | 已于 `2026-12-10` 核对 [rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926](https://github.com/rk8s-dev/rk8s/commit/c862eea340b63aef22435614793cc668aa77b926)。 | `reference-only` 上游基线参照，`MW-01` 不引入 `rk8s` 代码依赖，不阻塞卡内流转。 |
-| `DEP-FB-04` | `outgoing` | 工程基座 / 下游交接 | M2 后向 `MW-02`、`MW-03`、`DC-01`、`UI-01`、`SB-01..03` 移交冻结的 workspace、错误码、IPC v1、daemon、CLI JSON 与 `.env.test.example` 隔离契约。接收方负责认领。 | **已交付并留痕**（`v0.1.19` `f8e27f04...` + `FB-27` `bb85e522...` `CI 49149258173` **8/8** + 终版全量 `98/98`，随附 `README.md`、[`architecture.md`](../architecture.md)、[`COMPOSE_COMPATIBILITY.md`](../../../COMPOSE_COMPATIBILITY.md)、[`AGENTS.md`](../../../AGENTS.md)、[`CLAUDE.md`](../../../CLAUDE.md) 与 `.env.test.example`）；下游计划尚未建立，保留待认领状态，不虚记接收，在[路线图](plan-long.md)及本表登记由后续计划承接。 |
+| `DEP-FB-04` | `outgoing` | 工程基座 / 下游交接 | M2 后向 `MW-02`、`MW-03`、`DC-01`、`UI-01`、`SB-01..03` 移交冻结的 workspace、错误码、IPC v1、daemon、CLI JSON 与 `.env.test.example` 隔离契约。接收方负责认领。 | **已交付并留痕**（`v0.1.19` `f8e27f04...` + `FB-27` `bb85e522...` `CI 49149258173` **8/8** + 终版全量 `98/98`，随附 `README.md`、[`architecture.md`](../architecture.md)、[`COMPOSE_COMPATIBILITY.md`](../../../COMPOSE_COMPATIBILITY.md)、[`AGENTS.md`](../../../AGENTS.md)、[`CLAUDE.md`](../../../CLAUDE.md) 与 `.env.test.example`）。已由 [plan-20261214-runtime-contract.md](plan-20261214-runtime-contract.md) 认领为 `DEP-RC-01`。计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。 |
+| `DEP-RC-01` | `incoming` | 运行时契约 / 跨计划 | 认领 `DEP-FB-04`：workspace、错误目录、IPC v1、daemon、CLI JSON、`.env.test.example` 已在 `main`。 | 基线 `HEAD=7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c`，`v0.1.19`，收口 CI `49151808435` **8/8** success。计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。 |
+| `DEP-RC-02` | `incoming` | 运行时契约 / 上游 rk8s | `rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926` 的 `project/rk8s-runtime-api` 只作清单，不加入 `Cargo.toml`。 | `reference-only`。核对日期 `2026-12-10`。不阻塞卡内流转。 |
+| `DEP-RC-03` | `outgoing` | 运行时契约 / 下游预算 | 未来的 `MW-02`、`DC-01` 必须先调用 `BD-01`、`BD-02`、`BD-03` 的函数，才能写层或建模型。 | 接收方计划尚未建立。本计划不实现拉取或解析。 |
+| `DEP-RC-04` | `outgoing` | 运行时契约 / 下游后端 | 未来的 `MW-04`、`MW-05`、`MW-06`、`MW-07` 实现本计划的 trait，不另起错误码。 | 接收方计划尚未建立。本计划不启动宿主运行时。 |
+| `DEP-RC-05` | `outgoing` | 运行时契约 / 下游 GUI | 先有选定框架的 ADR，再改生产 GUI 代码。 | 本计划的 spike 不解锁 GUI 实现。 |
 
-当前生效中的 `DEP-*` 共 4 项（其中 upstream 复用预登记已收编为 `DEP-FB-03`）。
+当前生效中的 `DEP-*` 共 9 项（其中 upstream 复用预登记已收编为 `DEP-FB-03`）。
 
 ## 七、完成计划清单（已收口）
 
 | 计划 | 类型 | 最终状态 | 最终版本与核心证据 |
 |---|---|---|---|
-| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 已收口（`40/40 done / complete`） | `v0.1.0..v0.1.19`（20 不可变 Release 全绿，末版 `v0.1.19` `f8e27f04...`）及 `FB-08`/`FB-26`/`FB-27`（终版 `bb85e522...` `CI 49149258173` **8/8** + 终版本地全量 `98/98`、host/Linux/Windows `clippy`、10 次 `docs_check.py`、10 次 `panic_guard.py`、`ci_guard` 6/6）；`DEP-FB-04` 已交付待认领；本次纯记账收口提交自身 CI 结果按模板协议于下次例行同步补记 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 日期计划 | 已收口（`40/40 done / complete`） | `v0.1.0..v0.1.19`（20 不可变 Release 全绿，末版 `v0.1.19` `f8e27f04...`）及 `FB-08`/`FB-26`/`FB-27`（终版 `bb85e522...` `CI 49149258173` **8/8** + 终版本地全量 `98/98`、host/Linux/Windows `clippy`、10 次 `docs_check.py`、10 次 `panic_guard.py`、`ci_guard` 6/6）。`DEP-FB-04` 已由 `plan-20261214-runtime-contract.md` 认领为 `DEP-RC-01`，计划已开工（`RT-12` 为 `in-progress` / `locally-accepted`），不记接收完成。纯记账收口提交 CI `49151808435` **8/8** success，`event=push`，`headBranch=main`，`headSha=7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c`，观察 `2026-12-14 16:10:15 UTC` |
 
 当前已收口计划 1 份。

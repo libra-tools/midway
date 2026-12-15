@@ -1,0 +1,1820 @@
+# Midway 运行时契约计划（2026-12-14）
+
+制定时间 `2026-12-14 15:50:37 UTC`。采用 Eli Ma 于 `2026-12-10 06:14:41 UTC` 批准的 [计划模板 v1.0](plan-template.md)。本文只规划任务，不宣称全部实现完成。`RT-12` 开工前，OpenCode 与 Hermes 必须对本计划各给出一次 `VERDICT: PASS`。该条件已由仓库外 R5 报告满足：计划摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d`，两份报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。那些报告审的不是本修订。`RT-12` 的卡级 ER-05 已由仓库外报告满足，被审计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`，两份报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。那些报告不覆盖本修订，也不覆盖 `0.1.20`。本修订（`2026-12-15 06:57:15 UTC`）把工作区版本改为 `0.1.20`。`RT-12` 仍是 `in-progress` / `locally-accepted`。C 组 ④ 至 ⑥ 已写入该卡证据。本提交执行 C 组 ⑦。推送、Release 与 D 组尚未写入。
+
+### 使用规则
+
+每次推进任务卡，须在同一变更同步 [计划执行台账](plan-status.md) 的任务状态、版本或提交和 UTC 时间。日期计划登记于 [长期路线图](plan-long.md)。证据只写入本文件的任务卡与「实施证据汇总」；禁止另建证据目录或证据文件。
+
+若 `HO-01` 推送并完成其自身 D 组之后，仍需要一笔纯记账收口提交，该提交的 D 组按模板终止链例外，由下一次 `plan-status.md` 例行同步补记。此协议在执行前预登记。`HO-01` 自身不是该例外：它推送后须取得自己的 D 组。
+
+## 文档职责
+
+本文冻结跨平台运行时契约、有界解析预算和资源账本模型，使后续镜像、网络与平台后端可以接同一套错误码和假后端。目标是在不启动宿主容器或虚拟机的前提下，用假后端证明成功、取消和不支持能力都不会留下资源。
+
+### 适用范围
+
+- 新 crate `midway-runtime` 的同步契约、假后端和错误码 `MW-RT-*`
+- `midway-core` 中的归档预算、文档预算和 `resources.json` 账本
+- 既有 IPC v1 事件环上的四个生命周期事件名称
+- 平台集 `linux`、`macos`、`windows` 上的同一套契约测试
+- 一份不选定框架的 GUI 对照说明
+
+### 非目标
+
+- 不拉取 OCI 镜像，不实现内容寻址存储（`MW-02`，`DEFER-RC-03`）
+- 不解析或合并 Compose 文件（`DC-01`，`DEFER-RC-04`）
+- 不实现 Linux、macOS、Windows 真实后端，也不做真实网络、DNS 或挂载系统调用（`MW-04`、`MW-05`、`MW-06`、`MW-07`，`DEFER-RC-02`）
+- 不新增 CLI 子命令，不修改 IPC 帧种类，不把容器 id 放进事件帧（`DEFER-RC-01`）
+- 不选定 GPUI、Tauri 或 Iced，不测量安装包体积（`DEFER-RC-05`、`DEFER-RC-06`）
+
+### 成功定义
+
+- 假后端上，成功路径留下声明的记录；取消返回 `MW-RT-004` 且记录数不变；缺少能力时返回 `MW-RT-001` 且记录数不变
+- 归档与文档超限返回 `MW-BND-*`，调用前后目标目录之外没有新文件
+- `resources.json` 可往返；对账函数不改写输入账本
+- 四个生命周期名称能经现有事件环回放，`detail` 为 `[REDACTED]`
+- 会发版卡完成 `0.1.20` 至 `0.1.36` 的逐卡发布后，`GS-01` 与 `HO-01` 以 `no-release` 推送；全部非延后卡 `Lifecycle=done` 且 `Acceptance=complete`
+
+## 事实基线
+
+> 行号在 `2026-12-14 15:50:37 UTC` 对照 `HEAD=7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c` 读取。`2026-12-15 06:42:31 UTC` 按 ER-02 刷新错误码行。`2026-12-15 06:57:15 UTC` 按 ER-02 把 Workspace 行的版本改为 `0.1.20`。被审树的版本仍是 `0.1.19`。其余行仍是该 `HEAD`。`rk8s` 只作为外部参照。
+
+| 类别 | 当前事实 | 证据 |
+|---|---|---|
+| Workspace / crates | 成员为 `midway-core`、`midway-cli`、`midway-daemon`、`midway-ipc`。workspace 版本 `0.1.20`。没有 `midway-runtime`。 | `Cargo.toml:3-5`、`Cargo.toml:6` |
+| 控制面 core 模型 | 状态 `schema_version` 为 1 | `crates/midway-core/src/state/mod.rs:7` |
+| 控制面 core 模型 | 状态字段只有 `profiles` | `crates/midway-core/src/state/mod.rs:11-15` |
+| 控制面 core 模型 | 状态拒绝未知字段 | `crates/midway-core/src/state/mod.rs:25` |
+| 控制面 core 模型 | 配置 `schema_version` 为 1 | `crates/midway-core/src/config/mod.rs:10` |
+| 控制面 core 模型 | 配置拒绝未知字段 | `crates/midway-core/src/config/mod.rs:31` |
+| Daemon / IPC | 请求种类只有 `Hello`、`Status`、`SubscribeEvents` | `crates/midway-ipc/src/codec.rs:21-37` |
+| Daemon / IPC | 帧上限 1 MiB，JSON 深度上限 32 | `crates/midway-ipc/src/codec.rs:9-13` |
+| Daemon / IPC | 协议版本闭区间 `[1, 1]` | `crates/midway-daemon/src/server.rs:20-23`、`docs/development/ipc-protocol.md:146` |
+| 运行时适配器 | 架构写明 `MW-01` 不创建宿主容器或虚拟机 | `docs/development/architecture.md:59-60` |
+| 运行时适配器 | `midway-core` 模块列表没有运行时契约模块 | `crates/midway-core/src/lib.rs:3-9` |
+| 镜像与内容存储 | workspace 成员名单没有 OCI crate | `Cargo.toml:3` |
+| Compose 引擎 | 本文不解释或执行 Compose 文件 | `COMPOSE_COMPATIBILITY.md:3` |
+| Compose 引擎 | 宿主执行标为 `unsupported` | `COMPOSE_COMPATIBILITY.md:41-43` |
+| 本地状态库 | `MidwayState` 不记录容器、虚拟机、网络或进程。 | `crates/midway-core/src/state/mod.rs:11-15` |
+| CLI 命令 | 已有 `version` 与 `daemon`（`serve`、`status`、`events`）。 | `docs/development/architecture.md:36` |
+| JSON 输出与事件流 | 事件帧为 `Subscribed`、`Event`、`Lagged`。环容量 256 | `crates/midway-daemon/src/events.rs:16`、`crates/midway-daemon/src/events.rs:21-34` |
+| JSON 输出与事件流 | `publish` 接收 `RedactedString`。帧字段 `detail` 保存 `to_string()` 的结果 `[REDACTED]` | `crates/midway-daemon/src/events.rs:93-99`、`crates/midway-core/src/redaction/mod.rs:35-38` |
+| 错误码 | 类别含 `Core`、`Config`、`Cli`、`Ipc`、`Runtime`。`MW-RT-001` 的退出码是 30，`retryable` 是 false。`category_label` 对 `Runtime` 返回 `Runtime`。尚无其余 `MW-RT-*`，也没有 `MW-BND-*`、`MW-LED-*`。 | `crates/midway-core/src/error/catalog.rs:6-12`、`crates/midway-core/src/error/catalog.rs:47-59`、`crates/midway-core/src/envelope/mod.rs:81-89`、`docs/error-codes.md:40` |
+| 桌面 GUI | 无 GUI crate。兼容矩阵把图形界面标为 `unsupported`。 | `COMPOSE_COMPATIBILITY.md:41-43` |
+| 打包与 CI | `ci.yml` 作业为 `fmt-clippy`、`test`、`idle-budget`、`idle-summary`。`release.yml` 作业为 `release`、`verify-release`。 | `.github/workflows/ci.yml:12`、`.github/workflows/ci.yml:28`、`.github/workflows/ci.yml:62`、`.github/workflows/ci.yml:150`、`.github/workflows/release.yml:9`、`.github/workflows/release.yml:80` |
+| 文档 | 架构、IPC、错误码、兼容矩阵和测试索引已随 `MW-01` 建立。 | `docs/development/architecture.md`、`tests/INDEX.md:1-6` |
+| 测试 | 隔离变量含 `MIDWAY_DISABLE_HOST_RUNTIME=1` | `.env.test.example:19-20` |
+| 测试 | 全量测试 98/98 属于 `MW-01` 终版，不是本计划的运行时覆盖 | `docs/development/plan/plan-status.md:5` |
+| 外部参照 | `rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926` 的 `project/rk8s-runtime-api`。`ContainerRuntime` 有 name/status/create/start/stop/delete/exec/inspect/list。缺挂载、端口、网络、日志流、统计、PTY、健康检查。核对日期 `2026-12-10`。 | [plan-long.md](plan-long.md) 上游表 |
+
+### 当前缺口
+
+| ID | 缺口 | 影响 | 证据 | 计划动作 |
+|---|---|---|---|---|
+| GAP-01 | 无运行时 crate、能力位和不支持错误 | 后端无法声明自己不会做的操作 | `Cargo.toml:3-5` | RT-12、RT-01 |
+| GAP-02 | 无容器生命周期与取消语义 | 失败请求可能被当成已创建 | `docs/development/architecture.md:59-66` | RT-02 |
+| GAP-03 | 无有界 exec | 输出可以无界增长 | `plan-long.md` MW-03 缺口 | RT-03 |
+| GAP-04 | 无 PTY 会话尺寸与关闭 | 交互会话没有释放语义 | 同上 | RT-04 |
+| GAP-05 | 无允许根之内的挂载判定 | 路径可以逃出允许根 | 同上 | RT-05 |
+| GAP-06 | 无宿主端口冲突模型 | 端口冲突无法用稳定错误表达 | 同上 | RT-06 |
+| GAP-07 | 无项目内网络名保留 | 同名网络无法拒绝 | 同上 | RT-07 |
+| GAP-08 | 无有界容器日志 | 慢消费者可以撑大内存 | 同上 | RT-08 |
+| GAP-09 | 无单条资源采样 | 统计可能变成无界序列 | 同上 | RT-09 |
+| GAP-10 | 无健康状态，且没有「不启动探针」的证明 | 调用方会以为状态查询执行了命令 | 同上 | RT-10 |
+| GAP-11 | 事件环的 `name` 仍是开放字符串，尚无四个生命周期名称 | GUI 后续无法订阅运行时名称 | `crates/midway-daemon/src/events.rs:16`、`crates/midway-daemon/src/events.rs:27` | RT-11 |
+| GAP-12 | 无归档条目、体积、压缩比上限 | 后续镜像层没有拒绝点 | `plan-long.md` SB-01 | BD-01 |
+| GAP-13 | 无归档路径与链接目标限制 | 解包路径可以逃出目标目录 | 同上 | BD-02 |
+| GAP-14 | 无文档字节与深度上限 | 后续 YAML 没有拒绝点 | 同上 | BD-03 |
+| GAP-15 | 无独立资源账本 | 不能记录容器、虚拟机、网络、进程、端口的归属 | `crates/midway-core/src/state/mod.rs:11-15` | LG-01 |
+| GAP-16 | 无纯对账函数 | 后端会出现各自的清理规则 | `plan-long.md` SB-03 | LG-02 |
+| GAP-17 | 无 GUI 栈对照，也未记录事件帧的身份限制 | 选型会在测量之前被写死 | `plan-long.md` UI-01 | GS-01 |
+| GAP-18 | 路线图尚未改到本计划的交付状态 | 下游会重复认领 | `plan-status.md` 第六节 | HO-01 |
+
+## 与其它计划的关系
+
+| 计划/文档 | 关系 | 本计划处理 |
+|---|---|---|
+| [plan-long.md](plan-long.md) | `MW-03` 与 `SB-01` 由本计划排期。`SB-02`、`SB-03` 只做基线切片。`UI-01` 只做对照，不完成选型。 | 登记时把 `MW-03`、`SB-01` 改为已排期。`HO-01` 再按完成判据改状态。 |
+| [plan-status.md](plan-status.md) | 单一执行状况视图 | 本文件建立时登记为未启动。每卡同变更更新。 |
+| [plan-20261210-foundation-bootstrap.md](plan-20261210-foundation-bootstrap.md) | 前置。认领 `DEP-FB-04` 与 `DEFER-FB-02`。 | 不重做控制面。`DEFER-FB-02` 在 `HO-01` 关闭。 |
+| `docs/error-codes.md`、`docs/development/ipc-protocol.md`、`docs/development/architecture.md` | 契约事实源 | 引入错误码或事件名称的卡同卡更新。 |
+| `rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926:project/rk8s-runtime-api` | 行为清单，不引入 Cargo 依赖 | `DEP-RC-02`、`ADR-RC-01` |
+
+## 评审结论与修订记录
+
+| 维度 | 结论 | 修订动作 |
+|---|---|---|
+| 合理性 | 平台后端和 Compose 执行都要先有同一套拒绝语义 | 本计划只做契约、预算和账本 |
+| 可行性 | 假后端与纯函数不需要宿主虚拟化 | 真实后端留在 `DEFER-RC-02` |
+| 任务卡粒度 | 每卡一个行为轴，公开类型变更用 `M`，无 `L`/`XL` | 写集相交的卡排成一条链 |
+| 依赖与顺序 | 链无环。任务边只指向直接前驱。外部前提写成 `DEP-*` | 实施顺序与各卡 `Dependencies` 使用同一条任务边 |
+| 完整性 | 每个新错误码有目录行、标签和测试 | 不另开补文档卡 |
+| 安全性 | 缺能力、取消、路径逃逸、超限都不留下资源或文件 | 常数见 `ADR-RC-03`、`ADR-RC-06` |
+| 功能正确性 | 成功、取消、不支持分属各卡的验收 | 事件名称封闭 |
+| 接口兼容 | 不增加 IPC 请求种类，不改 `STATE_SCHEMA_VERSION` | 新错误类别是加法 |
+| 跨平台一致性 | 契约测试三端同一 target。符号链接按操作系统分别编译 | 索引写明平台集 |
+| 数据流与控制流 | 取消发生在提交之前。对账不写文件 | `ADR-RC-07` |
+| 性能与容量 | 日志、归档、文档都有字节上限 | `ADR-RC-06` |
+| 可靠性与容错 | 账本用新文件，旧二进制忽略它 | 不迁移 `state.json` |
+| 可维护性 | 错误码仍只在 `midway-core` 目录 | 运行时 crate 只依赖 core |
+
+### 修订历史
+
+| 时间 | 触发 | 变更内容 | 原卡 → 新卡 | 受影响的引用 |
+|---|---|---|---|---|
+| `2026-12-14 15:50:37 UTC` | 初版成稿 | 18 张卡。`MW-03` 契约、`SB-01` 预算、账本基线、`UI-01` 对照 | — | 实施顺序、依赖登记、审计表、里程碑、`plan-status.md`、`plan-long.md` |
+| `2026-12-14 16:10:15 UTC` | 登记前按目录重计落点 | 原 crate 卡有 6 个落点，超过 M 的 4。拆出 `RT-01` 只登记 `Runtime` 类别。crate 卡改为 `RT-02`。`RT-12` 不再改 `lifecycle/`。其后编号与版本顺延。19 张卡，实现卡 17 张，版本 `0.1.20` 至 `0.1.36`。该重编号违反 G-09，不作为最终编号 | 原 `RT-01` → `RT-01` + `RT-02`；原 `RT-02..RT-11` → `RT-03..RT-12` | 实施顺序、版本表、审计表、追溯表、里程碑 |
+| `2026-12-15 03:36:48 UTC` | R1 双审 FAIL 后按 G-09 纠正 | 撤销 16:10:15 的重编号。G-09 不可豁免，原编号留在主轴。crate 卡收回 `RT-01`。15:50:37 的 `RT-02` 至 `RT-11` 收回原编号。错误类别卡追加为 `RT-12`，写明自 `RT-01` 拆出。`RT-01` 写明拆出 `RT-12`。任务卡 `UI-01` 改名为 `GS-01`，路线图能力 `UI-01` 不改。会发版卡的 Rollback mode 改为 `immutable-release`。入口卡改为 `RT-12`。R1 的 P1 与 P2 由本修订关闭。审查结果保持 FAIL，不记 PASS。Hermes 曾建议在错误编号上补拆出句而不再改号。台账当时引用的是尚未 PASS 的工作区编号。本行按 G-09 收回原编号，同一次修订改完 `plan-status.md` 与 `plan-long.md`。 | 纠正前类别 `RT-01` → `RT-12`；纠正前 crate `RT-02` → `RT-01`；纠正前 `RT-03`..`RT-12` → `RT-02`..`RT-11`；任务 `UI-01` → `GS-01` | 实施顺序、依赖登记、版本表、审计表、追溯表、测试矩阵、里程碑、风险表、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 03:50:38 UTC` | 事实锚点与依赖摘要 | 事实表、`ADR-RC-05`、`GS-01` 证据改为 `publish` 接收 `RedactedString`，帧字段 `detail` 保存 `to_string()` 的结果。依赖摘要改为任务边只指向直接前驱，外部前提写成 `DEP-*`。评审记录表去掉分隔行后的空行。 | — | 事实表、`ADR-RC-05`、`GS-01`、评审结论 |
+| `2026-12-15 04:06:46 UTC` | R2 双审 FAIL | 完成判据改为反映 `HO-01` 的九条断言。`plan-long.md` 索引把 `0.1.20` 至 `0.1.36` 记在 17 张实现卡上，含 `RT-12`。`plan-status.md` 文首快照改为本次写入时间。R2 的 P2 由本修订关闭。审查结果保持 FAIL，不记 PASS。 | — | 完成判据、评审记录、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 04:20:50 UTC` | R3 一审 FAIL | `plan-status.md` 执行摘要里的登记时间写成 `2026-12-14 16:10:15 UTC`。文首快照改为本次写入时间。R3 的 OpenCode `PASS` 针对上一版字节，不覆盖本行之后的文本。Hermes 的 P2 由本修订关闭。入口卡仍不可开工。 | — | `plan-status.md`、评审记录 |
+| `2026-12-15 04:33:47 UTC` | R4 双审 FAIL | 删去评审表里 R3 OpenCode 的 `PASS` 行。该结论只属于 `2026-12-15 04:06:46 UTC` 的字节，表内 Result 不再出现 `PASS`。R4 的 P2 由本修订关闭。入口卡仍不可开工。 | — | 评审记录 |
+| `2026-12-15 06:44:38 UTC` | 仓库外 R5 双审 PASS 后开工 `RT-12` | 登记 `Runtime`、退出码 30 与 `MW-RT-001`，并让 `category_label` 返回 `Runtime`。既有 `error_catalog` 的域名单与精确码表同卡放行 `RT`。`RT-12` 改为 `in-progress` / `locally-accepted`。计划级 `PASS` 仍只在仓库外 R5 报告，摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d`。本表不追加计划级 `PASS` 行。不 bump，不提交。 | — | `RT-12`、事实表、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 06:57:15 UTC` | `RT-12` 卡级 ER-05 通过后做 C 组版本 bump | 仓库外 OpenCode 与 Hermes 对计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c` 与十个文件哈希各给出 `VERDICT: PASS`，P0、P1、P2 都是 0。评审记录追加这两行，并写明不覆盖本行，也不覆盖 `0.1.20`。权威版本改为 `0.1.20`。`architecture.md` 的工作区版本句与 `README.md` 的当前版本例句同步。`README.md` 不在被审写集内，本次只同步用户可见的版本例句，不新增落点。`RT-12` 保持 `in-progress` / `locally-accepted`。不记 `done`，不关闭 `DEFER-FB-02`，不把 `DEP-RC-01` 记为接收完成，不改 `MW-03` 与 `SB-01` 的已排期。C 组 ④ 至 ⑨ 与 D 组留到实测之后写入。 | — | `RT-12`、事实表、评审记录、`Cargo.toml`、`README.md`、`architecture.md`、`plan-status.md`、`plan-long.md` |
+| `2026-12-15 07:01:13 UTC` | 写入 `RT-12` 的 C 组 ④ 至 ⑥ | `cargo +nightly fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` 在 `2026-12-15 06:57:55 UTC` exit 0。`source .env.test && cargo nextest run --all --no-fail-fast --retries 2` 在 `2026-12-15 06:59:32 UTC` 为 99/99 PASS，run `f61c7f88-8a42-4a78-8533-be7beb2b71cd`。`cargo build --release` 在 `2026-12-15 06:59:54 UTC` exit 0。隔离安装的 `midway --version` 为 `midway 0.1.20`，`version --json` 的 `data.version` 为 `"0.1.20"`，时间 `2026-12-15 06:59:55 UTC`。本提交执行 C 组 ⑦。⑧⑨ 与 D 组尚未写入。`RT-12` 保持 `in-progress` / `locally-accepted`。 | — | `RT-12`、`plan-status.md`、`plan-long.md` |
+
+## 已决议设计决策
+
+实现时若要偏离本节，先改本计划。未写成 Accepted 的选型不得在代码里锁死。
+
+### ADR-RC-01: 运行时类型归 Midway，不依赖 rk8s crate
+
+- **Status:** Accepted
+- **Context:** `rk8s-runtime-api` 为 `publish = false`，且缺少挂载、端口、网络、日志、统计、PTY 和健康检查。`MW-01` 没有引入 rk8s 代码。
+- **Decision:** 新建 workspace 成员 `crates/midway-runtime`。它只依赖 `midway-core`、`serde`、`thiserror`。trait 是同步的。公共类型只有请求、状态、能力位和错误，没有宿主句柄、文件描述符或进程句柄。
+- **Alternatives considered:** 路径依赖 rk8s。拒绝原因是无法随 Midway 扩展缺口字段，并会把未发布的 crate 引进 workspace。
+- **Platform impact:** 三端共用这一个 crate。平台后端以后各自实现 trait，不在本计划出现。
+- **Consequences:** 上游 trait 的方法名只作清单。名称以本计划各卡为准。
+- **Revisit when:** rk8s 发布含上述缺口字段的稳定版本，并有人提出替换。
+
+### ADR-RC-02: 错误码仍只登记在 midway-core
+
+- **Status:** Accepted
+- **Context:** `category_label` 全匹配现有四个类别。新增类别而不改该函数会编译失败。
+- **Decision:** 新类别与退出码为：`Runtime` / `30`、`Bounds` / `40`、`Ledger` / `50`。全部 `retryable = false`。代码表见下。已有代码不改义。
+- **Alternatives considered:** 把运行时错误只放在 `midway-runtime`。拒绝原因是 CLI 与目录会有第二份事实源。
+- **Platform impact:** 三端同一目录。本计划没有新的 CLI 子命令，因此不改命令帮助。
+- **Consequences:** 引入新类别的卡必须同时改 `catalog.rs` 与 `envelope/mod.rs` 的 `category_label`。
+- **Revisit when:** 某类别需要可重试语义。
+
+| 代码 | 卡 | 含义 |
+|---|---|---|
+| `MW-RT-001` | RT-12 | 能力未声明。资源数不变 |
+| `MW-RT-002` | RT-02 | 容器名冲突 |
+| `MW-RT-003` | RT-02 | 容器不存在 |
+| `MW-RT-004` | RT-02 | 提交前取消。记录数不变 |
+| `MW-RT-005` | RT-03 | exec 标准输出超过 65536 字节 |
+| `MW-RT-006` | RT-04 | PTY 尺寸非法或会话不存在 |
+| `MW-RT-007` | RT-05 | 挂载路径逃出允许根 |
+| `MW-RT-008` | RT-06 | 宿主端口冲突 |
+| `MW-RT-009` | RT-06 | 宿主端口为 0 |
+| `MW-RT-010` | RT-07 | 网络名为空或冲突 |
+| `MW-RT-011` | RT-08 | 单条日志超过 16384 字节 |
+| `MW-RT-012` | RT-11 | 事件名称不在封闭词汇内 |
+| `MW-BND-001` | BD-01 | 归档条目数、体积或压缩比超限 |
+| `MW-BND-002` | BD-02 | 归档路径或链接目标逃出目标目录 |
+| `MW-BND-003` | BD-03 | 文档字节或深度超限 |
+| `MW-LED-001` | LG-01 | 账本 schema 不是 1 |
+| `MW-LED-002` | LG-02 | 对账输入的 kind 未知。不产出计划 |
+
+### ADR-RC-03: 缺能力与取消都不提交
+
+- **Status:** Accepted
+- **Context:** 完成判据要求拒绝后无资源变更。
+- **Decision:** `RuntimeCaps` 是能力位集合。未置位的操作返回 `MW-RT-001`，并且不写该操作的存储。`CancelFlag` 在写入之前检查；已取消时返回 `MW-RT-004`，存储与调用前相同。
+- **Alternatives considered:** 用 `Option` 表示不支持。拒绝原因是调用方无法区分「没有这种对象」和「后端不会做」。
+- **Platform impact:** 三端相同。
+- **Consequences:** 每个会改存储的卡都要有一条不支持用例和一条取消用例，除只读采样卡按该卡验收所列。
+- **Revisit when:** 出现需要部分提交的操作。本计划不允许。
+
+### ADR-RC-04: 假后端不做宿主 I/O
+
+- **Status:** Accepted
+- **Context:** `MIDWAY_DISABLE_HOST_RUNTIME=1` 是现有测试隔离。
+- **Decision:** `FakeRuntime` 只保存内存记录。它不打开套接字，不调用 `mount`，不创建进程。`probes_started` 计数保持 0。
+- **Alternatives considered:** 在测试里调用 Docker。拒绝原因是本计划的平台集无法用本机 Docker 代表三端。
+- **Platform impact:** 三端跑同一假后端。
+- **Consequences:** 真实执行留到平台后端计划。
+- **Revisit when:** `MW-04` 引入 live 测试。
+
+### ADR-RC-05: 事件沿用 IPC v1 帧
+
+- **Status:** Accepted
+- **Context:** `publish` 接收 `RedactedString`。帧字段 `detail` 保存 `to_string()` 的结果 `[REDACTED]`。给 `Event` 加字段会破坏 `deny_unknown_fields` 的旧解码器。协议版本仍是 `[1, 1]`。
+- **Decision:** 成功的 create、start、stop、delete 各发布一个名称：`runtime.container.created`、`runtime.container.started`、`runtime.container.stopped`、`runtime.container.deleted`。`detail` 仍是脱敏后的 `[REDACTED]`。容器 id 不进入帧。取消不发布。其它名称返回 `MW-RT-012`。`IpcRequest` 仍只有 `Hello`、`Status`、`SubscribeEvents`。
+- **Alternatives considered:** 把 id 编码进 `name`。拒绝原因是名称不再是封闭词汇。
+- **Platform impact:** 三端同一帧。
+- **Consequences:** 订阅方能看到「发生了哪类生命周期事件」和游标，不能从帧还原容器 id。`DEFER-RC-01`。
+- **Revisit when:** 有计划提升 IPC 版本并给出旧客户端兼容窗口。
+
+### ADR-RC-06: 预算常数
+
+- **Status:** Accepted
+- **Context:** `SB-01` 要求在构建模型或写盘之前拒绝超限输入。
+- **Decision:** 常数为：文档字节 `1_048_576`；文档深度 `32`；归档条目 `10_000`；单条声明未压缩大小 `67_108_864`（64 MiB）；声明未压缩合计 `268_435_456`（256 MiB）；`declared_uncompressed / compressed` 大于 `100` 时拒绝，`compressed = 0` 直接拒绝。exec 标准输出 `65_536`。PTY 的列和行都在 `1..=512`。日志保留 `256` 条，单条 `16_384` 字节。这些函数在拒绝时不调用写入回调。
+- **Alternatives considered:** 先接入解压库再限制。拒绝原因是本计划不拉镜像，解压实现会变成第二个行为轴。
+- **Platform impact:** 纯函数，三端相同。
+- **Consequences:** `MW-02` 与 `DC-01` 必须调用这些函数才能开始写层或建模型。见 `DEP-RC-03`。
+- **Revisit when:** 真实层体积测量要求改上限。改上限须新卡，不在本计划内改常数。
+
+文档深度算法：先比字节长度。扫描时忽略双引号字符串内的括号，字符串支持反斜杠转义。花括号与方括号的嵌套超过 32 即失败。不在引号内时，行首空格数除以 2 的商超过 32 即失败。行首出现制表符即失败。不调用 serde。
+
+### ADR-RC-07: 账本是隔离根内的新文件
+
+- **Status:** Accepted
+- **Context:** 给 `MidwayState` 加字段会破坏拒绝未知字段的旧二进制。
+- **Decision:** 账本文件名为隔离根下的 `resources.json`，`schema_version` 为 `1`。记录字段为 `id`、`kind`（`container`、`vm`、`network`、`process`、`port`）、`owner`、`phase`（`pending`、`committed`、`released`）。不读写 `state.json` 或 `config.toml`，不改 `STATE_SCHEMA_VERSION`。对账函数只返回 `keep`、`cleanup`、`adopt`，不写文件，不枚举操作系统进程。
+- **Alternatives considered:** 把记录放进 `MidwayState` 并升到 schema 2。拒绝原因是旧二进制会拒绝用户现有状态文件。
+- **Platform impact:** 路径仍走 `MidwayPaths` 的隔离根。三端文件名相同。
+- **Consequences:** 真实进程回收仍要等后端。本计划只固定模型。
+- **Revisit when:** 后端需要把 `pending` 记录转成真实资源。
+
+### ADR-RC-08: GUI 对照不选定框架
+
+- **Status:** Accepted
+- **Context:** `UI-01` 的长期非目标是提前锁定框架。事件帧目前不能携带容器 id。
+- **Decision:** 任务 `GS-01` 只写 `docs/development/ui-01-spike.md`。能力编号仍是 `UI-01`。三个二级标题为 GPUI、Tauri、Iced。每节有五个三级标题：打包模型、空闲资源、终端输入、可访问性、事件游标。事件游标节必须包含这句：「IPC v1 的事件 detail 恒为 [REDACTED]，容器 id 不在事件帧上」。文档必须包含「本计划不选定框架」。不改 `src`、`Cargo.toml`、`Cargo.lock`。
+- **Alternatives considered:** 本卡做三个可运行原型。拒绝原因是超过 spike 的 2 人日上限，并且会碰生产依赖。
+- **Platform impact:** 文档不声称三端已经测量。
+- **Consequences:** GUI 实现仍须另一次 ADR 选定框架。`DEFER-RC-05`、`DEFER-RC-06`。
+- **Revisit when:** 那次 ADR 开工。
+
+### ADR-RC-09: 本计划的 D 组矩阵
+
+- **Status:** Accepted
+- **Context:** 每张会推送的卡都触发同一套远端作业。把每个作业写进 `Verification` 会把全局门算进 G-03。
+- **Decision:** D 组不计入各卡 `VER`。会发版卡在 C 组 ⑧⑨ 之后记录：`ci.yml` 的 `fmt-clippy`、`test`（`ubuntu-latest`、`macos-latest`、`windows-latest`）、`idle-budget`（同上三端）、`idle-summary` 均为 `success`，`event=push`，`headBranch=main`，`headSha` 等于该卡 `REMOTE_SHA`。`release.yml` 的 `release` 与 `verify-release` 及其开工时现场提取的矩阵维均为 `success`，`event=push`，`headBranch` 等于 `v<该卡版本>`，`headSha` 等于同一 `REMOTE_SHA`。版本来自 package 名 `midway`。单独推送的 `no-release` 卡只记录 `ci.yml` 的上述 push 条件，不建 tag。
+- **Alternatives considered:** 每卡复制全部 `gh run` 命令到 `Verification`。拒绝原因是那些命令是 ER-04 全局门。
+- **Platform impact:** 本地命令只证明 macOS。Linux 与 Windows 只来自上述矩阵。
+- **Consequences:** 作业名若在开工前变了，按 ER-02 改本 ADR 再开工。
+- **Revisit when:** workflow 增减作业。
+
+## 全局工程约束
+
+以下各项对所有卡生效。
+
+- **GC-01 至 GC-13** 按 [计划模板](plan-template.md) 执行。与本计划有关的具体化如下。
+- 测试从仓库根执行 `source .env.test`。`MIDWAY_DISABLE_HOST_RUNTIME` 保持为 `1`。
+- 新生产代码不新增裸 `unwrap()`、`expect()` 或 `panic!()`。
+- 本计划不修改 `IpcRequest` 的种类，不修改 `STATE_SCHEMA_VERSION`。
+- 会发版卡的 C 组按模板 ER-04 的 ① 至 ⑨ 执行。权威版本在根 `Cargo.toml` 的 `workspace.package.version`。`Cargo.lock` 只由 `cargo build` 刷新。`GH_REPO=libra-tools/midway`。发布包名是 `midway`。
+- D 组取证按 `ADR-RC-09`。
+- 每卡同变更更新本文件该卡的 `Lifecycle / Acceptance` 与 `plan-status.md`。这两份文件属于写集，不计入 G-04 的生产文件数。
+
+## 执行检查必备需求（强制）
+
+`ER-01` 至 `ER-14` 按模板执行，不在此复写命令。本计划没有冷启动例外。`Full-suite trigger` 为 `T-1` 的卡，在已 bump 的树上执行 `source .env.test && cargo nextest run --all --no-fail-fast --retries 2`。该命令不写入各卡 `Verification`。
+
+## 实施顺序
+
+写集在 `crates/midway-runtime/src/lib.rs`、`crates/midway-core/src/error/catalog.rs`、`docs/error-codes.md`、`tests/INDEX.md`、本文件和 `plan-status.md` 上相交，因此整条链串行。语义上后面的契约卡依赖 `RT-12` 登记的类别和 `RT-01` 的 `FakeRuntime`；边仍然指向直接前驱，避免并发。
+
+- `RT-12` → `RT-01`
+- `RT-01` → `RT-02`
+- `RT-02` → `RT-03`
+- `RT-03` → `RT-04`
+- `RT-04` → `RT-05`
+- `RT-05` → `RT-06`
+- `RT-06` → `RT-07`
+- `RT-07` → `RT-08`
+- `RT-08` → `RT-09`
+- `RT-09` → `RT-10`
+- `RT-10` → `RT-11`
+- `RT-11` → `BD-01`
+- `BD-01` → `BD-02`
+- `BD-02` → `BD-03`
+- `BD-03` → `LG-01`
+- `LG-01` → `LG-02`
+- `LG-02` → `GS-01`
+- `GS-01` → `HO-01`
+
+### 依赖登记表
+
+| ID | direction | 类型 | 对象 | Owner | 产物与可用性判据 | 证据 | 超时与失败策略 |
+|---|---|---|---|---|---|---|---|
+| DEP-RC-01 | incoming | 跨计划 | `plan-20261210-foundation-bootstrap.md` 的 `DEP-FB-04` | 本计划 | workspace、错误目录、IPC v1、daemon、CLI JSON、`.env.test.example` 已在 `main` | `HEAD=7d7535556b8c9c601300f7f46208b2e082f634ae0c9f1ae34e9b3b5a87842e4c`；`v0.1.19`；收口 CI `49151808435` 8/8 success | 基线提交不在 `main` 时停止，不另找替代契约 |
+| DEP-RC-02 | incoming | 上游 rk8s | `rk8s-dev/rk8s@c862eea340b63aef22435614793cc668aa77b926:project/rk8s-runtime-api` | 本计划 | 只读清单。不加入 `Cargo.toml` | `plan-long.md` 上游表，核对日期 `2026-12-10` | 路径无法再读时停止并记录，不改用浮动 `main` |
+| DEP-RC-03 | outgoing | 跨计划 | 未来的 `MW-02`、`DC-01` 计划 | 接收方计划（尚未建立） | 必须调用 `BD-01`、`BD-02`、`BD-03` 的函数之后才能写层或建模型 | 本文件 `ADR-RC-06` | 接收方未建立前，本计划不实现拉取或解析 |
+| DEP-RC-04 | outgoing | 跨计划 | 未来的 `MW-04`、`MW-05`、`MW-06`、`MW-07` | 接收方计划（尚未建立） | 实现本文件的 trait，而不是另起一套错误码 | `ADR-RC-01`、`ADR-RC-02` | 接收方未建立前，本计划不启动宿主运行时 |
+| DEP-RC-05 | outgoing | 跨计划 | 未来的 GUI 实现计划 | 接收方计划（尚未建立） | 先有选定框架的 ADR，再改生产 GUI 代码 | `ADR-RC-08` | 本计划的 spike 不解锁 GUI 实现 |
+
+### 发布分组与并发窗口
+
+无 `REL-*`。每张 `implementation` 卡独立发布。下表只记录版本顺序。
+
+| 卡 | 发布版本 |
+|---|---|
+| RT-12 | `0.1.20` |
+| RT-01 | `0.1.21` |
+| RT-02 | `0.1.22` |
+| RT-03 | `0.1.23` |
+| RT-04 | `0.1.24` |
+| RT-05 | `0.1.25` |
+| RT-06 | `0.1.26` |
+| RT-07 | `0.1.27` |
+| RT-08 | `0.1.28` |
+| RT-09 | `0.1.29` |
+| RT-10 | `0.1.30` |
+| RT-11 | `0.1.31` |
+| BD-01 | `0.1.32` |
+| BD-02 | `0.1.33` |
+| BD-03 | `0.1.34` |
+| LG-01 | `0.1.35` |
+| LG-02 | `0.1.36` |
+| GS-01 | `no-release` |
+| HO-01 | `no-release` |
+
+**并发声明:** 全串行。
+
+**发布者:** 同一时刻只有一个协调者执行 C 组的 bump、构建、安装、提交、推送和 `gh release create`，并跟踪 D 组。
+
+**交付路径:** 直推 `main`（`libra push origin main`）。
+
+**审查者:** OpenCode 与 Hermes。二者都不是该卡的实现者。计划级双审通过之前，`RT-12` 不得改为 `in-progress`。该条件已由仓库外 R5 满足，见文首。本卡的 ER-05 已由仓库外 OpenCode 与 Hermes 各给一次 `VERDICT: PASS`。范围是计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c` 与评审记录里的十个文件哈希，不覆盖本修订，也不覆盖 `0.1.20`。
+
+**发布窗口顺序:** 版本表从 `0.1.20` 到 `0.1.36`，然后 `GS-01`，然后 `HO-01`。
+
+### Phase 0: 契约与预算
+
+**目标:** 假后端和纯函数覆盖 `MW-03` 与 `SB-01` 的初步完成判据，并写下账本与 GUI 对照。
+
+**进入条件:**
+
+- `DEP-RC-01` 的 `HEAD` 仍是上表那一枚，或 ER-02 已把行号刷新到更新的 `main`
+- OpenCode 与 Hermes 对本文件的计划级审查都是 `VERDICT: PASS`
+
+**退出条件:**
+
+- 全部 19 张任务卡均为 `done / complete`
+- `0.1.20` 至 `0.1.36` 的 Release 与 `ADR-RC-09` 的 D 组齐全
+- 「完成判据」的全量收口门全绿
+
+### Phase 1: 不适用
+
+**目标:** 不适用。真实后端、镜像拉取和 Compose 解析不在本计划。
+
+**进入条件:**
+
+- 不适用
+
+**退出条件:**
+
+- 不适用
+
+## 任务卡
+
+### 字段全局默认与例外
+
+- **Release boundary 默认:** `independent`
+- **Task type 默认:** `implementation`
+- **Version increment 默认:** `patch`
+- **Rollback mode 默认:** `immutable-release`。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。`no-release` 卡偏离为 `revert`。
+- **Platform set 默认:** `linux, macos, windows`。本地验收位置是 `[local:macos]`。Linux 与 Windows 由 `ADR-RC-09` 覆盖。
+- **Migration and rollback 默认:** `N/A`。不修改 `STATE_SCHEMA_VERSION`，不读写 `state.json` 或 `config.toml`。
+- **Security and privacy 默认:** 继承 GC-07、GC-11、GC-13。从仓库根 `source .env.test`。不连接宿主容器引擎。
+- **Performance budget 默认:** 继承 GC-10 与 `ADR-RC-06`。
+
+**默认覆盖:**
+
+| 任务 | 偏离的字段 | 取值与理由 |
+|---|---|---|
+| GS-01 | Release boundary、Version increment、Task type、Rollback mode | `no-release`、`N/A`、`spike`、`revert`。不改生产代码 |
+| HO-01 | Release boundary、Version increment、Task type、Rollback mode | `no-release`、`N/A`、`handoff`、`revert` |
+| 全部 `implementation` | Full-suite trigger | `T-1`：修改 `midway-runtime` 或错误目录或账本 schema |
+
+**规则 waiver:** 无。
+
+#### 任务卡粒度审计表
+
+| 任务 | type | axis | recovery | complete | self-contained | AC | VER | landing / prod-files | scope | platforms | deps | writeset | release | split-from | exception |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| RT-12 | implementation | Runtime 错误类别 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 2/2 | M | linux,macos,windows | DEP-RC-01 | 序列化于链首 | independent | RT-01 | N/A |
+| RT-01 | implementation | 能力查询与不支持错误 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 3/8 | 2/8 | 4/5 | M | linux,macos,windows | RT-12,DEP-RC-01,DEP-RC-02 | 序列化于 RT-12 | independent | N/A | N/A |
+| RT-02 | implementation | 容器生命周期与取消 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 8/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-01 | 序列化于 RT-01 | independent | N/A | N/A |
+| RT-03 | implementation | 有界 exec | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 5/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-02 | 序列化于 RT-02 | independent | N/A | N/A |
+| RT-04 | implementation | PTY 会话 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 8/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-03 | 序列化于 RT-03 | independent | N/A | N/A |
+| RT-05 | implementation | 允许根挂载判定 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 6/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-04 | 序列化于 RT-04 | independent | N/A | N/A |
+| RT-06 | implementation | 宿主端口绑定 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-05 | 序列化于 RT-05 | independent | N/A | N/A |
+| RT-07 | implementation | 项目网络名 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-06 | 序列化于 RT-06 | independent | N/A | N/A |
+| RT-08 | implementation | 有界容器日志 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 5/8 | 1/8 | 3/4 | M | linux,macos,windows | RT-07 | 序列化于 RT-07 | independent | N/A | N/A |
+| RT-09 | implementation | 单条资源采样 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 2/8 | 1/8 | 2/3 | M | linux,macos,windows | RT-08 | 序列化于 RT-08 | independent | N/A | N/A |
+| RT-10 | implementation | 健康状态而不执行探针 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 2/3 | M | linux,macos,windows | RT-09 | 序列化于 RT-09 | independent | N/A | N/A |
+| RT-11 | implementation | 生命周期事件名称 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 4/5 | M | linux,macos,windows | RT-10 | 序列化于 RT-10 | independent | N/A | N/A |
+| BD-01 | implementation | 归档体积预算 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 6/8 | 1/8 | 3/5 | M | linux,macos,windows | RT-11 | 序列化于 RT-11 | independent | N/A | N/A |
+| BD-02 | implementation | 归档路径限制 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 2/3 | M | linux,macos,windows | BD-01 | 序列化于 BD-01 | independent | N/A | N/A |
+| BD-03 | implementation | 文档字节与深度 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 8/8 | 1/8 | 2/3 | M | linux,macos,windows | BD-02 | 序列化于 BD-02 | independent | N/A | N/A |
+| LG-01 | implementation | 资源账本文件 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 4/8 | 1/8 | 3/4 | M | linux,macos,windows | BD-03 | 序列化于 BD-03 | independent | N/A | N/A |
+| LG-02 | implementation | 纯对账 | immutable-release：下一补丁，tag 与 Release 保留 | yes | yes | 7/8 | 1/8 | 2/3 | M | linux,macos,windows | LG-01 | 序列化于 LG-01 | independent | N/A | N/A |
+| GS-01 | spike | GUI 三栈对照 | 删除本卡文档即撤回 | yes | yes | 7/8 | 2/8 | 0/0 | M | agnostic | LG-02 | 序列化于 LG-02 | no-release | N/A | N/A |
+| HO-01 | handoff | 路线图状态移交 | revert 本卡文档 | yes | yes | 9/20 | 1/20 | 0/0 | S | agnostic | GS-01 | 序列化于 GS-01 | no-release | N/A | N/A |
+
+#### Verification 判定口径
+
+零命中守卫使用模板中的三段 `rg` 退出码写法。本卡新增测试在命令末尾标 `(new)`。D 组不写入下列复选框。
+
+### Task RT-12: Runtime 错误类别
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** in-progress / locally-accepted
+
+**Description:** 在 `midway-core` 登记类别 `Runtime`、退出码 30 和代码 `MW-RT-001`。`category_label` 对这个类别返回 `Runtime`。本卡不创建运行时 crate。本卡自 `RT-01` 拆出。
+
+**Out of scope:**
+
+- `midway-runtime` crate 与假后端：由 RT-01 承接
+- 其余 `MW-RT-*` 代码：由 RT-02 至 RT-11 各自登记
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| `ErrorCategory` 含 `Runtime` | `crates/midway-core/src/error/catalog.rs:6-12` |
+| `MW-RT-001` 退出码 30，`retryable` 为 false | `crates/midway-core/src/error/catalog.rs:58` |
+| `category_label` 对 `Runtime` 返回 `Runtime` | `crates/midway-core/src/envelope/mod.rs:81-89` |
+| 本地验收 | `2026-12-15 06:42:31 UTC`，`[local:macos]`。`source .env.test && cargo nextest run -p midway-core --test runtime_category`：1/1 PASS（run `a4914ec8-59c2-4c69-9d6a-0f3119a543a0`）。同次 `error_catalog` 6/6 PASS。`cargo clippy --all-targets --all-features -- -D warnings` exit 0。版本仍是 `0.1.19` |
+| 卡级 ER-05 | `2026-12-15 06:57:15 UTC` 登记。OpenCode 与 Hermes 的仓库外报告首行都是 `VERDICT: PASS`，P0、P1、P2 都是 0。被审计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`。该结论不覆盖本行，也不覆盖 `0.1.20` |
+| 版本 bump | `2026-12-15 06:57:15 UTC` 将根 `Cargo.toml` 的 `workspace.package.version` 改为 `0.1.20`。C 组 ④ 至 ⑥ 见下列行。本提交是 C 组 ⑦。⑧⑨ 尚未写入 |
+| C 组 ④ fmt | `2026-12-15 06:57:55 UTC`，`[local:macos]`。`cargo +nightly fmt --all --check` exit 0 |
+| C 组 ④ clippy | `2026-12-15 06:57:55 UTC`，`[local:macos]`。`cargo clippy --all-targets --all-features -- -D warnings` exit 0 |
+| C 组 ④ 全量 | `2026-12-15 06:59:32 UTC`，`[local:macos]`。`source .env.test && cargo nextest run --all --no-fail-fast --retries 2`：99/99 PASS（2 slow），run `f61c7f88-8a42-4a78-8533-be7beb2b71cd` |
+| C 组 ⑤ | `2026-12-15 06:59:54 UTC`，`[local:macos]`。`cargo build --release` exit 0 |
+| C 组 ⑥ | `2026-12-15 06:59:55 UTC`，`[local:macos]`。隔离临时前缀 `cargo install --path crates/midway-cli --locked`。`midway --version` 打印 `midway 0.1.20`。`midway version --json` 的 `data.version` 为 `"0.1.20"` |
+
+**Acceptance criteria:**
+
+- [x] `ERROR_CATALOG` 中 `MW-RT-001` 的类别是 `Runtime`
+- [x] 该代码的退出码是 30
+- [x] 该代码的 `retryable` 是 false
+- [x] `category_label(Runtime)` 返回 `Runtime`
+
+**Verification:**
+
+- [x] `[local:macos] source .env.test && cargo nextest run -p midway-core --test runtime_category` (new)。`2026-12-15 06:42:31 UTC`，1/1 PASS，run `a4914ec8-59c2-4c69-9d6a-0f3119a543a0`
+
+**Full-suite trigger:** `T-1: 新增错误类别与稳定错误码`
+
+**Dependencies:** `DEP-RC-01`。无内部前驱。计划级双审 PASS 是开工条件，不是任务边。
+
+**Implementation write set:** `crates/midway-core/src/error/catalog.rs`、`crates/midway-core/src/envelope/mod.rs`、`crates/midway-core/tests/runtime_category.rs`、`crates/midway-core/tests/error_catalog.rs`（既有 `unique` 与 `exact` 锁定域名单和码表，同卡放行 `RT` 与 `MW-RT-001`）、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`、`docs/development/plan/plan-long.md`、`README.md`（只同步当前版本例句，不计入落点）、根 `Cargo.toml`（C 组权威版本；`Cargo.lock` 只由 `cargo build` 刷新）
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加类别 `Runtime`、退出码 30 和 `MW-RT-001`，`retryable` 为否。`docs/development/architecture.md` 的退出码表增加一行：退出码 30、类别 `Runtime`、代码 `MW-RT-001`。`tests/INDEX.md` 增加 `runtime_category`，平台集 `linux, macos, windows`，gate 为 `.env.test`。无新 CLI 命令。`COMPOSE_COMPATIBILITY.md` 不改。 `architecture.md` 的工作区版本句与 `README.md` 的当前版本例句改为 `0.1.20`。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.19` → `0.1.20`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=Runtime 错误类别; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=2; prod-files=2; scope=M; platforms=linux,macos,windows; deps=DEP-RC-01; writeset=序列化于链首; release=independent; split-from=RT-01; exception=N/A`
+
+### Task RT-01: 运行时 crate 与不支持错误
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 建立 `midway-runtime`。能力未声明时返回 `MW-RT-001`，假后端资源数保持 0。本卡拆出 `RT-12`。
+
+**Out of scope:**
+
+- `Runtime` 类别与 `MW-RT-001` 的目录登记：由 RT-12 承接
+- 生命周期、exec、PTY、挂载、端口、网络、日志、统计、健康检查：由 RT-02 至 RT-10 承接
+- 真实容器：尚未排期，重启条件是 `DEP-RC-04` 的接收计划开工
+- rk8s Cargo 依赖：永久非目标，理由见 `ADR-RC-01`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| workspace 没有 `midway-runtime` | `Cargo.toml:3-5` |
+| `RT-12` 已登记 `Runtime` 与 `MW-RT-001`。本卡不重复登记该类别 | `crates/midway-core/src/error/catalog.rs:11`、`crates/midway-core/src/error/catalog.rs:58` |
+
+**Acceptance criteria:**
+
+- [ ] `cargo metadata` 里存在 package `midway-runtime`，其 normal dependencies 只有 `midway-core`、`serde`、`thiserror`
+- [ ] 假后端缺少被请求的能力时返回 `MW-RT-001`，资源数为 0
+- [ ] `crates/midway-runtime` 源码没有 `docker.sock`、`podman`、`orbstack`
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_caps` (new)
+- [ ] `[local:macos] bash -ec 'if rg -n "docker\.sock|podman|orbstack" crates/midway-runtime; then echo "FAIL: forbidden pattern found"; exit 1; else rc=$?; if [ "$rc" -ne 1 ]; then echo "ERROR: rg failed with exit $rc"; exit "$rc"; fi; echo "OK: zero hits"; fi'` (new)
+
+**Full-suite trigger:** `T-1: 新增 workspace 成员与契约 crate`
+
+**Dependencies:** `RT-12` 的 `Runtime` 类别与 `MW-RT-001`。另有 `DEP-RC-01`、`DEP-RC-02`。
+
+**Implementation write set:** `Cargo.toml`、`crates/midway-runtime/Cargo.toml`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/contract/mod.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-runtime/tests/runtime_caps.rs`、`docs/development/architecture.md`、`COMPOSE_COMPATIBILITY.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 不改：`MW-RT-001` 已由 RT-12 登记。`docs/development/architecture.md` 增加「运行时契约」节，写明此 crate 不访问宿主运行时。`COMPOSE_COMPATIBILITY.md` 的 `unsupported` 节加一句：运行时 crate 的存在不表示宿主 Compose 已经执行。`tests/INDEX.md` 增加 `runtime_caps` 行，平台集 `linux, macos, windows`，gate 为 `.env.test`。无新 CLI 命令文档。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.20` → `0.1.21`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=能力查询与不支持错误; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=3/8; VER=2/8; landing=4; prod-files=5; scope=M; platforms=linux,macos,windows; deps=RT-12,DEP-RC-01,DEP-RC-02; writeset=序列化于 RT-12; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-02: 容器生命周期与取消
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 在假后端上完成 create、start、stop、delete、inspect、list。提交前取消不留下容器。
+
+**Out of scope:**
+
+- exec 与 PTY：由 RT-03、RT-04 承接
+- 事件发布：由 RT-11 承接
+- 真实进程：尚未排期，重启条件见 `DEP-RC-04`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 无生命周期类型。开工时 `RT-01` 应已提供 `FakeRuntime` 与 `MW-RT-001` | `Cargo.toml:3-5`。开工前改为 `RT-01` 引入的 `crates/midway-runtime/src/fake/mod.rs` 行号 |
+
+**Acceptance criteria:**
+
+- [ ] create 之后 list 只含该 id，状态为 `Created`
+- [ ] start 之后状态为 `Running`
+- [ ] stop 之后状态为 `Stopped`
+- [ ] delete 之后 list 为空
+- [ ] 同名第二次 create 返回 `MW-RT-002`，list 长度仍为 1
+- [ ] 未知 id 的 inspect 返回 `MW-RT-003`，资源数与调用前相同
+- [ ] create 在提交前取消时返回 `MW-RT-004`，资源数为 0
+- [ ] 能力关闭时的 create 返回 `MW-RT-001`，资源数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_lifecycle` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-002、MW-RT-003、MW-RT-004`
+
+**Dependencies:** `RT-01`
+
+**Implementation write set:** `crates/midway-runtime/src/lifecycle/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_lifecycle.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-002`、`MW-RT-003`、`MW-RT-004`。`docs/development/architecture.md` 的运行时节增加生命周期状态名。`tests/INDEX.md` 增加 `runtime_lifecycle`。`COMPOSE_COMPATIBILITY.md` 不改：执行等级仍是 `unsupported`。无新 CLI 文档。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.21` → `0.1.22`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=容器生命周期与取消; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=8/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-01; writeset=序列化于 RT-01; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-03: 有界 exec
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 假 exec 返回退出码，并在标准输出超过 65536 字节时拒绝，不保留成功记录。
+
+**Out of scope:**
+
+- 交互式 PTY：由 RT-04 承接
+- 在容器里执行真实命令：尚未排期，重启条件见 `DEP-RC-04`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 尚无 `midway-runtime`，因此没有 exec 模块 | `Cargo.toml:3`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] 已声明 exec 能力，输出长度为 4 字节时，结果退出码为 0
+- [ ] 同一次调用的成功记录数为 1
+- [ ] 输出长度大于 65536 时返回 `MW-RT-005`，成功记录数为 0
+- [ ] 提交前取消返回 `MW-RT-004`，成功记录数为 0
+- [ ] 能力关闭时返回 `MW-RT-001`，成功记录数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_exec` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-005`
+
+**Dependencies:** `RT-02`
+
+**Implementation write set:** `crates/midway-runtime/src/exec/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_exec.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-005`。架构运行时节写明上限 65536。`tests/INDEX.md` 增加 `runtime_exec`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.22` → `0.1.23`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=有界 exec; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=5/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-02; writeset=序列化于 RT-02; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-04: PTY 会话
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 假 PTY 记录列与行，关闭后会话消失。尺寸 0 不创建会话。
+
+**Out of scope:**
+
+- 真实终端与字节流：尚未排期，重启条件是 GUI 或后端计划需要可输入的 PTY
+- 把 PTY 尺寸放进 IPC 帧：永久非目标，直到 `DEFER-RC-01`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 尚无 `midway-runtime`，因此没有 pty 模块 | `Cargo.toml:3`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] attach 请求 80 与 24 后，读取到的列是 80、行是 24
+- [ ] resize 到 40 与 20 后，读取到的列是 40、行是 20
+- [ ] close 之后会话数为 0
+- [ ] 列或行为 0 时返回 `MW-RT-006`，会话数为 0
+- [ ] 能力关闭时返回 `MW-RT-001`，会话数为 0
+- [ ] 列或行为 513 时返回 `MW-RT-006`，会话数为 0
+- [ ] 列与行都为 512 时，读取到的列是 512、行是 512
+- [ ] 提交前取消返回 `MW-RT-004`，会话数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_pty` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-006`
+
+**Dependencies:** `RT-03`
+
+**Implementation write set:** `crates/midway-runtime/src/pty/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_pty.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-006`。架构节写明尺寸闭区间 `1..=512`。`tests/INDEX.md` 增加 `runtime_pty`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.23` → `0.1.24`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=PTY 会话; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=8/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-03; writeset=序列化于 RT-03; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-05: 允许根之内的挂载判定
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 只接受解析后仍在允许根之内的路径。逃逸路径不产生挂载记录，也不发起挂载系统调用。
+
+**Out of scope:**
+
+- 调用操作系统 mount：尚未排期，重启条件见 `DEP-RC-04`
+- 归档条目路径：由 BD-02 承接
+
+**Platform set:** linux, macos, windows。符号链接用例在 Unix 与 Windows 上分别编译，索引分别登记。本地跑 Unix 用例。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 隔离根判定是 `ensure_isolated_write_target`。workspace 还没有挂载模块 | `crates/midway-core/src/paths/mod.rs:261`、`Cargo.toml:3` |
+
+**Acceptance criteria:**
+
+- [ ] 允许根之内的绝对路径形成 1 条挂载记录
+- [ ] 同一次调用的 `mount_syscalls` 为 0
+- [ ] 含 `..` 并逃出允许根的路径返回 `MW-RT-007`，挂载数为 0
+- [ ] 符号链接目标在允许根之外时返回 `MW-RT-007`，挂载数为 0，允许根之外没有新文件
+- [ ] 能力关闭时返回 `MW-RT-001`，挂载数为 0
+- [ ] 提交前取消返回 `MW-RT-004`，挂载数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_mount` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-007`
+
+**Dependencies:** `RT-04`
+
+**Implementation write set:** `crates/midway-runtime/src/mount/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_mount.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-007`。架构节写明挂载判定不调用 mount。`tests/INDEX.md` 为 `runtime_mount` 登记两行平台条件：`lexical` 为三端，`symlink` 为 `cfg(unix)` 与 `cfg(windows)` 各一条。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Security and privacy:** 拒绝 `..` 与指向允许根之外的符号链接。测试在临时目录创建链接，结束后目录可删除。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.24` → `0.1.25`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=允许根挂载判定; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=6/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-04; writeset=序列化于 RT-04; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-06: 宿主端口绑定
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 同一项目里，同一个宿主端口只能有一条绑定。端口 0 不创建绑定。假后端不打开套接字。
+
+**Out of scope:**
+
+- 真实监听与端口转发：尚未排期，重启条件见 `DEP-RC-04`
+- 网络名：由 RT-07 承接
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 尚无 `midway-runtime`，因此没有 port 模块 | `Cargo.toml:3`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] 同一项目同一端口的第二次绑定返回 `MW-RT-008`，绑定数为 1
+- [ ] 端口 0 返回 `MW-RT-009`，绑定数为 0
+- [ ] 能力关闭时返回 `MW-RT-001`，绑定数为 0
+- [ ] 提交前取消返回 `MW-RT-004`，绑定数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_port` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-008、MW-RT-009`
+
+**Dependencies:** `RT-05`
+
+**Implementation write set:** `crates/midway-runtime/src/port/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_port.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-008` 与 `MW-RT-009`。架构节写明不打开套接字。`tests/INDEX.md` 增加 `runtime_port`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.25` → `0.1.26`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=宿主端口绑定; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-05; writeset=序列化于 RT-05; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-07: 项目网络名
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 一个项目内，网络名只能保留一次。空名称不创建记录。假后端不创建网桥。
+
+**Out of scope:**
+
+- DNS、子网与网桥：尚未排期，重启条件见 `DEP-RC-04`
+- 端口：由 RT-06 承接，本卡不改端口模块
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 尚无 `midway-runtime`，因此没有 network 模块 | `Cargo.toml:3`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] 同一项目同名第二次保留返回 `MW-RT-010`，记录数为 1
+- [ ] 空名称返回 `MW-RT-010`，记录数为 0
+- [ ] 能力关闭时返回 `MW-RT-001`，记录数为 0
+- [ ] 提交前取消返回 `MW-RT-004`，记录数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_network` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-010`
+
+**Dependencies:** `RT-06`
+
+**Implementation write set:** `crates/midway-runtime/src/network/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_network.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-010`。架构节写明不创建网桥。`tests/INDEX.md` 增加 `runtime_network`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.26` → `0.1.27`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=项目网络名; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-06; writeset=序列化于 RT-06; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-08: 有界容器日志
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 假日志最多保留 256 条。第 257 条使订阅端得到一次滞后，而不是继续增长。超长单条被拒绝。
+
+**Out of scope:**
+
+- 把容器日志放进 daemon 的 256 事件环：永久非目标，两条环的容量各自独立
+- 真实容器标准输出：尚未排期，重启条件见 `DEP-RC-04`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| daemon 事件环容量 256，与容器日志无关 | `crates/midway-daemon/src/events.rs:16` |
+
+**Acceptance criteria:**
+
+- [ ] 写入 257 条 1 字节日志后，保留条数不超过 256
+- [ ] 同一订阅读到一次滞后
+- [ ] 单条长度大于 16384 时返回 `MW-RT-011`，保留条数与调用前相同
+- [ ] 能力关闭时返回 `MW-RT-001`，保留条数为 0
+- [ ] 提交前取消返回 `MW-RT-004`，保留条数与调用前相同
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_logs` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate 并新增 MW-RT-011`
+
+**Dependencies:** `RT-07`
+
+**Implementation write set:** `crates/midway-runtime/src/logs/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-runtime/tests/runtime_logs.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-011`。架构节写明 256 条与 16384 字节，并写明这不是 daemon 事件环。`tests/INDEX.md` 增加 `runtime_logs`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Performance budget:** 保留上限 256 乘 16384 字节，即 4 MiB。测试使用 1 字节条目，不分配 4 MiB。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.27` → `0.1.28`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=有界容器日志; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=5/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=RT-07; writeset=序列化于 RT-07; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-09: 单条资源采样
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 假采样只保留最新的一条 CPU 与内存快照，不保留历史序列。
+
+**Out of scope:**
+
+- 时间序列与图表：尚未排期，重启条件是 GUI 计划需要历史
+- 读取真实 cgroup：尚未排期，重启条件见 `DEP-RC-04`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 尚无 `midway-runtime`，因此没有 stats 模块 | `Cargo.toml:3`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] 连续两次采样后，读取结果只有第二次的数值，条数为 1
+- [ ] 能力关闭时返回 `MW-RT-001`，条数为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_stats` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate`
+
+**Dependencies:** `RT-08`
+
+**Implementation write set:** `crates/midway-runtime/src/stats/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-runtime/tests/runtime_stats.rs`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** 架构节写明只保留最新一条。`tests/INDEX.md` 增加 `runtime_stats`。不新增错误码。`docs/error-codes.md` 与 `COMPOSE_COMPATIBILITY.md` 不改。无 CLI 文档。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.28` → `0.1.29`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=单条资源采样; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=2/8; VER=1/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=RT-08; writeset=序列化于 RT-08; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-10: 健康状态
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 假后端可以报告 `Healthy`，并且 `probes_started` 保持 0。本卡不执行探针命令。
+
+**Out of scope:**
+
+- 按 Compose `healthcheck` 启动进程：尚未排期，重启条件是 `DC-02` 的计划开工
+- 把健康状态写进 IPC：由后续协议计划承接，本卡不改帧
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 尚无 `midway-runtime`，因此没有 health 模块 | `Cargo.toml:3`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] 注入 `Healthy` 后读取结果为 `Healthy`
+- [ ] 同一次注入之后 `probes_started` 为 0
+- [ ] 能力关闭时返回 `MW-RT-001`，状态保持 `None`
+- [ ] 提交前取消返回 `MW-RT-004`，状态保持 `None`
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-runtime --test runtime_health` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate`
+
+**Dependencies:** `RT-09`
+
+**Implementation write set:** `crates/midway-runtime/src/health/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-runtime/tests/runtime_health.rs`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** 架构节写明健康查询不启动进程。`tests/INDEX.md` 增加 `runtime_health`。不新增错误码。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.29` → `0.1.30`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=健康状态而不执行探针; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=RT-09; writeset=序列化于 RT-09; release=independent; split-from=N/A; exception=N/A`
+
+### Task RT-11: 生命周期事件名称
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 成功的 create、start、stop、delete 由 `FakeRuntime` 在生命周期函数返回成功之后调用 sink，发出 `ADR-RC-05` 的四个名称。不修改 `lifecycle/mod.rs`。daemon 测试把 sink 接到现有 `EventBroker`，回放时 `detail` 为 `[REDACTED]`。
+
+**Out of scope:**
+
+- 新的 IPC 请求种类或事件字段：永久非目标，直到 `DEFER-RC-01`
+- 在 `detail` 里放容器 id：永久非目标，同一重启条件
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| `publish` 把 `detail` 格式化成 `[REDACTED]` | `crates/midway-daemon/src/events.rs:93-99`、`crates/midway-core/src/redaction/mod.rs:35-38` |
+| `IpcRequest` 只有三种 | `crates/midway-ipc/src/codec.rs:21-37` |
+
+**Acceptance criteria:**
+
+- [ ] 依次成功 create、start、stop、delete 后，回放名称依次为 `runtime.container.created`、`runtime.container.started`、`runtime.container.stopped`、`runtime.container.deleted`
+- [ ] 这四条回放的 `detail` 文本是 `[REDACTED]`
+- [ ] 提交前取消的 create 不增加 broker 的 `latest`
+- [ ] 词汇表之外的名称返回 `MW-RT-012`，broker 的 `latest` 不变
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-daemon --test runtime_events` (new)
+
+**Full-suite trigger:** `T-1: 修改契约 crate、稳定错误码，并让 daemon 依赖 midway-runtime`
+
+**Dependencies:** `RT-10`
+
+**Implementation write set:** `crates/midway-runtime/src/events/mod.rs`、`crates/midway-runtime/src/fake/mod.rs`、`crates/midway-runtime/src/lib.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-daemon/Cargo.toml`、`crates/midway-daemon/tests/runtime_events.rs`、`docs/error-codes.md`、`docs/development/ipc-protocol.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-RT-012`。`docs/development/ipc-protocol.md` 的事件节列出四个名称，并写明 `detail` 仍是 `[REDACTED]`、请求种类不增加。`tests/INDEX.md` 增加 `runtime_events`，相关源码含 `events.rs`。无 CLI 文档。`COMPOSE_COMPATIBILITY.md` 不改。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.30` → `0.1.31`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=生命周期事件名称; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=4; prod-files=5; scope=M; platforms=linux,macos,windows; deps=RT-10; writeset=序列化于 RT-10; release=independent; split-from=N/A; exception=N/A`
+
+### Task BD-01: 归档体积预算
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 对调用方给出的条目元数据检查条目数、单条大小、合计大小和压缩比。拒绝时不调用写入回调。
+
+**Out of scope:**
+
+- 路径与链接：由 BD-02 承接
+- 真实 tar 或 gzip：尚未排期，重启条件是 `DEP-RC-03` 的 `MW-02` 计划开工
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| core 没有归档预算函数 | `crates/midway-core/src/lib.rs:1-9` |
+
+**Acceptance criteria:**
+
+- [ ] 1 条合法元数据返回 `Ok`，写入回调次数为 0
+- [ ] 10001 条返回 `MW-BND-001`
+- [ ] 单条声明大小大于 67108864 返回 `MW-BND-001`
+- [ ] 声明合计大于 268435456 返回 `MW-BND-001`
+- [ ] 压缩比为 101 时返回 `MW-BND-001`
+- [ ] 压缩长度为 0 时返回 `MW-BND-001`
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-core --test bounds_budget` (new)
+
+**Full-suite trigger:** `T-1: 新增 Bounds 类别与 MW-BND-001`
+
+**Dependencies:** `RT-11`。相交文件是 `catalog.rs` 与 `docs/error-codes.md`。
+
+**Implementation write set:** `crates/midway-core/src/bounds/mod.rs`、`crates/midway-core/src/bounds/budget.rs`、`crates/midway-core/src/lib.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/src/envelope/mod.rs`、`crates/midway-core/tests/bounds_budget.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加类别 `Bounds`、退出码 40 和 `MW-BND-001`。架构节列出 `ADR-RC-06` 的四个归档常数。`tests/INDEX.md` 增加 `bounds_budget`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.31` → `0.1.32`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=归档体积预算; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=6/8; VER=1/8; landing=3; prod-files=5; scope=M; platforms=linux,macos,windows; deps=RT-11; writeset=序列化于 RT-11; release=independent; split-from=N/A; exception=N/A`
+
+### Task BD-02: 归档路径限制
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 条目路径和链接目标必须词法上落在目标目录之内。函数不创建文件。
+
+**Out of scope:**
+
+- 宿主挂载的符号链接：由 RT-05 承接
+- 真实解包：尚未排期，重启条件见 `DEP-RC-03`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。本卡只检查字符串，不创建符号链接。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| core 模块列表没有 `bounds` | `crates/midway-core/src/lib.rs:3-9`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] 相对路径 `a/b` 返回 `Ok`，调用后临时目录仍为空
+- [ ] 路径 `../x` 返回 `MW-BND-002`，临时目录仍为空
+- [ ] 绝对路径返回 `MW-BND-002`，临时目录仍为空
+- [ ] 链接目标为绝对路径或含 `..` 时返回 `MW-BND-002`，临时目录仍为空
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-core --test bounds_path` (new)
+
+**Full-suite trigger:** `T-1: 新增 MW-BND-002`
+
+**Dependencies:** `BD-01` 的 `Bounds` 类别与 `bounds` 模块
+
+**Implementation write set:** `crates/midway-core/src/bounds/path.rs`、`crates/midway-core/src/bounds/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/tests/bounds_path.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-BND-002`。架构节写明本函数不创建文件。`tests/INDEX.md` 增加 `bounds_path`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Security and privacy:** 绝对路径、`..` 和逃逸链接目标都拒绝。测试断言临时目录为空。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.32` → `0.1.33`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=归档路径限制; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=BD-01; writeset=序列化于 BD-01; release=independent; split-from=N/A; exception=N/A`
+
+### Task BD-03: 文档字节与深度
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 按 `ADR-RC-06` 的算法拒绝超长或过深的文本。函数不返回 serde 值。
+
+**Out of scope:**
+
+- YAML 合并、插值和服务模型：尚未排期，重启条件见 `DEP-RC-03` 的 `DC-01`
+- IPC JSON 深度：已由 `MW-IPC-006` 覆盖，本卡不改 `midway-ipc`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| IPC 深度上限是 32，只覆盖帧 | `crates/midway-ipc/src/codec.rs:12-13` |
+
+**Acceptance criteria:**
+
+- [ ] 深度 32 的括号样例返回 `Ok`
+- [ ] 深度 33 的括号样例返回 `MW-BND-003`
+- [ ] 长度 1048576 的输入返回 `Ok`
+- [ ] 长度 1048577 的输入返回 `MW-BND-003`
+- [ ] 双引号字符串内有 33 层括号时返回 `Ok`
+- [ ] 反斜杠转义引号后仍位于字符串内的括号样例返回 `Ok`
+- [ ] 行首空格数除以 2 的商大于 32 时返回 `MW-BND-003`
+- [ ] 行首是制表符时返回 `MW-BND-003`
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-core --test bounds_document` (new)
+
+**Full-suite trigger:** `T-1: 新增 MW-BND-003`
+
+**Dependencies:** `BD-02`
+
+**Implementation write set:** `crates/midway-core/src/bounds/document.rs`、`crates/midway-core/src/bounds/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/tests/bounds_document.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-BND-003`。架构节复述深度算法的括号、缩进和制表符规则。`tests/INDEX.md` 增加 `bounds_document`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.33` → `0.1.34`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=文档字节与深度; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=8/8; VER=1/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=BD-02; writeset=序列化于 BD-02; release=independent; split-from=N/A; exception=N/A`
+
+### Task LG-01: 资源账本文件
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 在调用方给出的隔离根里读写 `resources.json`。schema 不是 1 时拒绝，并且不改写原文件。
+
+**Out of scope:**
+
+- 对账：由 LG-02 承接
+- 修改 `MidwayState`：永久非目标，理由见 `ADR-RC-07`
+- 枚举真实进程：尚未排期，重启条件见 `DEP-RC-04`
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 状态 schema 为 1，只有 profiles | `crates/midway-core/src/state/mod.rs:7-15` |
+
+**Acceptance criteria:**
+
+- [ ] 空账本往返后 `schema_version` 为 1，记录长度为 0
+- [ ] 写入一条 `committed` 记录并重新加载后，`id`、`kind`、`owner`、`phase` 与写入值相同
+- [ ] `schema_version` 为 2 的文本返回 `MW-LED-001`，目标文件字节与调用前相同
+- [ ] 目标路径不在隔离根内时被拒绝，该路径不存在
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-core --test ledger_store` (new)
+
+**Full-suite trigger:** `T-1: 新增 Ledger 类别、MW-LED-001 与账本文件 schema`
+
+**Dependencies:** `BD-03`。相交文件是 `catalog.rs` 与 `envelope/mod.rs`。
+
+**Implementation write set:** `crates/midway-core/src/ledger/mod.rs`、`crates/midway-core/src/lib.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/src/envelope/mod.rs`、`crates/midway-core/tests/ledger_store.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加类别 `Ledger`、退出码 50 和 `MW-LED-001`。架构节写明文件名 `resources.json`、字段和「不修改 state.json」。`tests/INDEX.md` 增加 `ledger_store`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Migration and rollback:** 状态角色是项目/Stack 状态。allowlist 只有隔离根内的 `resources.json`。不创建 `state.json` 或 `config.toml`。旧二进制不读这个新文件。revert 本卡后，已写的测试文件随临时目录消失；用户隔离根在本卡测试中不得被使用。
+
+**Security and privacy:** 写入前使用现有隔离根检查。拒绝根外路径。测试目录来自 `.env.test` 的 `MIDWAY_HOME` 或 `tempfile`，断言不写 `<HOME>/.midway`。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.34` → `0.1.35`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=资源账本文件; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=4/8; VER=1/8; landing=3; prod-files=4; scope=M; platforms=linux,macos,windows; deps=BD-03; writeset=序列化于 BD-03; release=independent; split-from=N/A; exception=N/A`
+
+### Task LG-02: 纯对账
+
+**Task type:** implementation
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** `reconcile` 根据账本和调用方给的观察列表返回 keep、cleanup、adopt。它不写文件，不扫描操作系统。
+
+**Out of scope:**
+
+- 按计划杀死进程或删除网桥：尚未排期，重启条件见 `DEP-RC-04`
+- 观察列表的采集：由未来后端提供，本卡的测试自己构造列表
+
+**Platform set:** linux, macos, windows。本地为 `[local:macos]`。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| core 模块列表没有 `ledger` | `crates/midway-core/src/lib.rs:3-9`。开工当天按 ER-02 刷新本行 |
+
+**Acceptance criteria:**
+
+- [ ] phase 为 `committed` 的记录出现在观察列表中时，结果为 `keep`
+- [ ] phase 为 `committed` 的记录不在观察列表中时，结果为 `cleanup`
+- [ ] phase 为 `committed` 的记录不在观察列表中时，输入账本的记录数与调用前相同
+- [ ] 观察列表中的 id 在账本中不存在时，结果为 `adopt`
+- [ ] phase 为 `pending` 的记录不在观察列表中时，结果为 `cleanup`
+- [ ] kind 不在 `ADR-RC-07` 的五个值里时返回 `MW-LED-002`
+- [ ] kind 不在 `ADR-RC-07` 的五个值里时，计划长度为 0
+
+**Verification:**
+
+- [ ] `[local:macos] source .env.test && cargo nextest run -p midway-core --test ledger_reconcile` (new)
+
+**Full-suite trigger:** `T-1: 新增 MW-LED-002`
+
+**Dependencies:** `LG-01` 的账本类型与 `Ledger` 类别
+
+**Implementation write set:** `crates/midway-core/src/ledger/reconcile.rs`、`crates/midway-core/src/ledger/mod.rs`、`crates/midway-core/src/error/catalog.rs`、`crates/midway-core/tests/ledger_reconcile.rs`、`docs/error-codes.md`、`docs/development/architecture.md`、`tests/INDEX.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** Inherited
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `docs/error-codes.md` 增加 `MW-LED-002`。架构节写明对账不写文件、不枚举进程。`tests/INDEX.md` 增加 `ledger_reconcile`。无 CLI 与兼容矩阵变更。
+
+**Rollback mode:** immutable-release。已发布的 tag 与 GitHub Release 保留。恢复方式是下一补丁。上一 tag 仍可运行。新错误码与类型只做加法。调用方留在上一补丁。旧二进制忽略 `resources.json`。
+
+**Migration and rollback:** 不写 `resources.json`。输入值由测试放在栈上。
+
+**Estimated scope:** M
+
+**Version increment:** patch（`0.1.35` → `0.1.36`）
+
+**Release boundary:** independent
+
+**C/D coverage from:** self
+
+**Granularity:** `type=implementation; axis=纯对账; recovery=immutable-release 下一补丁，tag 与 Release 保留; complete=yes; self-contained=yes; AC=7/8; VER=1/8; landing=2; prod-files=3; scope=M; platforms=linux,macos,windows; deps=LG-01; writeset=序列化于 LG-01; release=independent; split-from=N/A; exception=N/A`
+
+### Task GS-01: GUI 三栈对照
+
+**Task type:** spike
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 用公开资料比较 GPUI、Tauri、Iced，并写明 IPC v1 事件帧不能携带容器 id。本卡不选定框架，时限 2 人日。任务编号是 `GS-01`。产物路径沿用能力编号 `UI-01`，文件仍是 `docs/development/ui-01-spike.md`。
+
+**Out of scope:**
+
+- 选定框架并改生产依赖：尚未排期，重启条件见 `DEP-RC-05`
+- 三端安装包体积和空闲 RSS 测量：尚未排期，重启条件见 `DEFER-RC-06`
+- 原型 crate：永久非目标，理由见 `ADR-RC-08`
+
+**Platform set:** agnostic。文档不按平台声称已测量。
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 无 GUI crate，无对照文档 | `COMPOSE_COMPATIBILITY.md:41-43` |
+| 帧字段 `detail` 来自 `RedactedString` 的 `Display` | `crates/midway-daemon/src/events.rs:93-99`、`crates/midway-core/src/redaction/mod.rs:35-38` |
+
+**Acceptance criteria:**
+
+- [ ] `docs/development/ui-01-spike.md` 有二级标题 GPUI、Tauri、Iced
+- [ ] 三节的三级标题「打包模型」之下都有非空正文
+- [ ] 三节的三级标题「空闲资源」之下都有非空正文
+- [ ] 三节的三级标题「终端输入」之下都有非空正文
+- [ ] 三节的三级标题「可访问性」之下都有非空正文
+- [ ] 三节的三级标题「事件游标」之下都包含「IPC v1 的事件 detail 恒为 [REDACTED]，容器 id 不在事件帧上」
+- [ ] 文档包含「本计划不选定框架」
+
+**Verification:**
+
+- [ ] `[local:macos]` (new)
+  ```bash
+  python3 - <<'PY'
+  import sys
+  from pathlib import Path
+  text = Path("docs/development/ui-01-spike.md").read_text(encoding="utf-8")
+  if "本计划不选定框架" not in text:
+      sys.exit("FAIL: framework sentence")
+  parts = []
+  cur = None
+  buf = []
+  for line in text.splitlines():
+      if line.startswith("## ") and not line.startswith("### "):
+          if cur is not None:
+              parts.append((cur, buf))
+          cur = line[3:].strip()
+          buf = []
+      else:
+          buf.append(line)
+  if cur is not None:
+      parts.append((cur, buf))
+  if [title for title, _ in parts] != ["GPUI", "Tauri", "Iced"]:
+      sys.exit("FAIL: h2")
+  sentence = "IPC v1 的事件 detail 恒为 [REDACTED]，容器 id 不在事件帧上"
+  for title, body in parts:
+      subs = []
+      heading = None
+      block = []
+      for line in body:
+          if line.startswith("### "):
+              if heading is not None:
+                  subs.append((heading, block))
+              heading = line[4:].strip()
+              block = []
+          else:
+              block.append(line)
+      if heading is not None:
+          subs.append((heading, block))
+      found = {name: "\n".join(lines).strip() for name, lines in subs}
+      for name in ("打包模型", "空闲资源", "终端输入", "可访问性"):
+          if not found.get(name, ""):
+              sys.exit("FAIL: " + title + " " + name)
+      if sentence not in found.get("事件游标", ""):
+          sys.exit("FAIL: " + title + " cursor")
+  print("OK")
+  PY
+  ```
+- [ ] `[local:macos]` (new)
+  ```bash
+  python3 - <<'PY'
+  import subprocess
+  import sys
+  proc = subprocess.run(
+      ["libra", "--no-pager", "status", "--short", "--branch"],
+      capture_output=True,
+      text=True,
+  )
+  if proc.returncode != 0:
+      sys.exit(proc.returncode or 1)
+  allow = {
+      "docs/development/ui-01-spike.md",
+      "docs/development/plan/plan-20261214-runtime-contract.md",
+      "docs/development/plan/plan-status.md",
+  }
+  saw = False
+  for line in proc.stdout.splitlines():
+      if not line or line.startswith("#"):
+          continue
+      path = line.split()[-1]
+      if path not in allow:
+          sys.exit("FAIL: " + path)
+      if path == "docs/development/ui-01-spike.md":
+          saw = True
+  if not saw:
+      sys.exit("FAIL: spike doc missing from status")
+  print("OK")
+  PY
+  ```
+
+**Full-suite trigger:** `N/A（no-release：不执行 C 组 ④）`
+
+**Dependencies:** `LG-02`。事件句以 `ADR-RC-05` 与 `ADR-RC-08` 为准。
+
+**Deliverables:** `docs/development/ui-01-spike.md`
+
+**Implementation write set:** `docs/development/ui-01-spike.md`、本文件、`docs/development/plan/plan-status.md`
+
+**Release write set:** `N/A`
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** 只新增 `docs/development/ui-01-spike.md`。不改命令文档、`COMPOSE_COMPATIBILITY.md`、`docs/error-codes.md`。
+
+**Rollback mode:** revert
+
+**Estimated scope:** M
+
+**Version increment:** `N/A`。产物随本卡推送到 `main`，不建 tag。
+
+**Release boundary:** no-release
+
+**C/D coverage from:** self
+
+**Granularity:** `type=spike; axis=GUI 三栈对照; recovery=删除 docs/development/ui-01-spike.md; complete=yes; self-contained=yes; AC=7/8; VER=2/8; landing=0; prod-files=0; scope=M; platforms=agnostic; deps=LG-02; writeset=序列化于 LG-02; release=no-release; split-from=N/A; exception=N/A`
+
+### Task HO-01: 路线图移交
+
+**Task type:** handoff
+
+**Lifecycle / Acceptance:** pending / 空
+
+**Description:** 在前述各卡已经 `done / complete` 之后，把路线图和台账改成与交付范围一致的状态。
+
+**Out of scope:**
+
+- 新的运行时行为：永久非目标，本卡是移交
+- 替未建立的 `MW-02` 或 `DC-01` 计划写正文：那些计划由接收方建立
+
+**Platform set:** agnostic
+
+**Current evidence:**
+
+| 事实 | 证据 |
+|---|---|
+| 登记后、本卡开工前，`MW-03` 为已排期 | `plan-long.md:65`。开工当天按 ER-02 刷新本行 |
+| 登记后、本卡开工前，`SB-01` 为已排期 | `plan-long.md:78`。开工当天按 ER-02 刷新本行 |
+| `DEFER-FB-02` 在成稿时仍开放，承接位置指向本计划 | `plan-status.md:114` |
+
+**Acceptance criteria:**
+
+- [ ] `plan-long.md` 能力总览里 `MW-03` 的状态为已实现
+- [ ] 同一表里 `SB-01` 的状态为实施中
+- [ ] `plan-long.md` 的 `SB-01` 节包含「解压仍未交付，重启条件是 DEFER-RC-03 的 MW-02 计划开工」
+- [ ] 同一表里 `SB-02` 的状态为候选
+- [ ] 同一表里 `SB-03` 的状态为候选
+- [ ] 同一表里 `UI-01` 的状态为候选
+- [ ] `plan-status.md` 里 `DEFER-FB-02` 标为已关闭，关闭原因指向本计划的契约交付
+- [ ] `plan-status.md` 里 `DEP-FB-04` 写明 `MW-03` 与 `SB-01` 已由本计划认领
+- [ ] `plan-long.md` 索引里本计划的状态为已收口
+
+**Verification:**
+
+- [ ] `[local:macos]` (new)
+  ```bash
+  python3 - <<'PY'
+  import sys
+  from pathlib import Path
+  long = Path("docs/development/plan/plan-long.md").read_text(encoding="utf-8")
+  status = Path("docs/development/plan/plan-status.md").read_text(encoding="utf-8")
+
+  def rows(text):
+      found = []
+      for line in text.splitlines():
+          if not line.startswith("|") or set(line) <= set("|-: "):
+              continue
+          cells = [cell.strip().strip("`") for cell in line.strip().strip("|").split("|")]
+          found.append(cells)
+      return found
+
+  def status_of(text, code):
+      for cells in rows(text):
+          if len(cells) >= 4 and cells[1] == code:
+              return cells[3]
+      return None
+
+  expect = {
+      "MW-03": "已实现",
+      "SB-01": "实施中",
+      "SB-02": "候选",
+      "SB-03": "候选",
+      "UI-01": "候选",
+  }
+  for code, want in expect.items():
+      got = status_of(long, code)
+      if got != want:
+          sys.exit("FAIL: " + code + " " + str(got))
+  start = long.find("### SB-01")
+  end = long.find("\n### ", start + 1)
+  section = long[start:end].replace("`", "")
+  needle = "解压仍未交付，重启条件是 DEFER-RC-03 的 MW-02 计划开工"
+  if needle not in section:
+      sys.exit("FAIL: SB-01 decompress")
+  closed = False
+  for cells in rows(status):
+      if cells and cells[0] == "DEFER-FB-02":
+          blob = " ".join(cells)
+          if "已关闭" in blob and "plan-20261214-runtime-contract" in blob:
+              closed = True
+  if not closed:
+      sys.exit("FAIL: DEFER-FB-02")
+  claimed = False
+  for cells in rows(status):
+      if cells and cells[0] == "DEP-FB-04":
+          blob = " ".join(cells)
+          if "MW-03" in blob and "SB-01" in blob and "认领" in blob:
+              claimed = True
+  if not claimed:
+      sys.exit("FAIL: DEP-FB-04")
+  closed_plan = False
+  for cells in rows(long):
+      blob = " ".join(cells)
+      if "plan-20261214-runtime-contract.md" in blob and "已收口" in blob:
+          closed_plan = True
+  if not closed_plan:
+      sys.exit("FAIL: plan index")
+  print("OK")
+  PY
+  ```
+
+**Full-suite trigger:** `N/A（no-release：不执行 C 组 ④）`
+
+**Dependencies:** `GS-01`。本卡假设版本表里的每一张 implementation 卡已是 `done / complete`；若任一前驱不是，本卡保持 `pending`。
+
+**Deliverables:** 更新后的 `plan-long.md`、`plan-status.md`、本文件
+
+**Implementation write set:** `docs/development/plan/plan-long.md`、`docs/development/plan/plan-status.md`、本文件
+
+**Release write set:** `N/A`
+
+**Files likely touched:** 同上
+
+**Docs and compatibility impact:** `N/A`。不改用户命令、兼容矩阵或错误码。理由是本卡只改计划状态。
+
+**Rollback mode:** revert
+
+**Estimated scope:** S
+
+**Version increment:** `N/A`
+
+**Release boundary:** no-release
+
+**C/D coverage from:** self
+
+**Granularity:** `type=handoff; axis=路线图状态移交; recovery=revert 本卡提交后索引回到未收口; complete=yes; self-contained=yes; AC=9/20; VER=1/20; landing=0; prod-files=0; scope=S; platforms=agnostic; deps=GS-01; writeset=序列化于 GS-01; release=no-release; split-from=N/A; exception=N/A`
+
+## 测试矩阵
+
+| 类别 | 必须覆盖 | 平台 | Target / command |
+|---|---|---|---|
+| 单元 | 能力、生命周期、exec、PTY、挂载、端口、网络、日志、采样、健康、预算、路径、文档、账本、对账 | linux, macos, windows | `source .env.test && cargo nextest run -p midway-runtime --test runtime_caps` 以及各卡同形命令 |
+| 集成 | 四个生命周期名称经 `EventBroker` 回放 | linux, macos, windows | `source .env.test && cargo nextest run -p midway-daemon --test runtime_events` |
+| Compose 兼容 | 执行等级保持 `unsupported`。RT-01 只加一句说明 | agnostic | 阅读 `COMPOSE_COMPATIBILITY.md` 的 unsupported 节 |
+| 跨平台运行时与 VM | 假后端契约。无真实 VM | 三端 CI `test` | `ADR-RC-09` |
+| GUI | 对照文档的标题与固定句 | agnostic | GS-01 的 Python 断言 |
+| 迁移 | 不适用。不改 `state.json` | agnostic | `N/A` |
+| 安全 | 挂载逃逸、归档路径、超限拒绝、隔离根外账本路径 | 三端 | `runtime_mount`、`bounds_path`、`bounds_budget`、`ledger_store` |
+| 性能 | 日志条数上限、文档字节上限 | 三端 | `runtime_logs`、`bounds_document` |
+| live/gated | 不适用 | 不适用 | 本计划不设 live feature |
+
+## 追溯表
+
+| 任务 | 来源/证据 | Midway 落点 | 文档/兼容动作 | 指定测试 |
+|---|---|---|---|---|
+| RT-12 | GAP-01 | `error/` 与 `envelope/` | 错误码、架构退出码表 | `runtime_category` |
+| RT-01 | GAP-01，`plan-long.md` MW-03 | `src/contract/` 与 `src/fake/` | 架构、兼容矩阵一句 | `runtime_caps` |
+| RT-02 | GAP-02 | `src/lifecycle` | 错误码、架构 | `runtime_lifecycle` |
+| RT-03 | GAP-03 | `src/exec` | 错误码、架构 | `runtime_exec` |
+| RT-04 | GAP-04 | `src/pty` | 错误码、架构 | `runtime_pty` |
+| RT-05 | GAP-05，SB-02 切片 | `src/mount` | 错误码、架构 | `runtime_mount` |
+| RT-06 | GAP-06 | `src/port` | 错误码、架构 | `runtime_port` |
+| RT-07 | GAP-07 | `src/network` | 错误码、架构 | `runtime_network` |
+| RT-08 | GAP-08 | `src/logs` | 错误码、架构 | `runtime_logs` |
+| RT-09 | GAP-09 | `src/stats` | 架构 | `runtime_stats` |
+| RT-10 | GAP-10 | `src/health` | 架构 | `runtime_health` |
+| RT-11 | GAP-11，`ADR-RC-05` | `src/events` 与 daemon 测试 | IPC 协议、错误码 | `runtime_events` |
+| BD-01 | GAP-12，SB-01 | `src/bounds/budget.rs` | 错误码、架构 | `bounds_budget` |
+| BD-02 | GAP-13，SB-01 | `src/bounds/path.rs` | 错误码、架构 | `bounds_path` |
+| BD-03 | GAP-14，SB-01 | `src/bounds/document.rs` | 错误码、架构 | `bounds_document` |
+| LG-01 | GAP-15，SB-03 切片 | `src/ledger/mod.rs` | 错误码、架构 | `ledger_store` |
+| LG-02 | GAP-16，SB-03 切片 | `src/ledger/reconcile.rs` | 错误码、架构 | `ledger_reconcile` |
+| GS-01 | GAP-17，`ADR-RC-08` | `docs/development/ui-01-spike.md` | 该文档自身 | GS-01 的 Python 断言 |
+| HO-01 | GAP-18 | `plan-long.md`、`plan-status.md` | 计划状态 | HO-01 的 Python 断言 |
+
+## 里程碑验收与回滚
+
+| 里程碑 | 完成条件 | 发布/证据 | 回滚或前滚 |
+|---|---|---|---|
+| M0 | 计划级双审 PASS，尚无本计划代码 | 评审记录在本文件 | 改计划文本 |
+| M1 | RT-01 `done / complete` | `0.1.21` 与 `ADR-RC-09` | immutable-release：tag 与 Release 保留，下一补丁前滚 |
+| M2 | RT-11 `done / complete` | `0.1.31`。四个事件名称可回放 | 同上 |
+| M3 | BD-03 `done / complete` | `0.1.34`。三类预算测试通过 | 同上 |
+| M4 | LG-02 `done / complete` | `0.1.36` | 同上 |
+| M5 | GS-01 与 HO-01 `done / complete`，全量收口门全绿 | 两张 `no-release` 的 `main` CI | revert 文档提交 |
+
+### 故障恢复矩阵
+
+| 故障点 | 可接受残留 | 恢复动作 | 禁止结果 |
+|---|---|---|---|
+| 假后端在提交前取消 | 无新记录 | 返回 `MW-RT-004` | 出现半条容器、会话或绑定 |
+| 归档或文档检查失败 | 无新文件 | 返回 `MW-BND-*`，不调用写入回调 | 目标目录之外出现文件 |
+| 账本 schema 不为 1 | 原文件字节不变 | 返回 `MW-LED-001` | 把版本 2 的文件改写成版本 1 |
+| 对账函数中途返回错误 | 输入账本不变 | 返回 `MW-LED-002` 或空计划 | 函数自己删文件或杀进程 |
+
+## 风险登记
+
+| 风险 | 影响 | 缓解 | 任务 |
+|---|---|---|---|
+| Windows 上创建符号链接需要特权 | 中。`runtime_mount` 的 Windows 用例可能在 CI 失败 | 用例只在 `cfg(windows)` 编译。失败时按 ER-10 另开 `FIX-*`，不把 Unix 结果写成 Windows 通过 | RT-05 |
+| 事件帧不能带容器 id | 中。GUI 不能只靠事件还原列表 | `ADR-RC-05` 写明限制。`DEFER-RC-01` | RT-11、GS-01 |
+| 17 次独立 Release 拉长日历 | 中。中间版本只有契约、没有可运行容器 | 每卡仍独立 bump。不合并发布 | 全部 implementation |
+| 下游不调用预算函数就写层 | 高。`SB-01` 的库会形同虚设 | `DEP-RC-03` 规定 `MW-02` 与 `DC-01` 必须调用 | BD-01、BD-02、BD-03 |
+| 计划级审查已由仓库外 R5 通过 | 入口卡可以按已审文本开工 | `RT-12` 为 `in-progress`。评审表不追加计划级 `PASS` 行 | M0 |
+
+## 性能与容量摘要
+
+| 操作 | 单次成本 | 累积成本 | 预算/上限 | 平台 | 验证 |
+|---|---|---|---|---|---|
+| 容器日志保留 | 一条最多 16384 字节 | 最多 256 条 | 4 MiB | 三端 | `runtime_logs` |
+| 文档检查 | 一次线性扫描 | 不保留语法树 | 1048576 字节，深度 32 | 三端 | `bounds_document` |
+| 归档预算 | 只看元数据 | 不解压 | 10000 条，单条 64 MiB，合计 256 MiB，压缩比 100 | 三端 | `bounds_budget` |
+| daemon 事件环 | 不变 | 仍是 256 条帧 | 与容器日志分开 | 三端 | 既有 `daemon_events` 加 `runtime_events` |
+
+## 兼容与文档收口
+
+- [ ] `COMPOSE_COMPATIBILITY.md` 只在 RT-01 增加一句，执行等级保持 `unsupported`
+- [ ] 无新 CLI 命令，命令文档为 `N/A`
+- [ ] 无 Compose 用户文档变更。GUI 只有 `GS-01` 的开发对照
+- [ ] `docs/development/architecture.md` 与 `docs/development/ipc-protocol.md` 由对应卡更新
+- [ ] `docs/error-codes.md` 收齐 `ADR-RC-02` 的代码
+- [ ] `tests/INDEX.md` 收齐各卡 target
+- [ ] 新测试位于 crate 的 `tests/` 下，由 Cargo 发现，不需要额外 `[[test]]`
+- [ ] `plan-long.md` 与 `plan-status.md` 在建立时和 `HO-01` 各更新一次
+
+## 独立评审记录 (Review log)
+
+Result 只允许 `PASS` 或 `FAIL`。下表只记录仓库外的独立审查。起草者的自审写在「评审结论与修订记录」，不记为 `VERDICT`。R1、R2 与 R4 均为 FAIL。R3 的 Hermes 为 FAIL。OpenCode 曾在 `2026-12-15 04:06:46 UTC` 那一版字节上给出 `PASS`，该版不是本文件。计划级 Result 没有 `PASS`。仓库外 R5 对摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d` 的两份 `VERDICT: PASS` 不是本文件的字节。`RT-12` 已按该外部结论开工。下表另有两行 `RT-12` 卡级 ER-05 `PASS`。它们只覆盖计划摘要 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c` 与 Scope 中的十个文件哈希。这两行不覆盖本段之后新增的文本，也不覆盖 `0.1.20` bump。
+
+| Round | Reviewer | Scope | Result | P0/P1 | P2 处置 | Evidence |
+|---|---|---|---|---|---|---|
+| R1 | OpenCode | 全部任务卡 | FAIL | 0/5 | 4 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/opencode-review-r1.md` |
+| R1 | Hermes | 全部任务卡 | FAIL | 0/6 | 3 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/hermes-review-r1.md` |
+| R2 | OpenCode | 全部任务卡 | FAIL | 0/0 | 3 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/opencode-review-r2.md` |
+| R2 | Hermes | 全部任务卡 | FAIL | 0/0 | 2 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/hermes-review-r2.md` |
+| R3 | Hermes | 全部任务卡 | FAIL | 0/0 | 1 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/hermes-review-r3.md` |
+| R4 | OpenCode | 全部任务卡，计划 `9d71374211164ad509c2e0a9ba2105759642f866c9dd482061d9b262a9e5398c` | FAIL | 0/0 | 1 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/opencode-review-r4.md` |
+| R4 | Hermes | 全部任务卡，计划 `9d71374211164ad509c2e0a9ba2105759642f866c9dd482061d9b262a9e5398c` | FAIL | 0/0 | 1 条未接受；本修订关闭，不由评审者接受 | 仓库外 `tmp/midway-rc-plan/hermes-review-r4.md` |
+| RT-12 ER-05 | OpenCode | `RT-12` 被审树。计划 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`。`catalog.rs` `4ec892ae64dda95bc68174d4794294c7ba9ec737ac51d9f65a1557874a285212`；`envelope/mod.rs` `947428f1edbc263bfc67aa3f2ed20cb2f0ebf0e8e2cf1809b9b1220f0fb3ad0e`；`runtime_category.rs` `97f1c868f83afc20c9524a725da796f753e1203be57e8c646d01a86e9ddb2b47`；`error_catalog.rs` `6df6f8c7969c6831b0cf7f3ca17771b56cc1a65293f9d42189dfc9a783d66ba8`；`error-codes.md` `41bfd4ec2d2592a3109e2701fe2bc86ddeb336964b2d2f6685236c9a3155c680`；`architecture.md` `7d3e1fbcc6dd6f349e2207639d074dd1c5c546c46b4d49e2fab1c384f426794b`；`tests/INDEX.md` `06bbdbc7b55ec2ab18dcf15fbb3749374c7dced04ae5c710a380e04d19188080`；`plan-status.md` `18c266ca018e9e5fca9aae9dba347d5d967bd595a0418d5b0622e0a14482a08d`；`plan-long.md` `ba253611229d6ff22bdfc9508543c88c6c3d65b7bf2267fb2069757a5711269c`。本行与 `0.1.20` bump 不在范围内 | PASS | 0/0 | 0 | 仓库外 `tmp/midway-rc-plan/opencode-review-rt12.md`。首行 `VERDICT: PASS`。复跑 run `30929d92-e63e-4f69-8475-e8946b70c5a3`，1/1 PASS |
+| RT-12 ER-05 | Hermes | `RT-12` 被审树。计划 `7ea0996aef3b78c4f4dc692e849064065fdcde09aeef7aaae2ae4c972826511c`。`catalog.rs` `4ec892ae64dda95bc68174d4794294c7ba9ec737ac51d9f65a1557874a285212`；`envelope/mod.rs` `947428f1edbc263bfc67aa3f2ed20cb2f0ebf0e8e2cf1809b9b1220f0fb3ad0e`；`runtime_category.rs` `97f1c868f83afc20c9524a725da796f753e1203be57e8c646d01a86e9ddb2b47`；`error_catalog.rs` `6df6f8c7969c6831b0cf7f3ca17771b56cc1a65293f9d42189dfc9a783d66ba8`；`error-codes.md` `41bfd4ec2d2592a3109e2701fe2bc86ddeb336964b2d2f6685236c9a3155c680`；`architecture.md` `7d3e1fbcc6dd6f349e2207639d074dd1c5c546c46b4d49e2fab1c384f426794b`；`tests/INDEX.md` `06bbdbc7b55ec2ab18dcf15fbb3749374c7dced04ae5c710a380e04d19188080`；`plan-status.md` `18c266ca018e9e5fca9aae9dba347d5d967bd595a0418d5b0622e0a14482a08d`；`plan-long.md` `ba253611229d6ff22bdfc9508543c88c6c3d65b7bf2267fb2069757a5711269c`。本行与 `0.1.20` bump 不在范围内 | PASS | 0/0 | 0 | 仓库外 `tmp/midway-rc-plan/hermes-review-rt12.md`。首行 `VERDICT: PASS`。复跑 run `6a6bf498-aa53-4b80-b23e-bc9f9b578cfa`，1/1 PASS |
+
+`RT-12` 的开工条件已在本修订之前满足：OpenCode 与 Hermes 对摘要 `354872ea118d5a7d5b6e2d560526f9aa1f683ab0ba59aca0084abb281427409d` 各有一份仓库外 `VERDICT: PASS`，P0、P1、P2 都是 0，范围覆盖当时全部任务卡。本表不追加对应计划级 `PASS` 行。卡级 ER-05 的两行 `PASS` 只覆盖该摘要与十个文件哈希。
+
+## 非目标与延后项
+
+| ID | 延后内容 | 原因 | 重启条件 | 承接位置 |
+|---|---|---|---|---|
+| DEFER-RC-01 | IPC 版本提升，使事件帧可以携带非秘密的资源 id | 现有 `detail` 恒为 `[REDACTED]`，加字段会破坏旧解码器 | 有计划同时给出版本窗口和旧客户端行为 | `plan-long.md` 的后续 IPC 计划 |
+| DEFER-RC-02 | `MW-04`、`MW-05`、`MW-06`、`MW-07` 的真实后端与网络 | 本计划只有假后端 | `DEP-RC-04` 的接收计划开工 | `plan-long.md` |
+| DEFER-RC-03 | `MW-02` 镜像拉取 | 依赖本计划的预算函数，但拉取本身不是本计划 | `BD-03` 完成且 `DEP-RC-03` 被接收 | `plan-long.md` MW-02 |
+| DEFER-RC-04 | `DC-01` Compose 解析与合并 | 本计划只提供文档预算，不建服务模型 | `BD-03` 完成且接收计划开工 | `plan-long.md` DC-01 |
+| DEFER-RC-05 | GUI 实现 | 本计划不选定框架 | `DEP-RC-05` 的 ADR 选定一个栈 | `plan-long.md` UI-02 及以后 |
+| DEFER-RC-06 | GPUI、Tauri、Iced 的三端安装包体积与空闲 RSS | spike 时限内不做可运行原型 | GUI ADR 允许原型预算 | 该 ADR 所在计划 |
+
+## 完成判据
+
+- [ ] 审计表 19 行都达标，无未登记的 L 卡，无合并发布
+- [ ] 全部 19 张任务卡均为 `Lifecycle=done` 且 `Acceptance=complete`
+- [ ] 各卡 `Verification` 已写入本文件，并标明 `[local:macos]` 或文档断言
+- [ ] 全量收口门在 `HO-01` 的树上执行过：`cargo +nightly fmt --all --check`、`cargo clippy --all-targets --all-features -- -D warnings`、`source .env.test && cargo nextest run --all --no-fail-fast --retries 2`。三端覆盖来自该树的 `ci.yml`
+- [ ] 全量暴露的失败已前滚修复并重跑至全绿，或带基线复现证据登记为 `FIX-*` 或 `DEFER-*`
+- [ ] 错误码、架构、IPC 事件名称、测试索引已按各卡写集更新
+- [ ] 每张 `implementation` 卡的 `Rollback mode` 是 `immutable-release`：已发布的 tag 与 GitHub Release 保留，恢复方式是下一补丁。`GS-01` 与 `HO-01` 是 `revert`。没有状态迁移要另证
+- [ ] OpenCode 与 Hermes 的最终计划级审查为 `PASS`。每张实现卡还有自己的 ER-05 `PASS`
+- [ ] `0.1.20` 至 `0.1.36` 均已按 ER-08 发布。`GS-01` 与 `HO-01` 为 `no-release`
+- [ ] 提交满足 ER-07 的签名头与 DCO。暂存是逐文件的
+- [ ] 修订历史包含成稿后的规范性变更
+- [ ] 没有新建证据文件
+- [ ] `plan-status.md` 与 `plan-long.md` 已反映 `HO-01` 的九条断言
+
+## 实施证据汇总
+
+`RT-12` 本地验收见该卡 `Current evidence`（`2026-12-15 06:42:31 UTC`，`runtime_category` 1/1 PASS，当时版本 `0.1.19`）。卡级 ER-05 已由仓库外 OpenCode 与 Hermes `VERDICT: PASS` 满足，范围见评审记录，不覆盖本修订。`2026-12-15 07:01:13 UTC` 写入 C 组 ④ 至 ⑥：fmt 与 clippy exit 0，全量 99/99 PASS（run `f61c7f88-8a42-4a78-8533-be7beb2b71cd`），release 构建与隔离安装冒烟均为 `0.1.20`。本提交执行 C 组 ⑦。推送、Release 与 D 组尚未写入。`RT-12` 仍是 `in-progress` / `locally-accepted`。其余卡仍无实现证据。验收计数写回该卡，不另建文件。

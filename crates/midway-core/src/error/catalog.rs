@@ -8,6 +8,7 @@ pub enum ErrorCategory {
     Config,
     Cli,
     Ipc,
+    Runtime,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,6 +55,7 @@ error_catalog! {
     MalformedFrame, "MW-IPC-004", Ipc, 20, false, "Invalid IPC frame, UTF-8, JSON, or schema";
     PeerDeniedOrConflict, "MW-IPC-005", Ipc, 20, false, "IPC peer authentication or permission denied, or instance conflict";
     NestingTooDeep, "MW-IPC-006", Ipc, 20, false, "IPC JSON nesting depth exceeds limit";
+    CapabilityUndeclared, "MW-RT-001", Runtime, 30, false, "Requested runtime capability is not declared";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

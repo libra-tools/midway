@@ -18,7 +18,7 @@ fn unique() {
         let parts: Vec<_> = entry.code.split('-').collect();
         assert_eq!(parts.len(), 3);
         assert_eq!(parts[0], "MW");
-        assert!(matches!(parts[1], "CORE" | "CFG" | "CLI" | "IPC"));
+        assert!(matches!(parts[1], "CORE" | "CFG" | "CLI" | "IPC" | "RT"));
         assert_eq!(parts[2].len(), 3);
         assert!(parts[2].bytes().all(|b| b.is_ascii_digit()));
         assert!(codes.insert(entry.code), "duplicate {}", entry.code);
@@ -40,6 +40,7 @@ fn exact() {
         "MW-IPC-004",
         "MW-IPC-005",
         "MW-IPC-006",
+        "MW-RT-001",
     ]);
     let catalog: BTreeSet<_> = ERROR_CATALOG.iter().map(|entry| entry.code).collect();
     assert_eq!(catalog, expected);
