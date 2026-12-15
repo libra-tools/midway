@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use crate::contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
 };
+use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 
 /// Fake runtime whose records live only in this process.
@@ -13,6 +14,7 @@ pub struct FakeRuntime {
     caps: RuntimeCaps,
     resources: u64,
     probes_started: u64,
+    exec_records: Vec<ExecRecord>,
     records: BTreeMap<ContainerId, ContainerRecord>,
     next_id: u64,
 }
@@ -24,6 +26,7 @@ impl FakeRuntime {
             caps,
             resources: 0,
             probes_started: 0,
+            exec_records: Vec::new(),
             records: BTreeMap::new(),
             next_id: 1,
         }
@@ -110,6 +113,25 @@ impl FakeRuntime {
     pub fn list(&self) -> Result<Vec<ContainerRecord>, LifecycleError> {
         self.require_containers()?;
         Ok(self.records.values().cloned().collect())
+    }
+
+    /// Commits one exec when the capability is set, the call is not cancelled,
+    /// and `stdout` is within the byte limit. The bytes themselves are not stored.
+    pub fn exec(&mut self, stdout: &[u8], cancel: CancelFlag) -> Result<ExecOutcome, ExecError> {
+        let outcome = commit_stdout(
+            stdout.len(),
+            cancel,
+            self.caps.contains(RuntimeCapability::Exec),
+        )?;
+        self.exec_records.push(ExecRecord {
+            exit_code: outcome.exit_code,
+        });
+        Ok(outcome)
+    }
+
+    /// Number of exec records that committed.
+    pub fn exec_success_count(&self) -> usize {
+        self.exec_records.len()
     }
 
     fn require_containers(&self) -> Result<(), LifecycleError> {

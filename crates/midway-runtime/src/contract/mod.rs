@@ -8,6 +8,8 @@ use serde::Serialize;
 pub enum RuntimeCapability {
     /// Create and inspect in-memory container records.
     Containers,
+    /// Commit an in-memory exec outcome.
+    Exec,
 }
 
 /// The capabilities a runtime declares.
@@ -16,18 +18,29 @@ pub enum RuntimeCapability {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct RuntimeCaps {
     containers: bool,
+    exec: bool,
 }
 
 impl RuntimeCaps {
     /// No capability is declared.
     pub const fn none() -> Self {
-        Self { containers: false }
+        Self {
+            containers: false,
+            exec: false,
+        }
     }
 
     /// Returns this set with `capability` declared.
     pub const fn with(self, capability: RuntimeCapability) -> Self {
         match capability {
-            RuntimeCapability::Containers => Self { containers: true },
+            RuntimeCapability::Containers => Self {
+                containers: true,
+                exec: self.exec,
+            },
+            RuntimeCapability::Exec => Self {
+                containers: self.containers,
+                exec: true,
+            },
         }
     }
 
@@ -35,6 +48,7 @@ impl RuntimeCaps {
     pub const fn contains(self, capability: RuntimeCapability) -> bool {
         match capability {
             RuntimeCapability::Containers => self.containers,
+            RuntimeCapability::Exec => self.exec,
         }
     }
 }

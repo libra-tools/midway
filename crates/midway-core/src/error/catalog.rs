@@ -59,6 +59,7 @@ error_catalog! {
     NameConflict, "MW-RT-002", Runtime, 30, false, "Container name already exists";
     ContainerNotFound, "MW-RT-003", Runtime, 30, false, "Container does not exist";
     CancelledBeforeCommit, "MW-RT-004", Runtime, 30, false, "Cancelled before commit";
+    OutputTooLarge, "MW-RT-005", Runtime, 30, false, "Exec stdout exceeds 65536 bytes";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {
