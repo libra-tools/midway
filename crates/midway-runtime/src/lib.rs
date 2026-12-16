@@ -1,5 +1,6 @@
 //! In-memory runtime contract. This crate does not touch a host container engine.
 
+mod adapter;
 mod contract;
 mod events;
 mod exec;
@@ -13,6 +14,7 @@ mod port;
 mod pty;
 mod stats;
 
+pub use adapter::RuntimeAdapter;
 pub use contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
 };

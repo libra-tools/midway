@@ -451,3 +451,37 @@ impl FakeRuntime {
         Ok(())
     }
 }
+
+impl crate::adapter::RuntimeAdapter for FakeRuntime {
+    fn status(&self) -> RuntimeStatus {
+        Self::status(self)
+    }
+
+    fn query(&self, request: CapabilityRequest) -> Result<(), RuntimeError> {
+        Self::query(self, request)
+    }
+
+    fn create(&mut self, name: &str, cancel: CancelFlag) -> Result<ContainerId, LifecycleError> {
+        Self::create(self, name, cancel)
+    }
+
+    fn start(&mut self, id: ContainerId) -> Result<(), LifecycleError> {
+        Self::start(self, id)
+    }
+
+    fn stop(&mut self, id: ContainerId) -> Result<(), LifecycleError> {
+        Self::stop(self, id)
+    }
+
+    fn delete(&mut self, id: ContainerId) -> Result<(), LifecycleError> {
+        Self::delete(self, id)
+    }
+
+    fn inspect(&self, id: ContainerId) -> Result<ContainerRecord, LifecycleError> {
+        Self::inspect(self, id)
+    }
+
+    fn list(&self) -> Result<Vec<ContainerRecord>, LifecycleError> {
+        Self::list(self)
+    }
+}

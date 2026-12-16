@@ -29,7 +29,7 @@
 
 ## 工作区 crate
 
-根目录 `Cargo.toml` 的工作区版本是 `0.1.37`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
+根目录 `Cargo.toml` 的工作区版本是 `0.1.38`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
 
 上文是 `midway-core` 里 `MidwayConfig`、`MidwayState`、配置路径和 TOML 权限的权威说明。本节只说明这些类型落在哪个 crate，以及 crate 之间的编译依赖。
 
@@ -61,7 +61,7 @@
 
 ## 运行时契约
 
-`midway-runtime` 只保存调用方传入的能力位和内存中的容器记录。记录状态是 `Created`、`Running`、`Stopped`。能力未声明时返回 `MW-RT-001`，资源数保持 0。同名 create 返回 `MW-RT-002`。未知 id 返回 `MW-RT-003`。提交前取消返回 `MW-RT-004`，资源数保持 0。已声明 exec 时，标准输出长度不超过 65536 字节则提交退出码 0，并留下一条成功记录。长度大于 65536 时返回 `MW-RT-005`，不保留成功记录。已声明 pty 时，列和行都在闭区间 `1..=512` 则记下该会话。尺寸为 0 或大于 512 时返回 `MW-RT-006`，不创建会话。没有会话时，读取、调整或关闭也返回 `MW-RT-006`。已声明 mount 时，解析后仍严格位于允许根之内的绝对路径记下一条挂载记录，该次调用的 mount_syscalls 保持 0。逃出允许根的路径返回 MW-RT-007，不产生挂载记录。挂载判定不调用 mount。已声明 port 时，同一项目内的非零宿主端口可记下一条绑定记录，重复绑定返回 MW-RT-008，端口 0 返回 MW-RT-009，均不打开套接字。已声明 network 时，同一项目内的非空网络名可记下一条保留记录，空名称或重复保留返回 MW-RT-010，且不创建网桥。已声明 logs 时，假日志环最多保留 256 条，单条不超过 16384 字节，第 257 条使订阅端收到滞后通知，超过 16384 字节返回 MW-RT-011；该日志环与 daemon 的事件环相互独立。已声明 stats 时，资源采样只保留最新一条 CPU 与内存快照，不保存历史序列，能力关闭返回 MW-RT-001。已声明 health 时，假后端只记录调用方注入的健康状态且 probes_started 保持 0，不启动探针进程；能力关闭返回 MW-RT-001，提交前取消返回 MW-RT-004。假后端在 create、start、stop、delete 成功后经 sink 发出封闭词汇表内的事件名称（`runtime.container.created`、`runtime.container.started`、`runtime.container.stopped`、`runtime.container.deleted`），取消时不发出事件，词汇表之外的名称返回 MW-RT-012。公开暴露 `LogCursor` 位置读写原语（`from_position`、`position`、`set_position`），供外部后端独立维护多订阅读位置。此 crate 不访问宿主运行时，也不启动进程，也不打开终端。
+`midway-runtime` 只保存调用方传入的能力位和内存中的容器记录。记录状态是 `Created`、`Running`、`Stopped`。能力未声明时返回 `MW-RT-001`，资源数保持 0。同名 create 返回 `MW-RT-002`。未知 id 返回 `MW-RT-003`。提交前取消返回 `MW-RT-004`，资源数保持 0。已声明 exec 时，标准输出长度不超过 65536 字节则提交退出码 0，并留下一条成功记录。长度大于 65536 时返回 `MW-RT-005`，不保留成功记录。已声明 pty 时，列和行都在闭区间 `1..=512` 则记下该会话。尺寸为 0 或大于 512 时返回 `MW-RT-006`，不创建会话。没有会话时，读取、调整或关闭也返回 `MW-RT-006`。已声明 mount 时，解析后仍严格位于允许根之内的绝对路径记下一条挂载记录，该次调用的 mount_syscalls 保持 0。逃出允许根的路径返回 MW-RT-007，不产生挂载记录。挂载判定不调用 mount。已声明 port 时，同一项目内的非零宿主端口可记下一条绑定记录，重复绑定返回 MW-RT-008，端口 0 返回 MW-RT-009，均不打开套接字。已声明 network 时，同一项目内的非空网络名可记下一条保留记录，空名称或重复保留返回 MW-RT-010，且不创建网桥。已声明 logs 时，假日志环最多保留 256 条，单条不超过 16384 字节，第 257 条使订阅端收到滞后通知，超过 16384 字节返回 MW-RT-011；该日志环与 daemon 的事件环相互独立。已声明 stats 时，资源采样只保留最新一条 CPU 与内存快照，不保存历史序列，能力关闭返回 MW-RT-001。已声明 health 时，假后端只记录调用方注入的健康状态且 probes_started 保持 0，不启动探针进程；能力关闭返回 MW-RT-001，提交前取消返回 MW-RT-004。假后端在 create、start、stop、delete 成功后经 sink 发出封闭词汇表内的事件名称（`runtime.container.created`、`runtime.container.started`、`runtime.container.stopped`、`runtime.container.deleted`），取消时不发出事件，词汇表之外的名称返回 MW-RT-012。公开暴露 `LogCursor` 位置读写原语（`from_position`、`position`、`set_position`），供外部后端独立维护多订阅读位置。`midway_runtime::RuntimeAdapter` 是公开的同步、对象安全的运行时适配器 trait，`FakeRuntime` 将 `status`、`query`、`create`、`start`、`stop`、`delete`、`inspect`、`list` 这 8 个核心方法的调用委托给自身的同名方法。此 crate 不访问宿主运行时，也不启动进程，也不打开终端。
 
 ## 有界解析预算
 
