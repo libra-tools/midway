@@ -61,6 +61,7 @@ error_catalog! {
     CancelledBeforeCommit, "MW-RT-004", Runtime, 30, false, "Cancelled before commit";
     OutputTooLarge, "MW-RT-005", Runtime, 30, false, "Exec stdout exceeds 65536 bytes";
     InvalidPty, "MW-RT-006", Runtime, 30, false, "PTY size is outside 1..=512 or the session does not exist";
+    MountPathEscaped, "MW-RT-007", Runtime, 30, false, "Mount path escaped the allowed root";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

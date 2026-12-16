@@ -7,6 +7,7 @@ use crate::contract::{
 };
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
+use crate::mount::{MountError, MountRecord, commit_mount};
 use crate::pty::{PtyError, PtySession, PtySize, commit_close, commit_size};
 
 /// Fake runtime whose records live only in this process.
@@ -16,6 +17,8 @@ pub struct FakeRuntime {
     resources: u64,
     probes_started: u64,
     exec_records: Vec<ExecRecord>,
+    mount_records: Vec<MountRecord>,
+    mount_syscalls: u64,
     pty_session: Option<PtySession>,
     records: BTreeMap<ContainerId, ContainerRecord>,
     next_id: u64,
@@ -29,6 +32,8 @@ impl FakeRuntime {
             resources: 0,
             probes_started: 0,
             exec_records: Vec::new(),
+            mount_records: Vec::new(),
+            mount_syscalls: 0,
             pty_session: None,
             records: BTreeMap::new(),
             next_id: 1,
@@ -135,6 +140,34 @@ impl FakeRuntime {
     /// Number of exec records that committed.
     pub fn exec_success_count(&self) -> usize {
         self.exec_records.len()
+    }
+
+    /// Stores one mount record when the capability is set, the call is not cancelled,
+    /// and `requested` is strictly inside `allowed_root`.
+    pub fn mount(
+        &mut self,
+        allowed_root: &std::path::Path,
+        requested: &std::path::Path,
+        cancel: CancelFlag,
+    ) -> Result<MountRecord, MountError> {
+        let record = commit_mount(
+            allowed_root,
+            requested,
+            cancel,
+            self.caps.contains(RuntimeCapability::Mount),
+        )?;
+        self.mount_records.push(record.clone());
+        Ok(record)
+    }
+
+    /// Number of mount records that committed.
+    pub fn mount_count(&self) -> usize {
+        self.mount_records.len()
+    }
+
+    /// Number of operating-system mount calls. This runtime never mounts.
+    pub const fn mount_syscalls(&self) -> u64 {
+        self.mount_syscalls
     }
 
     /// Stores one session when the capability is set, the call is not cancelled,
