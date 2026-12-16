@@ -69,6 +69,7 @@ error_catalog! {
     LogEntryTooLarge, "MW-RT-011", Runtime, 30, false, "Log entry exceeds 16384 bytes";
     UnknownRuntimeEvent, "MW-RT-012", Runtime, 30, false, "Runtime event name is outside the closed vocabulary";
     ArchiveBudgetExceeded, "MW-BND-001", Bounds, 40, false, "Archive entry count, size, or compression ratio exceeds budget";
+    ArchivePathEscaped, "MW-BND-002", Bounds, 40, false, "Archive entry path or link target escaped destination";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

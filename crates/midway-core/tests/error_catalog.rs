@@ -56,6 +56,7 @@ fn exact() {
         "MW-RT-011",
         "MW-RT-012",
         "MW-BND-001",
+        "MW-BND-002",
     ]);
     let catalog: BTreeSet<_> = ERROR_CATALOG.iter().map(|entry| entry.code).collect();
     assert_eq!(catalog, expected);
