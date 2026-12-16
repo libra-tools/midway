@@ -12,6 +12,7 @@
 | runtime_mount | linux, macos, windows | .env.test / lexical | 验证允许根之内的绝对路径形成 1 条挂载记录且该次调用的 mount_syscalls 为 0。含 .. 逃出允许根时返回 MW-RT-007，挂载数为 0。能力关闭返回 MW-RT-001。提交前取消返回 MW-RT-004。拒绝时挂载数都是 0 | crates/midway-runtime/src/mount/mod.rs, crates/midway-runtime/src/fake/mod.rs |
 | runtime_mount | linux, macos | cfg(unix) | 验证符号链接目标在允许根之外时返回 MW-RT-007，挂载数为 0，允许根之外没有新文件 | crates/midway-runtime/tests/runtime_mount.rs |
 | runtime_mount | windows | cfg(windows) | 验证符号链接目标在允许根之外时返回 MW-RT-007，挂载数为 0，允许根之外没有新文件 | crates/midway-runtime/tests/runtime_mount.rs |
+| runtime_port | linux, macos, windows | .env.test | 验证同一项目同端口重复绑定返回 MW-RT-008 且绑定数为 1，端口 0 返回 MW-RT-009，能力关闭返回 MW-RT-001，提交前取消返回 MW-RT-004，且不打开套接字 | crates/midway-runtime/src/port/mod.rs, crates/midway-runtime/src/fake/mod.rs |
 | version_surface_sync | linux, macos, windows | .env.test / MIDWAY_BOOTSTRAP_EXPECT / GITHUB_REF_NAME | 验证根版本引导锁定、workspace 继承、CLI 人读与 JSON 版本输出同步 | Cargo.toml, crates/midway-cli/Cargo.toml, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | cli_version | linux, macos, windows | .env.test | 验证版本 JSON 信封 schema_version 及无效参数退出码 2 与错误码 MW-CLI-001 | crates/midway-cli/src/main.rs, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | schema_load | linux, macos, windows | .env.test | 验证配置默认值、新状态版本、未知版本拒绝、结构错误映射及配置序列化往返 | crates/midway-core/src/config/mod.rs, crates/midway-core/src/state/mod.rs |

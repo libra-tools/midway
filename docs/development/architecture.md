@@ -29,7 +29,7 @@
 
 ## 工作区 crate
 
-根目录 `Cargo.toml` 的工作区版本是 `0.1.25`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
+根目录 `Cargo.toml` 的工作区版本是 `0.1.26`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
 
 上文是 `midway-core` 里 `MidwayConfig`、`MidwayState`、配置路径和 TOML 权限的权威说明。本节只说明这些类型落在哪个 crate，以及 crate 之间的编译依赖。
 
@@ -60,7 +60,7 @@
 
 ## 运行时契约
 
-`midway-runtime` 只保存调用方传入的能力位和内存中的容器记录。记录状态是 `Created`、`Running`、`Stopped`。能力未声明时返回 `MW-RT-001`，资源数保持 0。同名 create 返回 `MW-RT-002`。未知 id 返回 `MW-RT-003`。提交前取消返回 `MW-RT-004`，资源数保持 0。已声明 exec 时，标准输出长度不超过 65536 字节则提交退出码 0，并留下一条成功记录。长度大于 65536 时返回 `MW-RT-005`，不保留成功记录。已声明 pty 时，列和行都在闭区间 `1..=512` 则记下该会话。尺寸为 0 或大于 512 时返回 `MW-RT-006`，不创建会话。没有会话时，读取、调整或关闭也返回 `MW-RT-006`。已声明 mount 时，解析后仍严格位于允许根之内的绝对路径记下一条挂载记录，该次调用的 mount_syscalls 保持 0。逃出允许根的路径返回 MW-RT-007，不产生挂载记录。挂载判定不调用 mount。此 crate 不访问宿主运行时，也不启动进程，也不打开终端。
+`midway-runtime` 只保存调用方传入的能力位和内存中的容器记录。记录状态是 `Created`、`Running`、`Stopped`。能力未声明时返回 `MW-RT-001`，资源数保持 0。同名 create 返回 `MW-RT-002`。未知 id 返回 `MW-RT-003`。提交前取消返回 `MW-RT-004`，资源数保持 0。已声明 exec 时，标准输出长度不超过 65536 字节则提交退出码 0，并留下一条成功记录。长度大于 65536 时返回 `MW-RT-005`，不保留成功记录。已声明 pty 时，列和行都在闭区间 `1..=512` 则记下该会话。尺寸为 0 或大于 512 时返回 `MW-RT-006`，不创建会话。没有会话时，读取、调整或关闭也返回 `MW-RT-006`。已声明 mount 时，解析后仍严格位于允许根之内的绝对路径记下一条挂载记录，该次调用的 mount_syscalls 保持 0。逃出允许根的路径返回 MW-RT-007，不产生挂载记录。挂载判定不调用 mount。已声明 port 时，同一项目内的非零宿主端口可记下一条绑定记录，重复绑定返回 MW-RT-008，端口 0 返回 MW-RT-009，均不打开套接字。此 crate 不访问宿主运行时，也不启动进程，也不打开终端。
 
 ## 控制面与延后运行时
 
@@ -95,7 +95,7 @@ CLI 的 `--json` 使用另一套信封：`ok`、`data` 与 `error`。它不是 I
 | `2` | `Cli` | `MW-CLI-001`，参数或用法错误 |
 | `10` | `Config` | `MW-CFG-001` 或 `MW-CFG-002` |
 | `20` | `Ipc` | `MW-IPC-001` 至 `MW-IPC-006` |
-| `30` | `Runtime` | `MW-RT-001` 至 `MW-RT-007` |
+| `30` | `Runtime` | `MW-RT-001` 至 `MW-RT-009` |
 
 `midway --version` 与 `midway version --json` 不需要守护进程。`daemon status` 和 `daemon events` 在守护进程不可达时返回 `MW-IPC-002`。字段说明见 [版本命令](../commands/version.md)、[状态命令](../commands/status.md) 和 [错误码目录](../error-codes.md#错误码目录)。
 

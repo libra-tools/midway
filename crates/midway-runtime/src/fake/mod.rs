@@ -8,6 +8,7 @@ use crate::contract::{
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 use crate::mount::{MountError, MountRecord, commit_mount};
+use crate::port::{PortBinding, PortError, commit_port};
 use crate::pty::{PtyError, PtySession, PtySize, commit_close, commit_size};
 
 /// Fake runtime whose records live only in this process.
@@ -19,6 +20,7 @@ pub struct FakeRuntime {
     exec_records: Vec<ExecRecord>,
     mount_records: Vec<MountRecord>,
     mount_syscalls: u64,
+    port_bindings: Vec<PortBinding>,
     pty_session: Option<PtySession>,
     records: BTreeMap<ContainerId, ContainerRecord>,
     next_id: u64,
@@ -34,6 +36,7 @@ impl FakeRuntime {
             exec_records: Vec::new(),
             mount_records: Vec::new(),
             mount_syscalls: 0,
+            port_bindings: Vec::new(),
             pty_session: None,
             records: BTreeMap::new(),
             next_id: 1,
@@ -168,6 +171,30 @@ impl FakeRuntime {
     /// Number of operating-system mount calls. This runtime never mounts.
     pub const fn mount_syscalls(&self) -> u64 {
         self.mount_syscalls
+    }
+
+    /// Stores one host port binding when the capability is set, the call is not
+    /// cancelled, the port is nonzero, and the project has no conflicting binding.
+    pub fn bind_port(
+        &mut self,
+        project: &str,
+        host_port: u16,
+        cancel: CancelFlag,
+    ) -> Result<PortBinding, PortError> {
+        let binding = commit_port(
+            &self.port_bindings,
+            project,
+            host_port,
+            cancel,
+            self.caps.contains(RuntimeCapability::Port),
+        )?;
+        self.port_bindings.push(binding.clone());
+        Ok(binding)
+    }
+
+    /// Number of host port bindings that committed.
+    pub fn port_binding_count(&self) -> usize {
+        self.port_bindings.len()
     }
 
     /// Stores one session when the capability is set, the call is not cancelled,

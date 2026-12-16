@@ -14,6 +14,8 @@ pub enum RuntimeCapability {
     Pty,
     /// Commit an in-memory mount record inside an allowed root.
     Mount,
+    /// Commit an in-memory host port binding record.
+    Port,
 }
 
 /// The capabilities a runtime declares.
@@ -25,6 +27,7 @@ pub struct RuntimeCaps {
     exec: bool,
     pty: bool,
     mount: bool,
+    port: bool,
 }
 
 impl RuntimeCaps {
@@ -35,6 +38,7 @@ impl RuntimeCaps {
             exec: false,
             pty: false,
             mount: false,
+            port: false,
         }
     }
 
@@ -46,24 +50,35 @@ impl RuntimeCaps {
                 exec: self.exec,
                 pty: self.pty,
                 mount: self.mount,
+                port: self.port,
             },
             RuntimeCapability::Exec => Self {
                 containers: self.containers,
                 exec: true,
                 pty: self.pty,
                 mount: self.mount,
+                port: self.port,
             },
             RuntimeCapability::Pty => Self {
                 containers: self.containers,
                 exec: self.exec,
                 pty: true,
                 mount: self.mount,
+                port: self.port,
             },
             RuntimeCapability::Mount => Self {
                 containers: self.containers,
                 exec: self.exec,
                 pty: self.pty,
                 mount: true,
+                port: self.port,
+            },
+            RuntimeCapability::Port => Self {
+                containers: self.containers,
+                exec: self.exec,
+                pty: self.pty,
+                mount: self.mount,
+                port: true,
             },
         }
     }
@@ -75,6 +90,7 @@ impl RuntimeCaps {
             RuntimeCapability::Exec => self.exec,
             RuntimeCapability::Pty => self.pty,
             RuntimeCapability::Mount => self.mount,
+            RuntimeCapability::Port => self.port,
         }
     }
 }
