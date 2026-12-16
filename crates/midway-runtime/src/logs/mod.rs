@@ -166,3 +166,20 @@ impl LogRing {
         self.entries.len()
     }
 }
+
+impl LogCursor {
+    /// Constructs a cursor positioned immediately after `last_seq`.
+    pub const fn from_position(last_seq: u64) -> Self {
+        Self { next_seq: last_seq }
+    }
+
+    /// Last sequence number this cursor has passed, or `0` before any read.
+    pub const fn position(self) -> u64 {
+        self.next_seq
+    }
+
+    /// Updates the last sequence number this cursor has passed.
+    pub fn set_position(&mut self, last_seq: u64) {
+        self.next_seq = last_seq;
+    }
+}
