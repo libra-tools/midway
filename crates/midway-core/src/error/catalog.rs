@@ -70,6 +70,7 @@ error_catalog! {
     UnknownRuntimeEvent, "MW-RT-012", Runtime, 30, false, "Runtime event name is outside the closed vocabulary";
     ArchiveBudgetExceeded, "MW-BND-001", Bounds, 40, false, "Archive entry count, size, or compression ratio exceeds budget";
     ArchivePathEscaped, "MW-BND-002", Bounds, 40, false, "Archive entry path or link target escaped destination";
+    DocumentBudgetExceeded, "MW-BND-003", Bounds, 40, false, "Document exceeds byte or nesting depth budget";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

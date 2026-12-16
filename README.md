@@ -1,6 +1,6 @@
 # Midway
 
-Midway `0.1.33` 是阶段 `MW-01` 的当前用户本地控制面。它管理隔离配置、本机守护进程和 JSON 契约，不修改宿主上的容器或虚拟机。
+Midway `0.1.34` 是阶段 `MW-01` 的当前用户本地控制面。它管理隔离配置、本机守护进程和 JSON 契约，不修改宿主上的容器或虚拟机。
 
 ## 工作区
 
@@ -37,13 +37,13 @@ midway daemon --help
 `midway --version` 向标准输出打印一行版本号：
 
 ```text
-midway 0.1.33
+midway 0.1.34
 ```
 
-`midway version --json` 向标准输出打印一行成功信封。`schema_version` 是字符串 `"1"`，`ok` 为 `true`，`data.version` 为 `"0.1.33"`：
+`midway version --json` 向标准输出打印一行成功信封。`schema_version` 是字符串 `"1"`，`ok` 为 `true`，`data.version` 为 `"0.1.34"`：
 
 ```json
-{"schema_version":"1","ok":true,"data":{"version":"0.1.33"}}
+{"schema_version":"1","ok":true,"data":{"version":"0.1.34"}}
 ```
 
 `midway daemon status` 与 `midway daemon events` 需要正在运行的守护进程，所以不放在上面的命令块里。用法分别见 [状态](docs/commands/status.md) 与 [事件](docs/commands/events.md)。前台启动见 [daemon serve](docs/commands/daemon.md)。
