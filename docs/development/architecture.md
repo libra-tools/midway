@@ -29,7 +29,7 @@
 
 ## 工作区 crate
 
-根目录 `Cargo.toml` 的工作区版本是 `0.1.35`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
+根目录 `Cargo.toml` 的工作区版本是 `0.1.36`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
 
 上文是 `midway-core` 里 `MidwayConfig`、`MidwayState`、配置路径和 TOML 权限的权威说明。本节只说明这些类型落在哪个 crate，以及 crate 之间的编译依赖。
 
@@ -69,7 +69,7 @@
 
 ## 资源账本
 
-账本文件为隔离根内的 `resources.json`，`schema_version` 为 `1`，记录字段为 `id`、`kind`（`container`、`vm`、`network`、`process`、`port`）、`owner`、`phase`（`pending`、`committed`、`released`）；写入前通过 `ensure_isolated_write_target` 校验；`schema_version` 不为 1 返回 `MW-LED-001` 且不改写原文件；不修改 `state.json`、`config.toml` 或 `STATE_SCHEMA_VERSION`。
+账本文件为隔离根内的 `resources.json`，`schema_version` 为 `1`，记录字段为 `id`、`kind`（`container`、`vm`、`network`、`process`、`port`）、`owner`、`phase`（`pending`、`committed`、`released`）；写入前通过 `ensure_isolated_write_target` 校验；`schema_version` 不为 1 返回 `MW-LED-001` 且不改写原文件；不修改 `state.json`、`config.toml` 或 `STATE_SCHEMA_VERSION`。纯对账函数 `reconcile` 根据账本与调用方观察列表产出 `keep`、`cleanup` 或 `adopt`，不写文件也不枚举操作系统进程，遇到 `ADR-RC-07` 五个值之外的 `kind` 返回 `MW-LED-002` 且产出为空计划。
 
 ## 控制面与延后运行时
 
@@ -106,7 +106,7 @@ CLI 的 `--json` 使用另一套信封：`ok`、`data` 与 `error`。它不是 I
 | `20` | `Ipc` | `MW-IPC-001` 至 `MW-IPC-006` |
 | `30` | `Runtime` | `MW-RT-001` 至 `MW-RT-012` |
 | `40` | `Bounds` | `MW-BND-001` 至 `MW-BND-003` |
-| `50` | `Ledger` | `MW-LED-001` |
+| `50` | `Ledger` | `MW-LED-001` 至 `MW-LED-002` |
 
 `midway --version` 与 `midway version --json` 不需要守护进程。`daemon status` 和 `daemon events` 在守护进程不可达时返回 `MW-IPC-002`。字段说明见 [版本命令](../commands/version.md)、[状态命令](../commands/status.md) 和 [错误码目录](../error-codes.md#错误码目录)。
 

@@ -13,6 +13,13 @@ use serde_json::Value;
 
 use crate::{ErrorCode, MidwayError, MidwayPaths};
 
+pub mod reconcile;
+
+pub use reconcile::{
+    ObservedResource, ReconcileAction, ReconcileItem, parse_resource_kind, reconcile,
+    reconcile_into,
+};
+
 pub const LEDGER_SCHEMA_VERSION: u32 = 1;
 pub const LEDGER_FILE_NAME: &str = "resources.json";
 
@@ -100,6 +107,8 @@ impl ResourceLedger {
 pub enum LedgerError {
     #[error("Unsupported resource ledger schema version")]
     UnsupportedSchema,
+    #[error("Unknown observed resource kind for reconciliation")]
+    UnknownKind,
     #[error("Invalid resource ledger document")]
     InvalidDocument,
     #[error("Ledger path is outside isolation root")]
@@ -112,6 +121,7 @@ impl From<LedgerError> for MidwayError {
     fn from(error: LedgerError) -> Self {
         let code = match error {
             LedgerError::UnsupportedSchema => ErrorCode::UnsupportedLedgerSchema,
+            LedgerError::UnknownKind => ErrorCode::UnknownLedgerKind,
             LedgerError::InvalidDocument => ErrorCode::InvalidConfig,
             LedgerError::OutsideIsolationRoot => ErrorCode::UnsafeConfigPath,
             LedgerError::Io => ErrorCode::Internal,

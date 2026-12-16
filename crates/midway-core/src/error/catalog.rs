@@ -73,6 +73,7 @@ error_catalog! {
     ArchivePathEscaped, "MW-BND-002", Bounds, 40, false, "Archive entry path or link target escaped destination";
     DocumentBudgetExceeded, "MW-BND-003", Bounds, 40, false, "Document exceeds byte or nesting depth budget";
     UnsupportedLedgerSchema, "MW-LED-001", Ledger, 50, false, "Unsupported resource ledger schema version";
+    UnknownLedgerKind, "MW-LED-002", Ledger, 50, false, "Unknown observed resource kind for reconciliation";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {
