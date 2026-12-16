@@ -5,6 +5,7 @@ mod exec;
 mod fake;
 mod lifecycle;
 mod mount;
+mod network;
 mod port;
 mod pty;
 
@@ -15,5 +16,6 @@ pub use exec::{ExecError, ExecOutcome};
 pub use fake::FakeRuntime;
 pub use lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 pub use mount::{MountError, MountRecord};
+pub use network::{NetworkError, NetworkRecord};
 pub use port::{PortBinding, PortError};
 pub use pty::{PtyError, PtySize};

@@ -8,6 +8,7 @@ use crate::contract::{
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 use crate::mount::{MountError, MountRecord, commit_mount};
+use crate::network::{NetworkError, NetworkRecord, commit_network};
 use crate::port::{PortBinding, PortError, commit_port};
 use crate::pty::{PtyError, PtySession, PtySize, commit_close, commit_size};
 
@@ -20,6 +21,7 @@ pub struct FakeRuntime {
     exec_records: Vec<ExecRecord>,
     mount_records: Vec<MountRecord>,
     mount_syscalls: u64,
+    network_records: Vec<NetworkRecord>,
     port_bindings: Vec<PortBinding>,
     pty_session: Option<PtySession>,
     records: BTreeMap<ContainerId, ContainerRecord>,
@@ -36,6 +38,7 @@ impl FakeRuntime {
             exec_records: Vec::new(),
             mount_records: Vec::new(),
             mount_syscalls: 0,
+            network_records: Vec::new(),
             port_bindings: Vec::new(),
             pty_session: None,
             records: BTreeMap::new(),
@@ -171,6 +174,30 @@ impl FakeRuntime {
     /// Number of operating-system mount calls. This runtime never mounts.
     pub const fn mount_syscalls(&self) -> u64 {
         self.mount_syscalls
+    }
+
+    /// Stores one network record when the capability is set, the call is not
+    /// cancelled, the name is nonempty, and the project has no conflicting name.
+    pub fn reserve_network(
+        &mut self,
+        project: &str,
+        name: &str,
+        cancel: CancelFlag,
+    ) -> Result<NetworkRecord, NetworkError> {
+        let record = commit_network(
+            &self.network_records,
+            project,
+            name,
+            cancel,
+            self.caps.contains(RuntimeCapability::Network),
+        )?;
+        self.network_records.push(record.clone());
+        Ok(record)
+    }
+
+    /// Number of network records that committed.
+    pub fn network_count(&self) -> usize {
+        self.network_records.len()
     }
 
     /// Stores one host port binding when the capability is set, the call is not

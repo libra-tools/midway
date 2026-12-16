@@ -64,6 +64,7 @@ error_catalog! {
     MountPathEscaped, "MW-RT-007", Runtime, 30, false, "Mount path escaped the allowed root";
     HostPortConflict, "MW-RT-008", Runtime, 30, false, "Host port is already bound in this project";
     InvalidHostPort, "MW-RT-009", Runtime, 30, false, "Host port must not be 0";
+    InvalidOrDuplicateNetwork, "MW-RT-010", Runtime, 30, false, "Network name is empty or already reserved in this project";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

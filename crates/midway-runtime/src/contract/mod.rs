@@ -16,6 +16,8 @@ pub enum RuntimeCapability {
     Mount,
     /// Commit an in-memory host port binding record.
     Port,
+    /// Reserve an in-memory project network name.
+    Network,
 }
 
 /// The capabilities a runtime declares.
@@ -28,6 +30,7 @@ pub struct RuntimeCaps {
     pty: bool,
     mount: bool,
     port: bool,
+    network: bool,
 }
 
 impl RuntimeCaps {
@@ -39,6 +42,7 @@ impl RuntimeCaps {
             pty: false,
             mount: false,
             port: false,
+            network: false,
         }
     }
 
@@ -51,6 +55,7 @@ impl RuntimeCaps {
                 pty: self.pty,
                 mount: self.mount,
                 port: self.port,
+                network: self.network,
             },
             RuntimeCapability::Exec => Self {
                 containers: self.containers,
@@ -58,6 +63,7 @@ impl RuntimeCaps {
                 pty: self.pty,
                 mount: self.mount,
                 port: self.port,
+                network: self.network,
             },
             RuntimeCapability::Pty => Self {
                 containers: self.containers,
@@ -65,6 +71,7 @@ impl RuntimeCaps {
                 pty: true,
                 mount: self.mount,
                 port: self.port,
+                network: self.network,
             },
             RuntimeCapability::Mount => Self {
                 containers: self.containers,
@@ -72,6 +79,7 @@ impl RuntimeCaps {
                 pty: self.pty,
                 mount: true,
                 port: self.port,
+                network: self.network,
             },
             RuntimeCapability::Port => Self {
                 containers: self.containers,
@@ -79,6 +87,15 @@ impl RuntimeCaps {
                 pty: self.pty,
                 mount: self.mount,
                 port: true,
+                network: self.network,
+            },
+            RuntimeCapability::Network => Self {
+                containers: self.containers,
+                exec: self.exec,
+                pty: self.pty,
+                mount: self.mount,
+                port: self.port,
+                network: true,
             },
         }
     }
@@ -91,6 +108,7 @@ impl RuntimeCaps {
             RuntimeCapability::Pty => self.pty,
             RuntimeCapability::Mount => self.mount,
             RuntimeCapability::Port => self.port,
+            RuntimeCapability::Network => self.network,
         }
     }
 }
