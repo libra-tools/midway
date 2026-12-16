@@ -6,6 +6,7 @@ use crate::contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
 };
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
+use crate::health::{HealthError, HealthStatus, commit_health};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 use crate::logs::{LogCursor, LogError, LogEvent, LogRing};
 use crate::mount::{MountError, MountRecord, commit_mount};
@@ -28,6 +29,7 @@ pub struct FakeRuntime {
     port_bindings: Vec<PortBinding>,
     pty_session: Option<PtySession>,
     latest_stats: Option<ResourceSample>,
+    health_status: Option<HealthStatus>,
     records: BTreeMap<ContainerId, ContainerRecord>,
     next_id: u64,
 }
@@ -47,6 +49,7 @@ impl FakeRuntime {
             port_bindings: Vec::new(),
             pty_session: None,
             latest_stats: None,
+            health_status: None,
             records: BTreeMap::new(),
             next_id: 1,
         }
@@ -357,6 +360,34 @@ impl FakeRuntime {
     /// Number of resource samples currently retained.
     pub fn stats_count(&self) -> usize {
         usize::from(self.latest_stats.is_some())
+    }
+
+    /// Stores one health status when the capability is set and the call is not cancelled.
+    pub fn set_health(
+        &mut self,
+        status: HealthStatus,
+        cancel: CancelFlag,
+    ) -> Result<HealthStatus, HealthError> {
+        let committed = commit_health(
+            status,
+            cancel,
+            self.caps.contains(RuntimeCapability::Health),
+        )?;
+        self.health_status = Some(committed);
+        Ok(committed)
+    }
+
+    /// Returns the stored health status when health is declared.
+    pub fn health(&self) -> Result<Option<HealthStatus>, HealthError> {
+        if !self.caps.contains(RuntimeCapability::Health) {
+            return Err(HealthError::CapabilityUndeclared);
+        }
+        Ok(self.health_status)
+    }
+
+    /// Returns the stored health status without checking capabilities.
+    pub const fn stored_health(&self) -> Option<HealthStatus> {
+        self.health_status
     }
 
     fn require_containers(&self) -> Result<(), LifecycleError> {

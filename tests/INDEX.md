@@ -16,6 +16,7 @@
 | runtime_network | linux, macos, windows | .env.test | 验证同一项目同名重复保留返回 MW-RT-010 且记录数为 1，空名称返回 MW-RT-010，能力关闭返回 MW-RT-001，提交前取消返回 MW-RT-004，且不创建网桥 | crates/midway-runtime/src/network/mod.rs, crates/midway-runtime/src/fake/mod.rs |
 | runtime_logs | linux, macos, windows | .env.test | 验证写入 257 条 1 字节日志后保留不超过 256 条且订阅端读到滞后，单条大于 16384 字节返回 MW-RT-011，能力关闭返回 MW-RT-001，提交前取消返回 MW-RT-004 | crates/midway-runtime/src/logs/mod.rs, crates/midway-runtime/src/fake/mod.rs |
 | runtime_stats | linux, macos, windows | .env.test | 验证连续两次采样后仅保留第二次快照且条数为 1，能力关闭返回 MW-RT-001 且条数为 0 | crates/midway-runtime/src/stats/mod.rs, crates/midway-runtime/src/fake/mod.rs |
+| runtime_health | linux, macos, windows | .env.test | 验证注入 Healthy 后读取结果为 Healthy 且 probes_started 为 0，能力关闭返回 MW-RT-001，提交前取消返回 MW-RT-004，拒绝时状态保持 None | crates/midway-runtime/src/health/mod.rs, crates/midway-runtime/src/fake/mod.rs |
 | version_surface_sync | linux, macos, windows | .env.test / MIDWAY_BOOTSTRAP_EXPECT / GITHUB_REF_NAME | 验证根版本引导锁定、workspace 继承、CLI 人读与 JSON 版本输出同步 | Cargo.toml, crates/midway-cli/Cargo.toml, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | cli_version | linux, macos, windows | .env.test | 验证版本 JSON 信封 schema_version 及无效参数退出码 2 与错误码 MW-CLI-001 | crates/midway-cli/src/main.rs, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | schema_load | linux, macos, windows | .env.test | 验证配置默认值、新状态版本、未知版本拒绝、结构错误映射及配置序列化往返 | crates/midway-core/src/config/mod.rs, crates/midway-core/src/state/mod.rs |

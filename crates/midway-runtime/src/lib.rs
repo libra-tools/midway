@@ -3,6 +3,7 @@
 mod contract;
 mod exec;
 mod fake;
+mod health;
 mod lifecycle;
 mod logs;
 mod mount;
@@ -16,6 +17,7 @@ pub use contract::{
 };
 pub use exec::{ExecError, ExecOutcome};
 pub use fake::FakeRuntime;
+pub use health::{HealthError, HealthStatus};
 pub use lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
 pub use logs::{LogCursor, LogEntry, LogError, LogEvent};
 pub use mount::{MountError, MountRecord};
