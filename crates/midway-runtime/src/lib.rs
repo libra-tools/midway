@@ -4,6 +4,7 @@ mod contract;
 mod exec;
 mod fake;
 mod lifecycle;
+mod logs;
 mod mount;
 mod network;
 mod port;
@@ -15,6 +16,7 @@ pub use contract::{
 pub use exec::{ExecError, ExecOutcome};
 pub use fake::FakeRuntime;
 pub use lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
+pub use logs::{LogCursor, LogEntry, LogError, LogEvent};
 pub use mount::{MountError, MountRecord};
 pub use network::{NetworkError, NetworkRecord};
 pub use port::{PortBinding, PortError};

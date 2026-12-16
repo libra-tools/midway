@@ -7,6 +7,7 @@ use crate::contract::{
 };
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
+use crate::logs::{LogCursor, LogError, LogEvent, LogRing};
 use crate::mount::{MountError, MountRecord, commit_mount};
 use crate::network::{NetworkError, NetworkRecord, commit_network};
 use crate::port::{PortBinding, PortError, commit_port};
@@ -19,6 +20,7 @@ pub struct FakeRuntime {
     resources: u64,
     probes_started: u64,
     exec_records: Vec<ExecRecord>,
+    log_ring: LogRing,
     mount_records: Vec<MountRecord>,
     mount_syscalls: u64,
     network_records: Vec<NetworkRecord>,
@@ -36,6 +38,7 @@ impl FakeRuntime {
             resources: 0,
             probes_started: 0,
             exec_records: Vec::new(),
+            log_ring: LogRing::new(),
             mount_records: Vec::new(),
             mount_syscalls: 0,
             network_records: Vec::new(),
@@ -146,6 +149,31 @@ impl FakeRuntime {
     /// Number of exec records that committed.
     pub fn exec_success_count(&self) -> usize {
         self.exec_records.len()
+    }
+
+    /// Returns a cursor starting at sequence zero when logs are declared.
+    pub fn subscribe_logs(&self) -> Result<LogCursor, LogError> {
+        if !self.caps.contains(RuntimeCapability::Logs) {
+            return Err(LogError::CapabilityUndeclared);
+        }
+        Ok(LogCursor::new())
+    }
+
+    /// Appends one log entry when the capability, cancellation, and size checks pass.
+    pub fn append_log(&mut self, bytes: &[u8], cancel: CancelFlag) -> Result<u64, LogError> {
+        self.log_ring
+            .append(bytes, cancel, self.caps.contains(RuntimeCapability::Logs))
+    }
+
+    /// Reads the next log event for `cursor` when logs are declared.
+    pub fn read_log(&self, cursor: &mut LogCursor) -> Result<Option<LogEvent>, LogError> {
+        self.log_ring
+            .read_next(cursor, self.caps.contains(RuntimeCapability::Logs))
+    }
+
+    /// Number of log entries currently retained.
+    pub fn log_retained_count(&self) -> usize {
+        self.log_ring.retained_len()
     }
 
     /// Stores one mount record when the capability is set, the call is not cancelled,
