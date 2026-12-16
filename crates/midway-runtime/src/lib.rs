@@ -9,6 +9,7 @@ mod mount;
 mod network;
 mod port;
 mod pty;
+mod stats;
 
 pub use contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
@@ -21,3 +22,4 @@ pub use mount::{MountError, MountRecord};
 pub use network::{NetworkError, NetworkRecord};
 pub use port::{PortBinding, PortError};
 pub use pty::{PtyError, PtySize};
+pub use stats::{ResourceSample, StatsError};

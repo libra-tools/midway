@@ -20,6 +20,8 @@ pub enum RuntimeCapability {
     Network,
     /// Append and read bounded in-memory container log entries.
     Logs,
+    /// Record and read the latest in-memory resource sample.
+    Stats,
 }
 
 /// The capabilities a runtime declares.
@@ -34,6 +36,7 @@ pub struct RuntimeCaps {
     port: bool,
     network: bool,
     logs: bool,
+    stats: bool,
 }
 
 impl RuntimeCaps {
@@ -47,6 +50,7 @@ impl RuntimeCaps {
             port: false,
             network: false,
             logs: false,
+            stats: false,
         }
     }
 
@@ -61,6 +65,7 @@ impl RuntimeCaps {
                 port: self.port,
                 network: self.network,
                 logs: self.logs,
+                stats: self.stats,
             },
             RuntimeCapability::Exec => Self {
                 containers: self.containers,
@@ -70,6 +75,7 @@ impl RuntimeCaps {
                 port: self.port,
                 network: self.network,
                 logs: self.logs,
+                stats: self.stats,
             },
             RuntimeCapability::Pty => Self {
                 containers: self.containers,
@@ -79,6 +85,7 @@ impl RuntimeCaps {
                 port: self.port,
                 network: self.network,
                 logs: self.logs,
+                stats: self.stats,
             },
             RuntimeCapability::Mount => Self {
                 containers: self.containers,
@@ -88,6 +95,7 @@ impl RuntimeCaps {
                 port: self.port,
                 network: self.network,
                 logs: self.logs,
+                stats: self.stats,
             },
             RuntimeCapability::Port => Self {
                 containers: self.containers,
@@ -97,6 +105,7 @@ impl RuntimeCaps {
                 port: true,
                 network: self.network,
                 logs: self.logs,
+                stats: self.stats,
             },
             RuntimeCapability::Network => Self {
                 containers: self.containers,
@@ -106,6 +115,7 @@ impl RuntimeCaps {
                 port: self.port,
                 network: true,
                 logs: self.logs,
+                stats: self.stats,
             },
             RuntimeCapability::Logs => Self {
                 containers: self.containers,
@@ -115,6 +125,17 @@ impl RuntimeCaps {
                 port: self.port,
                 network: self.network,
                 logs: true,
+                stats: self.stats,
+            },
+            RuntimeCapability::Stats => Self {
+                containers: self.containers,
+                exec: self.exec,
+                pty: self.pty,
+                mount: self.mount,
+                port: self.port,
+                network: self.network,
+                logs: self.logs,
+                stats: true,
             },
         }
     }
@@ -129,6 +150,7 @@ impl RuntimeCaps {
             RuntimeCapability::Port => self.port,
             RuntimeCapability::Network => self.network,
             RuntimeCapability::Logs => self.logs,
+            RuntimeCapability::Stats => self.stats,
         }
     }
 }

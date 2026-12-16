@@ -12,6 +12,7 @@ use crate::mount::{MountError, MountRecord, commit_mount};
 use crate::network::{NetworkError, NetworkRecord, commit_network};
 use crate::port::{PortBinding, PortError, commit_port};
 use crate::pty::{PtyError, PtySession, PtySize, commit_close, commit_size};
+use crate::stats::{ResourceSample, StatsError, commit_sample};
 
 /// Fake runtime whose records live only in this process.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +27,7 @@ pub struct FakeRuntime {
     network_records: Vec<NetworkRecord>,
     port_bindings: Vec<PortBinding>,
     pty_session: Option<PtySession>,
+    latest_stats: Option<ResourceSample>,
     records: BTreeMap<ContainerId, ContainerRecord>,
     next_id: u64,
 }
@@ -44,6 +46,7 @@ impl FakeRuntime {
             network_records: Vec::new(),
             port_bindings: Vec::new(),
             pty_session: None,
+            latest_stats: None,
             records: BTreeMap::new(),
             next_id: 1,
         }
@@ -326,6 +329,34 @@ impl FakeRuntime {
     /// Number of stored PTY sessions. This runtime keeps at most one.
     pub fn pty_session_count(&self) -> usize {
         usize::from(self.pty_session.is_some())
+    }
+
+    /// Replaces the latest resource sample when stats are declared.
+    pub fn record_stats(
+        &mut self,
+        cpu_nanos: u64,
+        memory_bytes: u64,
+    ) -> Result<ResourceSample, StatsError> {
+        let sample = commit_sample(
+            cpu_nanos,
+            memory_bytes,
+            self.caps.contains(RuntimeCapability::Stats),
+        )?;
+        self.latest_stats = Some(sample);
+        Ok(sample)
+    }
+
+    /// Returns the latest resource sample when stats are declared.
+    pub fn latest_stats(&self) -> Result<Option<ResourceSample>, StatsError> {
+        if !self.caps.contains(RuntimeCapability::Stats) {
+            return Err(StatsError::CapabilityUndeclared);
+        }
+        Ok(self.latest_stats)
+    }
+
+    /// Number of resource samples currently retained.
+    pub fn stats_count(&self) -> usize {
+        usize::from(self.latest_stats.is_some())
     }
 
     fn require_containers(&self) -> Result<(), LifecycleError> {
