@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use crate::contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
 };
+use crate::events::{RuntimeEventName, RuntimeEventSink};
 use crate::exec::{ExecError, ExecOutcome, ExecRecord, commit_stdout};
 use crate::health::{HealthError, HealthStatus, commit_health};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, ContainerState, LifecycleError};
@@ -120,6 +121,51 @@ impl FakeRuntime {
             return Err(LifecycleError::NotFound);
         }
         self.resources = self.records.len() as u64;
+        Ok(())
+    }
+
+    /// Emits a creation event only after the record is stored.
+    pub fn create_with_sink(
+        &mut self,
+        name: &str,
+        cancel: CancelFlag,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<ContainerId, LifecycleError> {
+        let id = self.create(name, cancel)?;
+        sink.emit(RuntimeEventName::ContainerCreated);
+        Ok(id)
+    }
+
+    /// Emits a start event after the record moves to `Running`.
+    pub fn start_with_sink(
+        &mut self,
+        id: ContainerId,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<(), LifecycleError> {
+        self.start(id)?;
+        sink.emit(RuntimeEventName::ContainerStarted);
+        Ok(())
+    }
+
+    /// Emits a stop event after the record moves to `Stopped`.
+    pub fn stop_with_sink(
+        &mut self,
+        id: ContainerId,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<(), LifecycleError> {
+        self.stop(id)?;
+        sink.emit(RuntimeEventName::ContainerStopped);
+        Ok(())
+    }
+
+    /// Emits a deletion event after the record is removed.
+    pub fn delete_with_sink(
+        &mut self,
+        id: ContainerId,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<(), LifecycleError> {
+        self.delete(id)?;
+        sink.emit(RuntimeEventName::ContainerDeleted);
         Ok(())
     }
 

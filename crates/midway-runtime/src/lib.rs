@@ -1,6 +1,7 @@
 //! In-memory runtime contract. This crate does not touch a host container engine.
 
 mod contract;
+mod events;
 mod exec;
 mod fake;
 mod health;
@@ -15,6 +16,7 @@ mod stats;
 pub use contract::{
     CapabilityRequest, RuntimeCapability, RuntimeCaps, RuntimeError, RuntimeStatus,
 };
+pub use events::{RuntimeEventError, RuntimeEventName, RuntimeEventSink, emit_named};
 pub use exec::{ExecError, ExecOutcome};
 pub use fake::FakeRuntime;
 pub use health::{HealthError, HealthStatus};

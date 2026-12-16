@@ -186,3 +186,5 @@ Windows 并发服务为每份管道设置 `MAX_PIPE_INSTANCES = WORKER_SLOTS + 1
 - 事件环最多保留最近 256 条事件。设订阅下一条应读序号为 E，环内最早可读序号为 O。当 E < O 时，先发送 `Lagged`，其中 `missed = O - E`、`next_seq = O`。通知本身不占用事件序号。随后从 O 继续读取。如果期间再次发生覆盖，会先收到下一条滞后通知。
 
 没有可读事件时，订阅线程在条件变量上等待。发布者更新事件环后唤醒订阅线程，帧编码和连接写入均在锁外完成。客户端关闭订阅连接即可退订。即使没有新事件，读取线程也会通过 EOF 或读取错误唤醒订阅线程。守护进程关闭时同样会唤醒空闲订阅，并在释放工作槽前结束会话 I/O、等待该会话的读取线程退出。
+
+容器生命周期事件只使用四个封闭名称：`runtime.container.created`、`runtime.container.started`、`runtime.container.stopped`、`runtime.container.deleted`。帧字段 `detail` 仍是脱敏后的 `[REDACTED]`，容器 id 不进入事件帧，也不新增 `IpcRequest` 种类。不在封闭词汇内的事件名称返回 `MW-RT-012`。

@@ -1,10 +1,10 @@
 # Midway
 
-Midway `0.1.30` 是阶段 `MW-01` 的当前用户本地控制面。它管理隔离配置、本机守护进程和 JSON 契约，不修改宿主上的容器或虚拟机。
+Midway `0.1.31` 是阶段 `MW-01` 的当前用户本地控制面。它管理隔离配置、本机守护进程和 JSON 契约，不修改宿主上的容器或虚拟机。
 
 ## 工作区
 
-工作区有五个 crate。包名 `midway` 的源码在 `crates/midway-cli`，二进制名也是 `midway`。依赖方向是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`：上层可以使用下层，下层不反向依赖上层。`midway` 与 `midway-daemon` 另外直接依赖 `midway-core`。`midway-runtime` 只依赖 `midway-core`。
+工作区有五个 crate。包名 `midway` 的源码在 `crates/midway-cli`，二进制名也是 `midway`。依赖方向是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`：上层可以使用下层，下层不反向依赖上层。`midway` 与 `midway-daemon` 另外直接依赖 `midway-core`，`midway-daemon` 也依赖 `midway-runtime`。`midway-runtime` 只依赖 `midway-core`。
 
 | crate | 路径 | 职责 |
 | --- | --- | --- |
@@ -37,13 +37,13 @@ midway daemon --help
 `midway --version` 向标准输出打印一行版本号：
 
 ```text
-midway 0.1.30
+midway 0.1.31
 ```
 
-`midway version --json` 向标准输出打印一行成功信封。`schema_version` 是字符串 `"1"`，`ok` 为 `true`，`data.version` 为 `"0.1.30"`：
+`midway version --json` 向标准输出打印一行成功信封。`schema_version` 是字符串 `"1"`，`ok` 为 `true`，`data.version` 为 `"0.1.31"`：
 
 ```json
-{"schema_version":"1","ok":true,"data":{"version":"0.1.30"}}
+{"schema_version":"1","ok":true,"data":{"version":"0.1.31"}}
 ```
 
 `midway daemon status` 与 `midway daemon events` 需要正在运行的守护进程，所以不放在上面的命令块里。用法分别见 [状态](docs/commands/status.md) 与 [事件](docs/commands/events.md)。前台启动见 [daemon serve](docs/commands/daemon.md)。
