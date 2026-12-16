@@ -29,7 +29,7 @@
 
 ## 工作区 crate
 
-根目录 `Cargo.toml` 的工作区版本是 `0.1.34`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
+根目录 `Cargo.toml` 的工作区版本是 `0.1.35`。成员包的名字，按依赖方向从上层到下层，是 `midway`、`midway-daemon`、`midway-ipc`、`midway-runtime`、`midway-core`。包名 `midway` 的源码目录是 `crates/midway-cli`，发布出的二进制也叫 `midway`。`midway-runtime` 的源码目录是 `crates/midway-runtime`。
 
 上文是 `midway-core` 里 `MidwayConfig`、`MidwayState`、配置路径和 TOML 权限的权威说明。本节只说明这些类型落在哪个 crate，以及 crate 之间的编译依赖。
 
@@ -41,7 +41,7 @@
 
 `midway-runtime` 提供内存中的运行时契约。它在工作区内只依赖 `midway-core`。它不访问宿主运行时。
 
-`midway-core` 提供配置、状态、隔离路径、有界预算、错误目录、脱敏、跟踪和 CLI JSON 信封。它不依赖其他工作区成员。
+`midway-core` 提供配置、状态、隔离路径、有界预算、资源账本、错误目录、脱敏、跟踪和 CLI JSON 信封。它不依赖其他工作区成员。
 
 ## 依赖图
 
@@ -66,6 +66,10 @@
 ## 有界解析预算
 
 `ADR-RC-06` 归档预算常数：条目上限 10000、单条未压缩上限 67108864 字节（64 MiB）、合计未压缩上限 268435456 字节（256 MiB）、压缩比上限 100（压缩长度为 0 直接拒绝），拒绝时不调用写入回调。归档条目路径与链接目标只作词法检查，拒绝绝对路径与 `..` 逃逸，不创建任何文件。文档预算限制输入不超过 1048576 字节且深度不超过 32：线性扫描跳过双引号字符串（含反斜杠转义）内的括号，花括号与方括号嵌套超过 32 失败，引号外行首空格数除以 2 的商超过 32 失败，行首制表符直接失败，不调用 serde。
+
+## 资源账本
+
+账本文件为隔离根内的 `resources.json`，`schema_version` 为 `1`，记录字段为 `id`、`kind`（`container`、`vm`、`network`、`process`、`port`）、`owner`、`phase`（`pending`、`committed`、`released`）；写入前通过 `ensure_isolated_write_target` 校验；`schema_version` 不为 1 返回 `MW-LED-001` 且不改写原文件；不修改 `state.json`、`config.toml` 或 `STATE_SCHEMA_VERSION`。
 
 ## 控制面与延后运行时
 
@@ -102,6 +106,7 @@ CLI 的 `--json` 使用另一套信封：`ok`、`data` 与 `error`。它不是 I
 | `20` | `Ipc` | `MW-IPC-001` 至 `MW-IPC-006` |
 | `30` | `Runtime` | `MW-RT-001` 至 `MW-RT-012` |
 | `40` | `Bounds` | `MW-BND-001` 至 `MW-BND-003` |
+| `50` | `Ledger` | `MW-LED-001` |
 
 `midway --version` 与 `midway version --json` 不需要守护进程。`daemon status` 和 `daemon events` 在守护进程不可达时返回 `MW-IPC-002`。字段说明见 [版本命令](../commands/version.md)、[状态命令](../commands/status.md) 和 [错误码目录](../error-codes.md#错误码目录)。
 

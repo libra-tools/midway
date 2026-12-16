@@ -20,7 +20,7 @@ fn unique() {
         assert_eq!(parts[0], "MW");
         assert!(matches!(
             parts[1],
-            "CORE" | "CFG" | "CLI" | "IPC" | "RT" | "BND"
+            "CORE" | "CFG" | "CLI" | "IPC" | "RT" | "BND" | "LED"
         ));
         assert_eq!(parts[2].len(), 3);
         assert!(parts[2].bytes().all(|b| b.is_ascii_digit()));
@@ -58,6 +58,7 @@ fn exact() {
         "MW-BND-001",
         "MW-BND-002",
         "MW-BND-003",
+        "MW-LED-001",
     ]);
     let catalog: BTreeSet<_> = ERROR_CATALOG.iter().map(|entry| entry.code).collect();
     assert_eq!(catalog, expected);

@@ -21,6 +21,7 @@
 | bounds_budget | linux, macos, windows | .env.test | 验证归档条目数、单条大小、合计大小与压缩比预算；超限或压缩长度为 0 时返回 MW-BND-001 且不调用写入回调 | crates/midway-core/src/bounds/mod.rs, crates/midway-core/src/bounds/budget.rs |
 | bounds_path | linux, macos, windows | .env.test | 验证归档相对路径放行，绝对路径、.. 与逃逸链接目标返回 MW-BND-002，且不创建任何文件 | crates/midway-core/src/bounds/mod.rs, crates/midway-core/src/bounds/path.rs |
 | bounds_document | linux, macos, windows | .env.test | 验证文档 1048576 字节与 32 层括号/缩进预算、引号与反斜杠转义忽略及行首制表符拒绝，超限返回 MW-BND-003 | crates/midway-core/src/bounds/mod.rs, crates/midway-core/src/bounds/document.rs |
+| ledger_store | linux, macos, windows | .env.test | 验证隔离根内 resources.json 账本往返、committed 记录字段保真、schema 版本 2 返回 MW-LED-001 且不改写文件并拒绝隔离根外路径 | crates/midway-core/src/ledger/mod.rs |
 | version_surface_sync | linux, macos, windows | .env.test / MIDWAY_BOOTSTRAP_EXPECT / GITHUB_REF_NAME | 验证根版本引导锁定、workspace 继承、CLI 人读与 JSON 版本输出同步 | Cargo.toml, crates/midway-cli/Cargo.toml, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | cli_version | linux, macos, windows | .env.test | 验证版本 JSON 信封 schema_version 及无效参数退出码 2 与错误码 MW-CLI-001 | crates/midway-cli/src/main.rs, crates/midway-cli/src/cmd/version.rs, crates/midway-core/src/envelope/mod.rs |
 | schema_load | linux, macos, windows | .env.test | 验证配置默认值、新状态版本、未知版本拒绝、结构错误映射及配置序列化往返 | crates/midway-core/src/config/mod.rs, crates/midway-core/src/state/mod.rs |
