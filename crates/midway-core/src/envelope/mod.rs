@@ -85,5 +85,6 @@ fn category_label(category: ErrorCategory) -> &'static str {
         ErrorCategory::Cli => "Cli",
         ErrorCategory::Ipc => "Ipc",
         ErrorCategory::Runtime => "Runtime",
+        ErrorCategory::Bounds => "Bounds",
     }
 }

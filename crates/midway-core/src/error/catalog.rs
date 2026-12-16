@@ -9,6 +9,7 @@ pub enum ErrorCategory {
     Cli,
     Ipc,
     Runtime,
+    Bounds,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +68,7 @@ error_catalog! {
     InvalidOrDuplicateNetwork, "MW-RT-010", Runtime, 30, false, "Network name is empty or already reserved in this project";
     LogEntryTooLarge, "MW-RT-011", Runtime, 30, false, "Log entry exceeds 16384 bytes";
     UnknownRuntimeEvent, "MW-RT-012", Runtime, 30, false, "Runtime event name is outside the closed vocabulary";
+    ArchiveBudgetExceeded, "MW-BND-001", Bounds, 40, false, "Archive entry count, size, or compression ratio exceeds budget";
 }
 
 pub fn lookup_error_code(code: &str) -> Option<&'static ErrorCatalogEntry> {

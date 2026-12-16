@@ -1,5 +1,6 @@
 //! Core types, isolation paths, and error boundaries for Midway.
 
+pub mod bounds;
 pub mod config;
 pub mod envelope;
 pub mod error;
@@ -8,6 +9,7 @@ pub mod redaction;
 pub mod state;
 pub mod telemetry;
 
+pub use bounds::{ArchiveEntryMeta, BoundsError, check_archive_budget};
 pub use config::{CONFIG_SCHEMA_VERSION, ConfigError, MidwayConfig};
 pub use envelope::{Envelope, EnvelopeError, SCHEMA_VERSION};
 pub use error::MidwayError;
