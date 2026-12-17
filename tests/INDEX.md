@@ -42,3 +42,4 @@
 | startup_latency | linux, macos, windows | .env.test / MIDWAY_RELEASE_BIN / MIDWAY_STARTUP_LATENCY_OUT / MIDWAY_STARTUP_LATENCY_DIR | `linux_ready`、`macos_ready`、`windows_ready` 测量从启动到首行就绪 JSON 的耗时并验证优雅退出，`summary` 校验三端记录的完整性、唯一性、版本和耗时 | .github/workflows/ci.yml, crates/midway-cli/tests/startup_latency.rs |
 | runtime_log_cursor | linux, macos, windows | .env.test | 验证公开 LogCursor 位置读写原语的独立订阅、复制续读、流尾与滞后恢复 | crates/midway-runtime/src/logs/mod.rs |
 | runtime_adapter | linux, macos, windows | .env.test | 验证公开同步对象安全 RuntimeAdapter trait 核心 8 项方法与 FakeRuntime 生命周期委托 | crates/midway-runtime/src/adapter/mod.rs |
+| runtime_adapter_exec_events | linux, macos, windows | .env.test | 验证 RuntimeAdapter 的 exec 与四项 *_with_sink 方法在 FakeRuntime 上的委托结果与事件下沉 | crates/midway-runtime/src/adapter/mod.rs |

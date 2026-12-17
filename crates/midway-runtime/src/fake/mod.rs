@@ -484,4 +484,41 @@ impl crate::adapter::RuntimeAdapter for FakeRuntime {
     fn list(&self) -> Result<Vec<ContainerRecord>, LifecycleError> {
         Self::list(self)
     }
+
+    fn exec(&mut self, stdout: &[u8], cancel: CancelFlag) -> Result<ExecOutcome, ExecError> {
+        Self::exec(self, stdout, cancel)
+    }
+
+    fn create_with_sink(
+        &mut self,
+        name: &str,
+        cancel: CancelFlag,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<ContainerId, LifecycleError> {
+        Self::create_with_sink(self, name, cancel, sink)
+    }
+
+    fn start_with_sink(
+        &mut self,
+        id: ContainerId,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<(), LifecycleError> {
+        Self::start_with_sink(self, id, sink)
+    }
+
+    fn stop_with_sink(
+        &mut self,
+        id: ContainerId,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<(), LifecycleError> {
+        Self::stop_with_sink(self, id, sink)
+    }
+
+    fn delete_with_sink(
+        &mut self,
+        id: ContainerId,
+        sink: &mut dyn RuntimeEventSink,
+    ) -> Result<(), LifecycleError> {
+        Self::delete_with_sink(self, id, sink)
+    }
 }
