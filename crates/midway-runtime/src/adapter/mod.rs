@@ -1,7 +1,13 @@
+use std::path::Path;
+
 use crate::contract::{CapabilityRequest, RuntimeError, RuntimeStatus};
 use crate::events::RuntimeEventSink;
 use crate::exec::{ExecError, ExecOutcome};
 use crate::lifecycle::{CancelFlag, ContainerId, ContainerRecord, LifecycleError};
+use crate::mount::{MountError, MountRecord};
+use crate::network::{NetworkError, NetworkRecord};
+use crate::port::{PortBinding, PortError};
+use crate::pty::{PtyError, PtySize};
 
 /// Synchronous, object-safe contract for runtime backends.
 ///
@@ -63,4 +69,40 @@ pub trait RuntimeAdapter {
         id: ContainerId,
         sink: &mut dyn RuntimeEventSink,
     ) -> Result<(), LifecycleError>;
+
+    /// Stores an in-memory PTY session size.
+    fn attach(&mut self, cols: u16, rows: u16, cancel: CancelFlag) -> Result<PtySize, PtyError>;
+
+    /// Resizes an existing in-memory PTY session.
+    fn resize(&mut self, cols: u16, rows: u16, cancel: CancelFlag) -> Result<PtySize, PtyError>;
+
+    /// Returns the stored in-memory PTY session size.
+    fn pty_size(&self) -> Result<PtySize, PtyError>;
+
+    /// Closes the stored in-memory PTY session.
+    fn close(&mut self, cancel: CancelFlag) -> Result<(), PtyError>;
+
+    /// Records a path that resolves strictly inside `allowed_root` without mounting.
+    fn mount(
+        &mut self,
+        allowed_root: &Path,
+        requested: &Path,
+        cancel: CancelFlag,
+    ) -> Result<MountRecord, MountError>;
+
+    /// Records one nonzero host port binding within `project`.
+    fn bind_port(
+        &mut self,
+        project: &str,
+        host_port: u16,
+        cancel: CancelFlag,
+    ) -> Result<PortBinding, PortError>;
+
+    /// Reserves one nonempty network name within `project`.
+    fn reserve_network(
+        &mut self,
+        project: &str,
+        name: &str,
+        cancel: CancelFlag,
+    ) -> Result<NetworkRecord, NetworkError>;
 }

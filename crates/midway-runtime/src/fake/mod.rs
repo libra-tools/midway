@@ -521,4 +521,47 @@ impl crate::adapter::RuntimeAdapter for FakeRuntime {
     ) -> Result<(), LifecycleError> {
         Self::delete_with_sink(self, id, sink)
     }
+
+    fn attach(&mut self, cols: u16, rows: u16, cancel: CancelFlag) -> Result<PtySize, PtyError> {
+        Self::attach(self, cols, rows, cancel)
+    }
+
+    fn resize(&mut self, cols: u16, rows: u16, cancel: CancelFlag) -> Result<PtySize, PtyError> {
+        Self::resize(self, cols, rows, cancel)
+    }
+
+    fn pty_size(&self) -> Result<PtySize, PtyError> {
+        Self::pty_size(self)
+    }
+
+    fn close(&mut self, cancel: CancelFlag) -> Result<(), PtyError> {
+        Self::close(self, cancel)
+    }
+
+    fn mount(
+        &mut self,
+        allowed_root: &std::path::Path,
+        requested: &std::path::Path,
+        cancel: CancelFlag,
+    ) -> Result<MountRecord, MountError> {
+        Self::mount(self, allowed_root, requested, cancel)
+    }
+
+    fn bind_port(
+        &mut self,
+        project: &str,
+        host_port: u16,
+        cancel: CancelFlag,
+    ) -> Result<PortBinding, PortError> {
+        Self::bind_port(self, project, host_port, cancel)
+    }
+
+    fn reserve_network(
+        &mut self,
+        project: &str,
+        name: &str,
+        cancel: CancelFlag,
+    ) -> Result<NetworkRecord, NetworkError> {
+        Self::reserve_network(self, project, name, cancel)
+    }
 }
